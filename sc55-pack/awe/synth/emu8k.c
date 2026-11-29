@@ -1429,6 +1429,47 @@ void emu8k_set_eq(int bass_db, int treble_db)
     s_bass = bass_db; s_treb = treble_db;
 }
 
+typedef struct {
+    voice_t  v[32];
+    uint32_t smalr, smarr, smalw, smarw;
+    uint16_t smld_buf, smrd_buf;
+    uint32_t hwcf4, hwcf5, hwcf6, hwcf7;
+    uint16_t hwcf1, hwcf2, hwcf3;
+    uint16_t init1[32], init2[32], init3[32], init4[32];
+    uint16_t wc;
+    int      cur_reg, cur_ch;
+} emu8k_state_t;
+unsigned emu8k_state_size(void) { return sizeof(emu8k_state_t); }
+void emu8k_state_save(void *buf)
+{
+    emu8k_state_t *s = (emu8k_state_t *) buf;
+    memcpy(s->v, E.v, sizeof s->v);
+    s->smalr = E.smalr; s->smarr = E.smarr; s->smalw = E.smalw; s->smarw = E.smarw;
+    s->smld_buf = E.smld_buf; s->smrd_buf = E.smrd_buf;
+    s->hwcf4 = E.hwcf4; s->hwcf5 = E.hwcf5; s->hwcf6 = E.hwcf6; s->hwcf7 = E.hwcf7;
+    s->hwcf1 = E.hwcf1; s->hwcf2 = E.hwcf2; s->hwcf3 = E.hwcf3;
+    memcpy(s->init1, E.init1, 64); memcpy(s->init2, E.init2, 64); memcpy(s->init3, E.init3, 64); memcpy(s->init4, E.init4, 64);
+    s->wc = E.wc; s->cur_reg = E.cur_reg; s->cur_ch = E.cur_ch;
+}
+/* the effect program's parameters follow from the INIT arrays and HWCF4/5 (fx_reg / fx_hwcf, as the writes did) */
+void emu8k_state_load(const void *buf)
+{
+    const emu8k_state_t *s = (const emu8k_state_t *) buf;
+    int ch;
+    memcpy(E.v, s->v, sizeof E.v);
+    E.smalr = s->smalr; E.smarr = s->smarr; E.smalw = s->smalw; E.smarw = s->smarw;
+    E.smld_buf = s->smld_buf; E.smrd_buf = s->smrd_buf;
+    E.hwcf4 = s->hwcf4; E.hwcf5 = s->hwcf5; E.hwcf6 = s->hwcf6; E.hwcf7 = s->hwcf7;
+    E.hwcf1 = s->hwcf1; E.hwcf2 = s->hwcf2; E.hwcf3 = s->hwcf3;
+    memcpy(E.init1, s->init1, 64); memcpy(E.init2, s->init2, 64); memcpy(E.init3, s->init3, 64); memcpy(E.init4, s->init4, 64);
+    E.wc = s->wc; E.cur_reg = s->cur_reg; E.cur_ch = s->cur_ch;
+    for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT1, ch, E.init1[ch]);   /* in this order: INIT2 needs INIT1's link type, */
+    for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT2, ch, E.init2[ch]);   /* INIT4 ch 3 (depth) INIT3 ch 12 (delay) */
+    for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT3, ch, E.init3[ch]);
+    for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT4, ch, E.init4[ch]);
+    fx_hwcf();
+}
+
 static int init_with(int ram_kb, uint16_t *rom, uint16_t *ram)
 {
     int j, i;

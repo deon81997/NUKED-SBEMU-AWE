@@ -128,6 +128,7 @@ static DWORD WINAPI awe_thread(LPVOID)
         if (th_stop) break;
         if (B->ev_head - B->ev_tail > AWERING_SIZE / 2) {
             awe_lock();
+            if (m_started) awe_midi_poll(true);     // beta.134-awe.5: a DOS box takes the chip here too (its state back first)
             while (B->ev_head - B->ev_tail > AWERING_SIZE / 4) {
                 awe_apply(B->ev[B->ev_tail & (AWERING_SIZE - 1)]);
                 B->ev_tail++;
@@ -251,6 +252,36 @@ static uint32_t mbank_ram;               // sample RAM words the banks were load
 static AweMidiInfo minfo;
 static uint32_t m_seen_rw, m_vm_gone, m_takeovers, m_takebacks;
 static DWORD m_last_dos;
+// beta.134-awe.5: the chip as a still-open DOS box left it while the MIDI Synth borrows it (its chip_start resets every
+// voice, IFATN/IP/envelopes 0: a DOS player that paused > 10 s played on muted - it never re-inits mid-run)
+static std::vector<uint8_t> m_dos_chip;
+static std::vector<uint16_t> m_dos_ram;     // sample RAM words the MIDI Synth's banks overwrite (only if DOS wrote RAM)
+static uint32_t m_dos_chip_vm;
+static void take_back()
+{
+    m_dos_chip.clear(); m_dos_ram.clear(); m_dos_chip_vm = 0;
+    if (B->vm) {                            // the box is still open: keep its chip
+        m_dos_chip.resize(emu8k_state_size());
+        emu8k_state_save(m_dos_chip.data());
+        m_dos_chip_vm = B->vm;
+        uint32_t n = awem_ram_used();
+        if (n > B->ram_words) n = B->ram_words;
+        if (B->ram_writes && n) {
+            const uint16_t* r = (const uint16_t*)((const char*)B + B->ram_off);
+            m_dos_ram.assign(r, r + n);
+        }
+    }
+    awem_reclaim();
+    m_takebacks++;
+}
+static void give_dos_chip()                 // after awem_release(): the box's own chip again, if it is the same box
+{
+    if (!m_dos_chip.empty() && B->vm == m_dos_chip_vm) {
+        emu8k_state_load(m_dos_chip.data());
+        if (!m_dos_ram.empty()) memcpy((char*)B + B->ram_off, m_dos_ram.data(), m_dos_ram.size() * 2);
+    }
+    m_dos_chip.clear(); m_dos_ram.clear(); m_dos_chip_vm = 0;
+}
 static const char* const kSbk[3] = {"SYNTHGM.SBK", "SYNTHGS.SBK", "SYNTHMT.SBK"};
 static const char* const kKind[3] = {"GM", "GS", "MT-32"};
 
@@ -462,7 +493,14 @@ static void midi_engine_up()         // locked: a new engine (emu8k_init_mem don
 }
 static void midi_engine_down() { if (m_started) awem_release(); m_started = false; }
 bool awe_midi_ready() { return m_started && info.on; }
-void awe_midi_byte(uint8_t b) { if (m_started) awem_byte(b); }
+void awe_midi_byte(uint8_t b)
+{
+    if (!m_started) return;
+    // beta.134-awe.5: Windows takes the chip back from an idle DOS box only when it has MIDI to play (was: after 10 s
+    // idle at once, so every pause between songs reset the DOS player's chip)
+    if (B && info.port && awem_released() && GetTickCount() - m_last_dos > 10000) take_back();
+    awem_byte(b);
+}
 bool awe_midi_windows() { return m_started && info.on && !awem_released(); }
 void awe_midi_counts(uint32_t& takeovers, uint32_t& takebacks) { takeovers = m_takeovers; takebacks = m_takebacks; }
 void awe_midi_poll(bool dos_wrote)
@@ -473,13 +511,10 @@ void awe_midi_poll(bool dos_wrote)
     if (dos_wrote || rw != m_seen_rw) {
         m_seen_rw = rw;
         m_last_dos = now;
-        if (!awem_released()) { awem_release(); m_vm_gone = B->vm_gone; m_takeovers++; }
+        if (!awem_released()) { awem_release(); give_dos_chip(); m_vm_gone = B->vm_gone; m_takeovers++; }
         return;
     }
-    if (awem_released() && ((B->vm == 0 && B->vm_gone != m_vm_gone) || now - m_last_dos > 10000)) {
-        awem_reclaim();
-        m_takebacks++;
-    }
+    if (awem_released() && B->vm == 0 && B->vm_gone != m_vm_gone) take_back();   // the box closed (idle: awe_midi_byte)
     if (m_dos_mode >= 0 && now - m_dos_last > 10000) { int was = m_dos_mode; m_dos_mode = -1; if (was != mcfg.bank) apply_banks(); awem_reset(); }   // back to Windows' MIDI: clean
 }
 void awe_midi_dos_byte(uint8_t b, int bank)

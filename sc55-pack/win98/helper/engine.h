@@ -22,6 +22,14 @@ struct EngineStats {
     unsigned awe_midi_bytes = 0;                // "AWE32 MIDI Synth" bytes from Windows programs
     int awe_midi_volume = 100;                  // its Windows volume, percent
     bool out_asleep = false;                    // sound output stopped while everything is silent
+    // diag (AWE + digital loud-static hunt): per window, the audio thread logs + resets them (log_mix)
+    struct Mix {
+        float pk_pcm = 0, pk_awe = 0, pk_midi = 0, pk_opl = 0, pk_out = 0;   // after gains, 1.0 = full scale
+        int pk_awe_raw = 0;                     // EMU8000 int16 output before gains
+        unsigned awe_raw_clip = 0, clamp = 0, clamp_pcm = 0, nonfinite = 0, frames = 0;
+        float pl = 0, al = 0;                   // digital / AWE gains last used (SB mixer x pack volumes)
+        unsigned pcm_under = 0;                 // resampler pulls that found the PCM ring empty
+    } mx;
 };
 
 class Engine {

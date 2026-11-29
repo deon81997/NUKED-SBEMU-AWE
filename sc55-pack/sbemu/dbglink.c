@@ -10,6 +10,7 @@
 #include "sbemu.h"
 #include "vdma.h"
 #include "usbpad.h"
+#include "vawe.h"
 #include "dpmi/dpmi.h"
 #include <stdarg.h>
 #include <stdio.h>
@@ -211,6 +212,19 @@ void DBGL_Isr(uint64_t cyc)
                 SBEMU_HasStarted() ? "" : "idle:", (unsigned long)SBEMU_GetSampleRate(), SBEMU_GetBits(), SBEMU_GetChannels(),
                 (unsigned long)(P.lost - L_LostShown), (unsigned long)(L_IGap * 1000000u / L_Cps));
             L_LostShown = P.lost;
+            if (VAWE_Enabled())
+            {   /* diag: AWE + digital mix levels (dBFS-ish: 32767 = 0 dB), every 5 s while the EMU8000 renders */
+                static int mx_n;
+                VAWE_MixStatT m;
+                if (++mx_n >= 5)
+                {
+                    mx_n = 0;
+                    VAWE_MixStat(&m, 1);
+                    if (m.frames)
+                        DBGL_Line(0, 'S', "mix in_pk=%d awe_pk=%d out_pk=%d awe_clip=%lu clamp=%lu frames=%lu",
+                            m.pk_in, m.pk_awe, m.pk_out, (unsigned long)m.raw_clip, (unsigned long)m.clamp, (unsigned long)m.frames);
+                }
+            }
             {   /* beta.128: USB MIDI OUT (/MUSB): queue now/max, latency avg/max, longest wait to a transfer, transfers,
                  * packets, pacing holds, polls that found the transfer still busy (NAK), full USB poll time avg/max */
                 USBPAD_MidiTimeT u;

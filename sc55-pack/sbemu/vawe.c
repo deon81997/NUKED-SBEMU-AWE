@@ -394,6 +394,13 @@ uint32_t VAWE_MPU(uint32_t port, uint32_t val, uint32_t out)
     return (val & ~0xffu) | 0xFE;
 }
 
+static VAWE_MixStatT VAWE_Mx;
+void VAWE_MixStat(VAWE_MixStatT* s, int reset)
+{
+    *s = VAWE_Mx;
+    if(reset) memset(&VAWE_Mx, 0, sizeof(VAWE_Mx));
+}
+
 void VAWE_MixInto(int16_t* pcm, int frames, int rate, int vol)
 {
     static int16_t buf[512 * 2];
@@ -407,9 +414,17 @@ void VAWE_MixInto(int16_t* pcm, int frames, int rate, int vol)
         if(vol > 0)
             for(int i = 0; i < n * 2; ++i)
             {
-                int s = pcm[i] + (buf[i] * vol >> 8);
-                pcm[i] = (int16_t)(s > 32767 ? 32767 : s < -32768 ? -32768 : s);
+                int in = pcm[i], b = buf[i], s = in + (b * vol >> 8);
+                int ai = in < 0 ? -in : in, ab = b < 0 ? -b : b, as;
+                if(ai > VAWE_Mx.pk_in) VAWE_Mx.pk_in = ai;
+                if(ab > VAWE_Mx.pk_awe) VAWE_Mx.pk_awe = ab;
+                if(ab >= 32767) VAWE_Mx.raw_clip++;
+                if(s > 32767 || s < -32768) { VAWE_Mx.clamp++; s = s > 0 ? 32767 : -32768; }
+                as = s < 0 ? -s : s;
+                if(as > VAWE_Mx.pk_out) VAWE_Mx.pk_out = as;
+                pcm[i] = (int16_t)s;
             }
+        VAWE_Mx.frames += n;
         pcm += n * 2;
         frames -= n;
     }

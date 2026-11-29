@@ -14,6 +14,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 #include <shellapi.h>
+#include <math.h>
 #include <commdlg.h>
 #include <cstdarg>
 #include <cstdio>
@@ -305,6 +306,25 @@ static void dbg_switch(const DbgCfg& c, bool box)
             if (t) CloseHandle(t);
         }
     }
+}
+// diag (AWE + digital loud-static hunt): every 5 s while sound plays, per-source peaks (dBFS after the SB mixer /
+// pack volumes), EMU8000 self-clips, final clamps (and those with digital in them), NaN/Inf, gains, PCM ring dry pulls
+static double mx_db(float v) { return v > 1e-6f ? 20.0 * log10(v) : -120.0; }
+static void log_mix(EngineStats& s, DWORD now)
+{
+    static DWORD t;
+    if (now - t < 5000) return;
+    t = now;
+    EngineStats::Mix& m = s.mx;
+    if (m.pk_out > 0 || m.awe_raw_clip || m.nonfinite) {
+        char b[300];
+        snprintf(b, sizeof b, "mix pcm=%.1f awe=%.1f midi=%.1f fm=%.1f out=%.1f dB awe_raw=%d awe_clip=%u clamp=%u clamp_pcm=%u nan=%u "
+                 "gain pcm=%.2f awe=%.2f pcm_dry=%u frames=%u", mx_db(m.pk_pcm), mx_db(m.pk_awe), mx_db(m.pk_midi), mx_db(m.pk_opl),
+                 mx_db(m.pk_out), m.pk_awe_raw, m.awe_raw_clip, m.clamp, m.clamp_pcm, m.nonfinite, m.pl, m.al, m.pcm_under, m.frames);
+        logf("%s", b);
+        if (g_dbg_on) dbg_line(m.clamp || m.nonfinite || m.awe_raw_clip ? 'E' : 'S', "%s", b);
+    }
+    m = EngineStats::Mix();
 }
 // once a second from the audio thread: what SC55W did with the events (late / early / resyncs = ring trouble)
 static void dbg_stats(const EngineStats& s, DWORD now, double load)
@@ -698,6 +718,7 @@ static DWORD WINAPI audio_main(LPVOID)
                 if (n > 0) { eng.render(sh, vxd_now(), tmp, n); rec_write(tmp, n); }
                 log_activity(eng.st, now, load);
                 dbg_stats(eng.st, now, load);
+                log_mix(eng.st, now);
                 Sleep(25);
                 continue;
             }
@@ -870,6 +891,7 @@ static DWORD WINAPI audio_main(LPVOID)
 
         log_activity(eng.st, now, load);
         dbg_stats(eng.st, now, load);
+        log_mix(eng.st, now);
         {   // MIDI output switches and failures, MPU intelligent-mode bytes ignored: SC55W.LOG
             static std::string lo = "emulated synth", le; static uint32_t li;
             std::string o = eng.out_name.empty() ? std::string("emulated synth") : eng.out_name;

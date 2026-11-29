@@ -175,7 +175,12 @@ void Engine::render_sources(int from, int to)
     } else memset(&bo[(size_t)from * 2], 0, (size_t)n * 2 * sizeof(float));
     if (awe_block() && !st.awe_idle) {
         awe_lock(); awe_render(&ba16[(size_t)from * 2], n, rate); awe_unlock();
-        for (int i = from * 2; i < to * 2; i++) ba[(size_t)i] = ba16[(size_t)i] * (1.0f / 32768.0f);
+        for (int i = from * 2; i < to * 2; i++) {
+            int v = ba16[(size_t)i], av = v < 0 ? -v : v;
+            if (av > st.mx.pk_awe_raw) st.mx.pk_awe_raw = av;
+            if (av >= 32767) st.mx.awe_raw_clip++;
+            ba[(size_t)i] = v * (1.0f / 32768.0f);
+        }
         idle_check(ba.data(), from, to, awe_quiet, st.awe_idle);
     } else if (!ba.empty()) memset(&ba[(size_t)from * 2], 0, (size_t)n * 2 * sizeof(float));
     // direct DAC (DSP command 10h): sample-and-hold, added to the PCM bus
@@ -220,6 +225,7 @@ void Engine::pcm_render(SC55W_SHARED* sh, float* out, int frames)
             sh->pcm_tail++;
             st.pcm_frames++;
         } else {
+            st.mx.pcm_under++;
             f[0] *= 0.99f; f[1] *= 0.99f;       // underrun: fade the last frame
             if (f[0] > -1e-15f && f[0] < 1e-15f) f[0] = 0.0f;   // never into denormals (slow)
             if (f[1] > -1e-15f && f[1] < 1e-15f) f[1] = 0.0f;
@@ -374,10 +380,20 @@ void Engine::render(SC55W_SHARED* sh, uint32_t now_us, int16_t* out, int frames)
     }
     const float mvl = master * wl, mvr = master * wr;
     st.midi_volume = (int)((wl + wr) * 50 + 0.5f);
+    EngineStats::Mix& mx = st.mx;
+    mx.pl = pl > pr ? pl : pr; mx.al = awe_on ? (al > ar ? al : ar) : 0; mx.frames += (unsigned)frames;
     for (int i = 0; i < frames; i++) {
-        float l = bp[i * 2] * pl + bo[i * 2] * ol + bm[i * 2] * mvl;
-        float r = bp[i * 2 + 1] * pr + bo[i * 2 + 1] * orr + bm[i * 2 + 1] * mvr;
-        if (awe_on) { l += ba[i * 2] * al; r += ba[i * 2 + 1] * ar; }
+        float pL = bp[i * 2] * pl, pR = bp[i * 2 + 1] * pr, oL = bo[i * 2] * ol, oR = bo[i * 2 + 1] * orr;
+        float mL = bm[i * 2] * mvl, mR = bm[i * 2 + 1] * mvr, aL = 0, aR = 0;
+        if (awe_on) { aL = ba[i * 2] * al; aR = ba[i * 2 + 1] * ar; }
+        float l = pL + oL + mL + aL, r = pR + oR + mR + aR;
+        float t;
+#define MXPK(f, v) t = fabsf(v); if (t > mx.f) mx.f = t;
+        MXPK(pk_pcm, pL) MXPK(pk_pcm, pR) MXPK(pk_opl, oL) MXPK(pk_opl, oR) MXPK(pk_midi, mL) MXPK(pk_midi, mR)
+        MXPK(pk_awe, aL) MXPK(pk_awe, aR) MXPK(pk_out, l) MXPK(pk_out, r)
+#undef MXPK
+        if (!std::isfinite(l) || !std::isfinite(r)) { mx.nonfinite++; if (!std::isfinite(l)) l = 0; if (!std::isfinite(r)) r = 0; }
+        if (fabsf(l) > 1.0f || fabsf(r) > 1.0f) { mx.clamp++; if (pL != 0 || pR != 0) mx.clamp_pcm++; }
         int a = (int)lrintf(l * 32767.0f), b = (int)lrintf(r * 32767.0f);
         out[i * 2] = (int16_t)(a > 32767 ? 32767 : a < -32768 ? -32768 : a);
         out[i * 2 + 1] = (int16_t)(b > 32767 ? 32767 : b < -32768 ? -32768 : b);

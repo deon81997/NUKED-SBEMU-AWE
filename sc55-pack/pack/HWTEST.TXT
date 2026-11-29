@@ -1,6 +1,32 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.2)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.3)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.3 AWE32 MIDI: right instruments and levels, per bank. D810
+    (or the PC where it sounded wrong). A/B: same song on beta.134-awe.2 and
+    beta.134-awe.3. Windows 98 first (AWE32 MIDI Synth in Media Player),
+    then DOS (/AWEMPU:GM, a General MIDI game, e.g. Duke 3D Music = General
+    MIDI). For each bank write: which song, better / same / worse, and any
+    instrument that is still wrong (program name or where in the song).
+    0. SC55W.LOG "AWE32 MIDI Synth: SBK search" line and the DOS SBEMU line
+       "MPU-401 330 plays on the AWE32 (...)": which bank is in use? Send both.
+    1. NUKED's own GM map (rename ROMS\SYNTHGM.SBK to .X for this step):
+       levels even (piano no longer 5 dB over the band; FX sounds 119-126
+       not too quiet). Instruments are still NUKED's own picks.
+    2. Creative SYNTHGM.SBK (General MIDI): should sound like a real AWE32
+       with AWEUTIL /EM:GM (more reverb when the song asks for it, French
+       horn / slow pads brighter, Bird Tweet one sound, not two).
+    3. SYNTHGS.SBK (GS mode): GS songs; drum
+       kits Room / Power / Brush / Orchestra (no real-card reference here).
+    4. SYNTHMT.SBK (MT-32 mode): an MT-32 game or MIDI (no reference).
+    5. Your own SF2 banks in the bank manager (2GMGSMT.SF2, 4GMGSMT.SF2,
+       GM35REVC.SF2, needs Sample RAM 4/8 MB): a GM song each (no
+       reference; only slow sounds got brighter).
+    6. Games with their OWN AWE32 driver (Duke Music = AWE32, Descent,
+       Doom/Heretic): unchanged engine - should be the same as awe.2.
+    7. SBDIAG in DOS (/AWEMPU:GM, Duke GM 2 minutes): "AWE32 needs N%"
+       same as awe.2 (86Box PII-450: 14% both).
+    Send: per step better/same/worse, which PC, the two log lines.
 
 [ ] beta.134-awe.2 Descent loud static (AWE32 + digital, Windows 98 DOS box), D810 first:
     1. SC55W /VER: SC55W*.EXE, SC55W.VXD, SC55MIDI.DRV say beta.134-awe.2.

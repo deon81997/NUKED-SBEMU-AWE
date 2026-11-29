@@ -610,9 +610,16 @@ CONTENTS
   like AWEUTIL /EM:GM on a real AWE32, General MIDI sent to port 330 plays
   on the EMU8000 with Creative's own banks. Copy SYNTHGM.SBK (and SYNTHGS.SBK,
   SYNTHMT.SBK) from your AWE32/AWE64 drivers into C:\SC55\ROMS, next to the
-  AWE ROM: they are found by content, any name. GS and MT-32 fall back to
-  the GM bank for sounds they lack; with no SBK, NUKED's own GM map over the
-  AWE ROM plays. Creative's AWEUTIL /EM does not work under SBEMU (it needs
+  AWE ROM: they are found by content, any name (beta.134-awe.3: also in
+  the folder above, C:\SC55, when ROMS has none - Creative's Special
+  Effects bank is also called SYNTHGM.SBK and is never taken). GS and
+  MT-32 fall back to the GM bank for sounds they lack; with no SBK, NUKED's
+  own GM map over the AWE ROM plays (beta.134-awe.3: each sound as loud as
+  Creative's GM bank plays it, where the map's sample allows).
+  beta.134-awe.3: the player matches Creative's own driver note for note
+  (measured on the registers Duke 3D's AWE32 library writes): reverb send
+  of every sound + CC91, no extra filter on slow sounds, one layer where a
+  bank zone lists two. Creative's AWEUTIL /EM does not work under SBEMU (it needs
   the card's NMI to catch port 330): /AWEMPU replaces it - do not load
   AWEUTIL /EM. A game's own AWE32 driver wins: as soon as it touches the
   EMU8000 the MPU-401 music stops, and it comes back when MIDI notes arrive

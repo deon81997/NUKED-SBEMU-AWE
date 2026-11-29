@@ -1,3 +1,38 @@
+## beta.134-awe.3 (2026-11-29, AWE sound session): AWE32 MIDI player = Creative's driver, register by register (RELEASED)
+- User: "wrong instruments / level" in the Win98 AWE32 MIDI Synth, "also in games". No song/game named, no WAVs.
+- Reference = Creative's own conversion: Duke 3D 1.3D's AWE32 library (Creative SDK, GM presets = SYNTHGM.SBK) on the
+  AWEREC SBEMU (make AWEREC=1, 86Box P2B-LS, testrig/awe/rec.sh duke EXE 110) playing testrig/awe/calmid.py's song
+  (Build loads C:\DUKE\GRABBAG.MID before the GRP): 128 programs, drum keys 27-87, CC7/CC11/velocity/CC10/CC91/CC93 runs.
+  noteregs.py turns AWEREC.BIN (port level) and awemid's register log (awemidlog.c: -Wl,--wrap=emu8k_write) into one
+  line per note (keyed by PSST loop start: Creative starts CCCA in the 46-word gap before a sample); calcmp.py lines
+  them up by step. Before: same sample 189/189, atten curve shape equal (constant ~3 steps = 1.1 dB ours louder, not
+  changed: Apogee scales CC7 by its music volume, cannot be separated), pan 3-5 units (0.3 dB, not changed).
+- Fixed (each seen in the capture): reverb send Creative = 28 + CC91 * 0.9 for every SBK zone (ours 0 + 0.9 * CC91,
+  default CC91 40) -> SBK zones without a reverb generator get 28, channel default CC91 0 (rev0/40/120 = 28/64/136 equal);
+  velocity -> cutoff for slow attacks (ALSA emux rule) removed: Creative writes the zone cutoff (French Horn 255, ours 200);
+  instrument bag with a generator twice keeps the FIRST value (SYNTHGM Bird Tweet: Creative 1 zone, ours 2; the SF2
+  "stop at sampleId" rule would break 2GMGSMT.SF2, which puts sampleId first in 2523 bags). Preset bags unchanged
+  (SYNTHGS Room kit lists inst 179 + 178 in one bag; last wins as before; Creative not measured).
+- NUKED's own GM map (no SBK): awegm.level (testrig/awe/awegmlev.sh AWE32.RAW SYNTHGM.SBK) = per program / drum key
+  attenuation so each is no louder than SYNTHGM.SBK in our player (note 60 RMS, dry): spread vs SBK programs sd 5.6 ->
+  2.7 dB, drums 9.2 -> 4.1; 22 programs / 12 drum keys stay > 3 dB quiet (atten cannot go below 0).
+- DOS /AWEMPU bank search: ROM folder, then the folder above (user's P5PE-VM: ROMS\SYNTHGM.SBK = Special Effects,
+  C:\SC55\SYNTHGM.SBK = GM -> DOS played NUKED's map while Win98 found the bank). awempu_host.sh new case + ASan.
+- Banks (host, testrig/awe/banksweep.py: programs + drum keys + GS kits, RMS per step, awe.2 vs awe.3, dry): SYNTHGM/
+  SYNTHGS/SYNTHMT and 2GMGSMT/4GMGSMT/GM35REVC change only on slow-attack programs (brighter, +0.3..+8 dB) and Bird
+  Tweet; GS kits identical. Real-card reference: SYNTHGM (Duke capture) only; NO reference: SYNTHGS, SYNTHMT, SAMPLE,
+  2GMGSMT/4GMGSMT/GM35REVC (user SF2s), GS kits. Engine (emu8k.c) unchanged -> games' own drivers unchanged.
+- Tests: awemidi_tests.sh PASS, run_tests.sh (engine) untouched, awempu_host.sh PASS (+ASan); DOS make clean; Win98
+  SC55WM/SC55W2/SC55W rebuilt (imports = awe.2), VxD/DRV/JOY = awe.2's. 86Box PII-450 Duke Music = General MIDI,
+  /AWEMPU:GM + SYNTHGM.SBK, x2: SBEMU 15% / AWE32 14% / 0.65 ms awe.2 = awe.3. Not run: Win98 VM (same awemidi.c).
+- Release: mkrel.py from the awe.2 zip (28 DOS + 11 Win98 swapped). VERSION beta.134-awe.3 (DOS makefile + win98).
+- Next: 1) HWTEST top item (per bank A/B + which bank the logs say); 2) if a GS song sounds wrong: capture a GS driver
+  (none known in DOS) or ask for a real-card WAV of the same MIDI; 3) wiki Changelog row (priavte wiki/src).
+- Test downloads: DJGPP v3.4, 86Box 0935207 + xpad (SDL, /home/claude/86box/86box), apt mingw-w64 zstd mtools fluidsynth
+  timgm6mb-soundfont, munt libmt32emu_2_8_6, tiwai/awesfx (ref), videogamepreservation/rott (Apogee audiolib: MIDI_Reset
+  sends CC121 + CC7 scaled by music volume), py7zr pefile; store-86rig, store-dos71, store-kitr-awe, store-personal
+  (user-sc55-2026-11-20.7z banks, personal-games Duke 1.3D).
+
 ## beta.134-awe.2 (2026-11-29, Descent static session): loud static with AWE32 + SB effects in a Win98 DOS box FIXED (RELEASED)
 - Bug (user, D810, beta.132/134): Descent, AWE32 music + SB digital, ~30 s in -> full volume + static, game runs on.
 - Diagnostic build first (commit 0935092, reverted for the release; testrig/awe98/mkdiag.py makes such zips): Win98

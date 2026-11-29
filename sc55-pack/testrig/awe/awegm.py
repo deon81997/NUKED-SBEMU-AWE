@@ -124,6 +124,14 @@ try:
         a = ln.split()
         if len(a) == 2: TUNE[int(a[0])] = int(a[1])
 except OSError: pass
+# awegm.level (awegmlev.sh): per program / drum key attenuation in cB so each plays as loud as Creative's SYNTHGM.SBK
+# does in our player (which matches Creative's own driver within ~1 dB, testrig/awe/calmid.py); only quieter (atten >= 0)
+LEV = {}
+try:
+    for ln in open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'awegm.level')):
+        a = ln.split()
+        if len(a) == 2: LEV[a[0]] = max(0, int(a[1]))
+except OSError: pass
 VIB = {40, 41, 42, 52, 53, 56, 57, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 75, 85, 110}
 # drum kit: key -> (sample, tune cents, exclusive class, pan -500..500)
 DK = {35: (92, 0, 0, 0), 36: (104, -1200, 0, 0), 37: (98, 0, 0, 0), 38: (100, 0, 0, 0), 39: (94, 0, 0, -150),
@@ -163,13 +171,13 @@ for p, (name, env, samples) in enumerate(FAM):
         lo = 0 if i == 0 else (S[ss[i - 1]]['root'] + S[s]['root']) // 2 + 1
         hi = 127 if i == len(ss) - 1 else (S[s]['root'] + S[ss[i + 1]]['root']) // 2
         vib = 15 if p in VIB else 0
-        zs.append('{%d, %d, %d, -1, %d, %d, %d, %d, 0, 0, %d, 0, %d, 0}' % (idx[s], lo, hi, env[0], env[1], env[2], env[3], vib, TUNE.get(p, 0)))
+        zs.append('{%d, %d, %d, -1, %d, %d, %d, %d, %d, 0, %d, 0, %d, 0}' % (idx[s], lo, hi, env[0], env[1], env[2], env[3], LEV.get('p%d' % p, 0), vib, TUNE.get(p, 0)))
     o.append('static const AwegmZone awegm_z%d[] = { %s };' % (p, ', '.join(zs)))
     progs.append('{"%s", %d, awegm_z%d}' % (name, len(zs), p))
 dz = []
 for k in sorted(DK):
     s, tune, ex, pan = DK[k]
-    dz.append('{%d, %d, %d, %d, %d, %d, %d, %d, 0, 0, 0, %d, %d, %d}' % (idx[s], k, k, -1, DRUM[0], DRUM[1], DRUM[2], DRUM[3], pan, tune, ex))
+    dz.append('{%d, %d, %d, %d, %d, %d, %d, %d, %d, 0, 0, %d, %d, %d}' % (idx[s], k, k, -1, DRUM[0], DRUM[1], DRUM[2], DRUM[3], LEV.get('d%d' % k, 0), pan, tune, ex))
 o.append('static const AwegmZone awegm_z128[] = {\n    ' + ',\n    '.join(dz) + '\n};')
 progs.append('{"Standard Kit", %d, awegm_z128}' % len(dz))
 o.append('static const AwegmProg awegm_prog[129] = {\n    ' + ',\n    '.join(progs) + '\n};')

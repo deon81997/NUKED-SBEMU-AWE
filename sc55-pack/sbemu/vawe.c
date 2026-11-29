@@ -270,11 +270,26 @@ static const char* const VAWEM_Kinds[3] = { "GM", "GS", "MT-32" };
 
 int VAWE_MidiStart(int mode, int ram_kb, const char* dir, char* desc, int desclen)
 {
-    char best[3][260]; int bestrc[3] = { 0, 0, 0 }, n = 0, found = 0, files = 0;
+    char best[3][260], up[260]; int bestrc[3] = { 0, 0, 0 }, n = 0, found = 0, files = 0;
     DIR* d;
     struct dirent* e;
     if(!VAWE_On || mode < 0 || mode > 2) return -1;
     if(!dir || !dir[0]) dir = "ROMS";
+    {   /* the ROM folder, then the folder above it (the pack: C:\SC55\SYNTHGM.SBK with Creative's Special Effects bank
+           also named SYNTHGM.SBK in ROMS - the user's P5PE-VM - gave NUKED's own map in DOS while Win98 found the bank) */
+    int pass;
+    for(pass = 0; pass < 2; ++pass)
+    {
+    if(pass)
+    {
+        char* bs;
+        if(bestrc[mode]) break;
+        snprintf(up, sizeof up, "%s", dir);
+        bs = strrchr(up, VAWE_SEP[0]);
+        if(bs) *bs = 0; else snprintf(up, sizeof up, strcmp(dir, ".") ? "." : "..");
+        if(!up[0] || !strcmp(up, dir)) break;
+        dir = up;
+    }
     if((d = opendir(dir)) != NULL)
     {   /* Creative's banks by content: SoundFont 1 that plays from the GM ROM; GS/MT-32 told by the presets */
         while((e = readdir(d)) != NULL && files < 2000)
@@ -297,6 +312,8 @@ int VAWE_MidiStart(int mode, int ram_kb, const char* dir, char* desc, int descle
             if(!bestrc[kind] || (rc == 1 && bestrc[kind] != 1)) { snprintf(best[kind], sizeof best[kind], "%s", p); bestrc[kind] = rc; }
         }
         closedir(d);
+    }
+    }
     }
     VAWEM_On = 0;
     while(VAWEM_NBanks > 0) awem_bank_free(VAWEM_Banks[--VAWEM_NBanks]);

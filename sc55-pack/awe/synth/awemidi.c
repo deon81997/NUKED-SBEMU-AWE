@@ -302,12 +302,18 @@ static int riff_parse(const uint8_t* d, uint32_t n, Riff* r)
 typedef struct { uint32_t start, end, startloop, endloop, rate; int pitch, corr, rom, loopshot; } Smp;
 typedef struct { int16_t val[G_EOF]; uint8_t set[G_EOF]; } Tbl;
 
-static void tbl_from_layer(Tbl* t, const uint8_t* gen, uint32_t g0, uint32_t g1, int level)
+/* first = 1 (instrument zones): a generator given twice in one bag keeps its FIRST value. SYNTHGM.SBK's Bird Tweet has a
+   second zone's generators after its first sampleId in one bag: Creative's driver (Duke 3D's AWE32 library) plays one
+   zone at key 60, the last-value rule played an extra low layer. Creative's 2GMGSMT.SF2 puts sampleId FIRST in 2523
+   bags, so "stop at sampleId" (the SF2 spec) would break it - first-wins keeps both. Preset bags: last value (as before;
+   SYNTHGS.SBK's Room kit lists two instruments in one bag, Creative not measured). */
+static void tbl_from_layer(Tbl* t, const uint8_t* gen, uint32_t g0, uint32_t g1, int level, int first)
 {
     uint32_t i;
     for (i = g0; i < g1; i++) {
         unsigned oper = rd16(gen + i * 4);
         if (oper >= G_EOF) continue;
+        if (first && t->set[oper] == (uint8_t)level) continue;
         t->val[oper] = (int16_t)rd16(gen + i * 4 + 2);
         t->set[oper] = (uint8_t)level;
     }
@@ -388,7 +394,9 @@ static void zone_from_tbl(int v1, const Tbl* t, const Smp* sp, uint32_t base, Zo
     z->amplitude = 127;
     z->attenuation = calc_attenuation(val[G_initAtten]);
     p->chorus = calc_send(t->set[G_chorus] ? val[G_chorus] : 0);
-    p->reverb = calc_send(t->set[G_reverb] ? val[G_reverb] : 0);
+    /* SBK zones without a reverb generator: Creative's driver sends 28 (+ CC91 * 0.9) - Duke 3D's AWE32 library on every
+       SYNTHGM.SBK program and drum key (testrig/awe/calmid.py + noteregs.py); SF2 banks unchanged (not measured) */
+    p->reverb = t->set[G_reverb] ? calc_send(val[G_reverb]) : v1 ? 28 : 0;
     p->cutoff = calc_cutoff(val[G_initialFilterFc]);
     p->filterQ = calc_filterQ(val[G_initialFilterQ]);
     z->exclass = (uint8_t)val[G_keyExclusiveClass];
@@ -592,10 +600,10 @@ AwemBank* awem_bank_load(const char* path, uint32_t ram_words, char* err, int er
             uint32_t g0 = rd16(r.pbag + lb * 4), g1 = rd16(r.pbag + (lb + 1) * 4), ib, inst;
             Tbl pt;
             if (g1 > r.npgen) g1 = r.npgen;
-            if (lb == bag0 && !layer_has(r.pgen, g0, g1, G_instrument)) { tbl_from_layer(&gl, r.pgen, g0, g1, 1); have_global = 1; continue; }
+            if (lb == bag0 && !layer_has(r.pgen, g0, g1, G_instrument)) { tbl_from_layer(&gl, r.pgen, g0, g1, 1, 0); have_global = 1; continue; }
             memset(&pt, 0, sizeof pt);
             if (have_global) pt = gl;
-            tbl_from_layer(&pt, r.pgen, g0, g1, 2);
+            tbl_from_layer(&pt, r.pgen, g0, g1, 2, 0);
             if (!pt.set[G_instrument]) continue;
             inst = (uint16_t)pt.val[G_instrument];
             if (inst + 1 >= r.ninst) continue;
@@ -611,10 +619,10 @@ AwemBank* awem_bank_load(const char* path, uint32_t ram_words, char* err, int er
                     const Smp* sp;
                     Zone z;
                     if (h1 > r.nigen) h1 = r.nigen;
-                    if (ib == ib0 && !layer_has(r.igen, h0, h1, G_sampleId)) { tbl_from_layer(&ig, r.igen, h0, h1, 1); ihave = 1; continue; }
+                    if (ib == ib0 && !layer_has(r.igen, h0, h1, G_sampleId)) { tbl_from_layer(&ig, r.igen, h0, h1, 1, 1); ihave = 1; continue; }
                     memset(&ct, 0, sizeof ct);
                     if (ihave) ct = ig;
-                    tbl_from_layer(&ct, r.igen, h0, h1, 2);
+                    tbl_from_layer(&ct, r.igen, h0, h1, 2, 1);
                     if (!ct.set[G_sampleId]) continue;
                     merge(v1, &ct, &pt);
                     {
@@ -903,10 +911,9 @@ static int calc_volume(Voice* vp)
     LIMIT(vol, 0, 255);
     if (vp->avol == vol) return 0;
     vp->avol = vol;
-    if (!is_drum_bank(chan_bank(c)) && LO_BYTE(vp->reg.parm.volatkhld) < 0x7d) {
-        int a = vp->vel < 70 ? 70 : vp->vel;
-        vp->acutoff = (a * vp->reg.parm.cutoff + 0xa0) >> 7;
-    } else vp->acutoff = vp->reg.parm.cutoff;
+    /* no velocity -> cutoff for slow attacks (ALSA emux did that): Creative's driver writes the zone's own cutoff
+       (SYNTHGM.SBK French Horn / Bird Tweet at velocity 100: 255, the ALSA rule gave 200) */
+    vp->acutoff = vp->reg.parm.cutoff;
     return 1;
 }
 static int calc_pitch(Voice* vp)
@@ -1217,7 +1224,7 @@ static void reset_chan(int i)
     Chan* c = &S.ch[i];
     memset(c, 0, sizeof *c);
     reset_ctrl(c);
-    c->cc[CC_VOL] = 100; c->cc[CC_PAN] = 64; c->cc[CC_REVERB] = 40; c->cc[CC_CHORUS] = 0;
+    c->cc[CC_VOL] = 100; c->cc[CC_PAN] = 64; c->cc[CC_REVERB] = 0; c->cc[CC_CHORUS] = 0;   /* Creative's driver: no CC91 seen = depth 0 (send 28 from the zone) */
     c->bend_range = S.mode == AWEM_MT32 ? 12 * 128 : 256;
     c->drum = i == 9;
 }

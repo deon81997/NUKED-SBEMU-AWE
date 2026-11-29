@@ -15,6 +15,7 @@ S="$W/v/sbemu/vawe.c $P/awe/synth/awemidi.c $P/awe/synth/emu8k.c $P/awe/synth/em
 cc -std=gnu99 -O2 -Wall -Wno-unused-function -Wno-format-truncation -I"$W/v" -I"$W/v/sbemu" "$H/awempu_host.c" $S -lm -o "$W/t" || exit 1
 cc -std=gnu99 -g -O1 -fsanitize=address,undefined -fno-sanitize-recover=all -I"$W/v" -I"$W/v/sbemu" "$H/awempu_host.c" $S -lm -o "$W/ta" || exit 1
 
+mkdir -p "$W/up/ROMS"; cp "$W/roms/b_gm.dat" "$W/up/"; cp "$W/roms/AWE32.RAW" "$W/up/ROMS/"   # GM bank one folder up
 cd "$W" && "$W/t" roms empty | tee "$W/out.txt" | tail -n 16
 "$W/ta" roms empty > "$W/asan.txt" 2>&1 && tail -n 1 "$W/asan.txt" | grep -q PASS || { echo "FAIL asan"; tail -n 5 "$W/asan.txt"; exit 1; }
 tail -n 1 "$W/out.txt" | grep -q PASS && echo PASS || echo FAIL

@@ -73,6 +73,8 @@ int main(int argc, char** argv)
     CHECK(a > 200, "built-in map plays (rms %.0f)", a);
     VAWE_Init(0x620, 128, argv[1], &found, rn, sizeof rn);
     CHECK(VAWE_MidiStart(0, 128, argv[1], desc, sizeof desc) == 0 && strstr(desc, "left out"), "128 KB RAM: %s", desc);
+    VAWE_Init(0x620, 4096, argv[1], &found, rn, sizeof rn);
+    CHECK(VAWE_MidiStart(0, 4096, "up/ROMS", desc, sizeof desc) == 0 && strstr(desc, "b_gm"), "no GM bank in the ROM folder: the folder above (%s)", desc);
     VAWE_Init(0x620, 4096, argv[1], &found, rn, sizeof rn); VAWE_GetIODT(io);
     VAWE_MidiStart(0, 4096, argv[2], desc, sizeof desc);
     game_touch(); render(0.1);

@@ -1,6 +1,16 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.4)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.5)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.5 AWE32 page speed (D810, then P5PE-VM), MS-DOS mode:
+    1. MENU > Settings > AWE32 options: hold Down for 3 s, then Up - the bar
+       follows the key at once (awe.4 took most of a second per key).
+    2. The same in the 3D look (F8 if it is off) and after F3 (next style).
+    3. AWE ROM line still says "auto: AWE32.RAW" (or your file); rename
+       ROMS\AWE32.RAW to X.RAW, open the page again: still found (by
+       content); move it out: red "No AWE ROM found" line; put it back.
+    4. Change Reverb type, S save, Esc; SC55 start line "AWE Control: ..."
+       shows it; Windows 98 Settings > AWE32 shows the same values.
 
 [ ] beta.134-awe.4 AWE32 effects and tone (AWE Control / AWEUTIL), D810 first:
     DOS (MS-DOS mode, HDPMI32I, AWE32 on, MPU-401 also plays = AWE32 itself GM):

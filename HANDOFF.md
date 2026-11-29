@@ -1,3 +1,18 @@
+## beta.134-awe.5 (2026-11-29, AWE page lag session): SETTINGS > AWE32 options quick again (RELEASED)
+- User: AWE32 page in DOS SETTINGS (SBSET /PAGE:AWE, MENU > Settings) laggy, slow keys/redraws, worse since awe.4.
+- Cause (testrig/sbset/lag.py + mkprof.sh: SBSET -DSBPROF writes C:\SBPROF.TXT; PFDEF=-DSBPROF_OLD = awe.4 code): aw_rom()
+  scanned ROMS (+AWE) with stat/fopen per file (user's ROMS = 44 files) 2x per key in text (field value + red line) and
+  3x per 3D frame (warning() was built on every tab), plus a DPMI free-memory query each time. Not the drawing, not
+  vsync (5 ms), not F3/3D styles. awe.4 made it worse only by adding rows/redraws to the same page.
+- Fix (tools/sbset.c only): aw_rom cached per g_dir|/AWEROM, rescanned on opening the AWE page (aw_rom_forget); free_kb
+  asked once; 3D main-page warning() only on tab 0. SBEMU/VxD/Win98 unchanged (zip = rezip.py of awe.4, Win98 /VER awe.4).
+- Numbers (24 keys, user ROMS): QEMU text 1562 -> 10 ms/key, 3D 2169 -> 60 ms/frame; 86Box P3B-F PII-450 text 763 -> 4.7
+  ms/key, 3D 1258 -> 136 ms/frame (ADV page 121 = renderer baseline; first AWE frame 500 = the one scan). Scans 52/75 -> 1.
+- Tests: opts_host.sh 32061 PASS (aw_rom_forget after creating ROM files); awectl/dos.py menu PASS (before-shot race fixed).
+- Next: HWTEST top item (D810 then P5PE-VM); AWE wiki Changelog row.
+- Test downloads: DJGPP v3.4 (/tmp/dl/djgpp), apt qemu mtools zstd librtmidi6 xvfb mingw; store-dos71, store-personal,
+  store-86rig, store-86box-roms.
+
 ## beta.134-awe.4 (2026-11-29, AWE Control session): AWE32 settings like Creative's AWE Control / AWEUTIL (RELEASED)
 - Asked: make the pack's AWE32 settings work like Creative's own tools (function, not looks), DOS SETTINGS + Win98 tab.
 - Creative's tools (sources: AWEUTIL /? text on VOGONS p=136458, AWE32 FAQ dos.retropc.se/sound/c_labs/awe/awe32faq.txt,

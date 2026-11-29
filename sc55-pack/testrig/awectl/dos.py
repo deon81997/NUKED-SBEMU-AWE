@@ -91,7 +91,7 @@ ECHO ALLDONE
 ''' % BASE)
     q = Q(d)
     try:
-        sc = q.wait('AWE32 options', 240); q.shot('dos-1-awepage-before')
+        q.wait('AWE32 options', 240); time.sleep(1); sc = q.shot('dos-1-awepage-before')   # (awe.5: the title shows before the rows)
         for t in ('Effects and tone', 'Hall 2 (default)', 'Chorus 3 (default)', '100 (default)', '0 dB (flat, default)'):
             ok &= t in sc; print('before:', t, t in sc)
         q.key(*['down'] * 5)                      # On, Port, RAM, ROM, Reverb + chorus -> Reverb type
@@ -182,10 +182,11 @@ def sound():
     open(W + '/sound.log', 'w').write(repr(res) + '\n' + repr(cpu))
     return ok
 
-ZIP = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 'all'
-os.makedirs(W, exist_ok=True)
-ok = True
-if what in ('menu', 'all'): ok &= menu()
-if what in ('sound', 'all'): ok &= sound()
-print('PASS' if ok else 'FAIL')
-sys.exit(0 if ok else 1)
+if __name__ == '__main__':
+    ZIP = sys.argv[1]; what = sys.argv[2] if len(sys.argv) > 2 else 'all'
+    os.makedirs(W, exist_ok=True)
+    ok = True
+    if what in ('menu', 'all'): ok &= menu()
+    if what in ('sound', 'all'): ok &= sound()
+    print('PASS' if ok else 'FAIL')
+    sys.exit(0 if ok else 1)

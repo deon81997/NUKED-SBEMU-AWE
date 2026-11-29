@@ -168,6 +168,31 @@ static Field F[NF] = {
 };
 
 static char g_dir[160] = "C:\\SC55";
+#ifdef SBPROF   /* test build only (testrig/sbset/lag.py): time per key / frame, scans per key */
+#include <time.h>
+static long pf_scan, pf_free, pf_n; static double pf_ms, pf_max; static uclock_t pf_t0;
+static void pf_begin(void) { pf_t0 = uclock(); }
+static void pf_end(void) { double ms = (double)(uclock() - pf_t0) * 1000.0 / UCLOCKS_PER_SEC; pf_ms += ms; if (ms > pf_max) pf_max = ms; pf_n++; }
+static void pf_key(void) { if (pf_t0) pf_end(); }
+static void pf_dump(void) { FILE* f = fopen("C:\\SBPROF.TXT", "w"); if (f) { fprintf(f, "passes=%ld avg_ms=%.2f max_ms=%.2f scans=%ld freekb=%ld\n", pf_n, pf_n ? pf_ms / pf_n : 0, pf_max, pf_scan, pf_free); fclose(f); } }
+/* SBPROFK=n: n scripted keys (down n/2, up n/2) then Esc - for 86Box, where sent keys get lost */
+static int pf_inject(int dn, int up, int esc)
+{
+    static int left = -1, n; const char* e;
+    if (left < 0) { e = getenv("SBPROFK"); n = left = e ? atoi(e) + 1 : 0; }
+    if (left <= 0) return -1;
+    left--;
+    return left == 0 ? esc : left >= n / 2 + 1 ? dn : up;
+}
+#define PF_SCAN() (pf_scan++)
+#define PF_FREE() (pf_free++)
+#else
+#define pf_begin() ((void)0)
+#define pf_end() ((void)0)
+#define pf_key() ((void)0)
+#define PF_SCAN() ((void)0)
+#define PF_FREE() ((void)0)
+#endif
 
 #ifndef HOSTTEST
 /* F3 on any SBSET screen: the next style (saved in THEME.CFG for MENU and every other program); the screen
@@ -176,7 +201,11 @@ static int sb_getkey(void)
 {
     for (;;)
     {
-        int k = getkey();
+        int k;
+#ifdef SBPROF
+        if ((k = pf_inject(K_Down, K_Up, K_Escape)) >= 0) return k;
+#endif
+        k = getkey();
         if (k != K_F3 || tui_safe) return k;
         tui_theme = (tui_theme + 1) % THEME_COUNT;
         tui_theme_save(g_dir);
@@ -339,6 +368,7 @@ static int aw_is_rom(const char* path)
 static int aw_find_rom(const char* dir, char* out, int outlen)
 {
     DIR* d = opendir(dir); struct dirent* e; int found = 0;
+    PF_SCAN();
     if (!d) return 0;
     while (!found && (e = readdir(d)) != NULL)
     {
@@ -351,7 +381,7 @@ static int aw_find_rom(const char* dir, char* out, int outlen)
     return found;
 }
 /* the ROM SBEMU will use (SC55RUN starts it in the pack folder: ROMS and AWE are relative to it), "" = none */
-static int aw_rom(char* out, int outlen)
+static int aw_rom_scan(char* out, int outlen)
 {
     char d[420]; struct stat st;
     out[0] = 0;
@@ -370,6 +400,22 @@ static int aw_rom(char* out, int outlen)
     snprintf(d, sizeof d, "%s" SEP "AWE", g_dir);
     return aw_find_rom(d, out, outlen);
 }
+/* beta.134-awe.5: the scan above stats every file in ROMS (44 on the user's PC) and was run 2-3 times per key / per 3D
+ * frame (field value, red line, warning): 1.5-2 s per key in QEMU. Now once per /AWEROM value (and folder) */
+static int aw_rom_have;
+static void aw_rom_forget(void) { aw_rom_have = 0; }   /* opening the AWE32 page looks again (files may have changed) */
+static int aw_rom(char* out, int outlen)
+{
+    static char key[400], res[260]; static int ok; int have = aw_rom_have;
+    char k[400];
+#ifdef SBPROF_OLD
+    return aw_rom_scan(out, outlen);
+#endif
+    snprintf(k, sizeof k, "%s|%s", g_dir, g_awerom);
+    if (!have || strcmp(k, key)) { ok = aw_rom_scan(res, sizeof res); strcpy(key, k); aw_rom_have = 1; }
+    snprintf(out, outlen, "%s", res);
+    return ok;
+}
 /* free extended memory in KB (what SBEMU's /AWERAM comes from); -1 = unknown */
 static long free_kb(void)
 {
@@ -377,10 +423,16 @@ static long free_kb(void)
     const char* e = getenv("SBSET_FREEKB");
     return e ? atol(e) : -1;
 #else
-    __dpmi_free_mem_info fi;
-    if (__dpmi_get_free_memory_information(&fi) != 0) return -1;
-    if (fi.total_number_of_free_pages != 0xFFFFFFFFUL) return (long)(fi.total_number_of_free_pages * 4);
-    return fi.largest_available_free_block_in_bytes == 0xFFFFFFFFUL ? -1 : (long)(fi.largest_available_free_block_in_bytes / 1024);
+    /* asked once: SBSET itself takes no XMS while it runs (was a DPMI call per key / per 3D frame) */
+    static long kb = -2; __dpmi_free_mem_info fi;
+#ifndef SBPROF_OLD
+    if (kb != -2) return kb;
+#endif
+    PF_FREE();
+    if (__dpmi_get_free_memory_information(&fi) != 0) kb = -1;
+    else if (fi.total_number_of_free_pages != 0xFFFFFFFFUL) kb = (long)(fi.total_number_of_free_pages * 4);
+    else kb = fi.largest_available_free_block_in_bytes == 0xFFFFFFFFUL ? -1 : (long)(fi.largest_available_free_block_in_bytes / 1024);
+    return kb;
 #endif
 }
 /* the AWE32's red line: sample RAM bigger than free memory, or no ROM; "" = fine */
@@ -1205,6 +1257,7 @@ static void sub_menu(const char* title, const MI* m)
     int ry[32], idx[32], nidx = 0;
     Saved sv;
     while (m[n].f != -2) ++n;
+    if (m == M_AWE) aw_rom_forget();
     rows = n;
     h = rows + 7;
     y = (25 - h) / 2 + 1; if (y < 2) y = 2;
@@ -1232,7 +1285,7 @@ static void sub_menu(const char* title, const MI* m)
             put_wrap(x + 2, y + h - 4, w - 4, 2, p[0] ? A_ERR : A_BOLD, p[0] ? p : F[f].hint);
         }
         put(x + 2, y + h - 2, A_GROUP, " \x18\x19 select  \x1b\x1a change  Enter list  Esc back to the main screen ");
-        k = getkey();
+        pf_key(); k = getkey(); pf_begin();
         vsync();
         switch (k)
         {
@@ -1501,7 +1554,11 @@ static F3VIEW s3_v;
 
 static void s3_build(F3VIEW* v, const char* msg)
 {
-    int i; char val[120], line[1200]; const char* w = warning();
+    int i; char val[120], line[1200]; const char* w =
+#ifndef SBPROF_OLD
+        v->tab != 0 ? "" :
+#endif
+        warning();
     f3_clear(v);
     v->app = "SETTINGS"; v->accent = 0xB050FF;
     snprintf(v->title, sizeof v->title, "%s", s3_title[v->tab]);
@@ -1563,6 +1620,7 @@ static void s3_tab(int t)
     /* the synth becomes the SoundFont only when a file is chosen (just looking at the page changes nothing) */
     if (s3_v.tab == 2 && t != 2 && !g_sf[0] && using_sf()) set_mpu_synth(0);
     s3_v.tab = t; s3_v.sel = -1;
+    if (t == 6) aw_rom_forget();
 }
 
 /* returns 0: quit SETTINGS, 1: go on in the text screen, 2: no 640x480 VESA mode (text screen) */
@@ -1575,9 +1633,14 @@ static int s3_run(int tab, int direct)
     for (;;)
     {
         int k, f;
+        pf_begin();
         s3_build(&s3_v, msg);
         f3_frame(&s3_v);
+        pf_end();
         k = f3_key(&s3_v);
+#ifdef SBPROF
+        if (!k) { int j = pf_inject(F3K_DOWN, F3K_UP, F3K_ESC); if (j >= 0) k = j; }
+#endif
         if (!k) continue;
         if (k != F3K_REDRAW) msg[0] = 0;
         f = s3_field[s3_v.sel];
@@ -1689,6 +1752,9 @@ static int s3_run(int tab, int direct)
 int main(int argc, char** argv)
 {
     int sel = 0, done = 0, i, page = -1, want_tune = 0, want_line = 0; char msg[120] = "";
+#ifdef SBPROF
+    atexit(pf_dump);
+#endif
     putenv("LFN=n"); /* short 8.3 names only: the options file must not contain spaces */
     for (i = 1; i < argc; i++)
     {

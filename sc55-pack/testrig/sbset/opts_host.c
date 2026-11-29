@@ -178,9 +178,9 @@ int main(void)
         g_awerom[0] = 0;
         CHECK(awe_problem()[0] != 0, "no ROM -> red line");
         snprintf(p, sizeof p, "%s/ROMS", d); mkdir(p, 0755);
-        snprintf(p, sizeof p, "%s/ROMS/AWE32.RAW", d); mkrom(p, 0);
+        snprintf(p, sizeof p, "%s/ROMS/AWE32.RAW", d); mkrom(p, 0); aw_rom_forget();   /* (awe.5: cached per page visit) */
         CHECK(awe_problem()[0] != 0, "a file named AWE32.RAW without the ROM signature is no ROM");
-        snprintf(p, sizeof p, "%s/ROMS/ZZZ.BIN", d); mkrom(p, 1);
+        snprintf(p, sizeof p, "%s/ROMS/ZZZ.BIN", d); mkrom(p, 1); aw_rom_forget();
         CHECK(awe_problem()[0] == 0, "ROM found by content: %s", awe_problem());
         { char r[300]; aw_rom(r, sizeof r); CHECK(strstr(r, "ZZZ.BIN") != NULL, "found %s", r); }
         snprintf(g_awerom, sizeof g_awerom, "%s/ROMS", d); CHECK(awe_problem()[0] == 0, "folder with a ROM");

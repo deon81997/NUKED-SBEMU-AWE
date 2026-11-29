@@ -170,10 +170,10 @@ BEGIN
     COMBOBOX        IDC_A_CLV, 344, 56, 40, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "", IDC_A_STAT, 4, 70, 378, 26, SS_NOPREFIX | SS_SUNKEN
     GROUPBOX        "AWE32 MIDI Synth - a Windows MIDI device next to NUKED SB-EMU, like Creative's AWE32 driver", -1, 2, 98, 382, 157
-    AUTOCHECKBOX    "On (Windows programs choose ""AWE32 MIDI Synth"")", IDC_M_ON, 8, 110, 170, 10
-    LTEXT           "Bank (AWEUTIL /EM)", -1, 182, 111, 66, 8
-    COMBOBOX        IDC_M_BANK, 250, 109, 56, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON      "&Search for SBK files", IDC_M_SCAN, 310, 108, 70, 13
+    AUTOCHECKBOX    "On (programs pick ""AWE32 MIDI Synth"")", IDC_M_ON, 8, 110, 150, 10
+    LTEXT           "Bank (AWEUTIL /EM)", -1, 160, 111, 80, 8
+    COMBOBOX        IDC_M_BANK, 240, 109, 46, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Search for SBK files", IDC_M_SCAN, 290, 108, 90, 13
     LTEXT           "Banks - bank select (CC0, or CC32) picks 1-127; changes here take effect at once:", -1, 8, 124, 300, 8
     LISTBOX         IDC_M_BANKS, 8, 134, 300, 68, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
     PUSHBUTTON      "&Add / replace bank...", IDC_M_ADD, 312, 134, 68, 14

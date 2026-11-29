@@ -1925,6 +1925,14 @@ static HWND g_page[5];        // 0 = the dialog's own page; 1 joystick, 2 pad ke
 static void dbg_page_save(HWND p);
 static bool joy_page_save(HWND p, std::string& note);
 static void awe_midi_page_read(HWND p, AweMidiCfg& c);
+// beta.134-awe.3: the AWE Control / AWEUTIL settings for SC55W.LOG (the same words as DOS SBEMU's start line)
+static void log_awe_control(const Options& o, const char* when)
+{
+    static const char* const rv[8] = {"Room 1", "Room 2", "Room 3", "Hall 1", "Hall 2", "Plate", "Delay", "Panning Delay"};
+    static const char* const ch[8] = {"Chorus 1", "Chorus 2", "Chorus 3", "Chorus 4", "Feedback Chorus", "Flanger", "Short Delay", "Short Delay (FB)"};
+    logf("AWE Control (%s): reverb %s %d%%, chorus %s %d%%, bass %+d dB, treble %+d dB", when, rv[o.awerev & 7], o.awer,
+         ch[o.awecho & 7], o.awec, o.awebass, o.awetreb);
+}
 static void pad_page_save(HWND p);
 static void settings_apply(HWND d, bool save)
 {
@@ -1943,6 +1951,7 @@ static void settings_apply(HWND d, bool save)
         if (onoff) { EnterCriticalSection(&g_cs); g_force_attach = true; LeaveCriticalSection(&g_cs); }
     }
     if (g_page[4]) dbg_page_save(g_page[4]);         // serial debug link: switched now, kept in SC55W.INI
+    if (g_page[3]) log_awe_control(o, "Settings");
     push_options(o);                                 // re-attaches when the game port changed
     {   // MIDI output: switched live, kept in SC55W.INI on Save
         int i = (int)SendDlgItemMessageA(d, IDC_MOUT, CB_GETCURSEL, 0, 0);
@@ -3063,6 +3072,7 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR cmd, int)
         // them only in SC55W.INI [AWE32 MIDI]: take those while SBOPTS has the defaults, else SBOPTS wins
         if (g_opt.awerev == 4 && g_opt.awecho == 2 && (mc.reverb != 4 || mc.chorus != 2)) { g_opt.awerev = mc.reverb; g_opt.awecho = mc.chorus; }
         mc.reverb = g_opt.awerev; mc.chorus = g_opt.awecho;
+        if (g_opt.awe || mc.on) log_awe_control(g_opt, "start");
         g_awe_scan = awe_midi_scan(g_base, resolve(g_opt.scrom));
         awe_midi_config(mc, resolve(g_opt.scrom), g_opt.aweram);
     }

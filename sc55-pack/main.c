@@ -4236,8 +4236,8 @@ static void MAIN_TSR_Interrupt()
                     if(MAIN_Options[OPT_PM].value) HDPMIPT_Install_IOPortTrap(0x388, 0x38B, iodt, 4, &OPL3IOPT_PM);
                 }
 
-                if(MAIN_Options[OPT_MPUADDR].value && (MAIN_Options[OPT_MPUCOMPORT].value || VMPU_ENABLED || MAIN_MUSB) )
-                {
+                if(MAIN_Options[OPT_MPUADDR].value && (MAIN_Options[OPT_MPUCOMPORT].value || VMPU_ENABLED || MAIN_MUSB || MAIN_AWEMIDI) )
+                {   /* beta.134-awe.3: + /AWEMPU:GM|GS|MT32 - SBEMU run again (SC55.BAT) left the MPU-401 untrapped: MIDI went silent */
                     _LOG("install mpu\n");
 #if SBEMU_VMPU
                     if(VMPU_ENABLED) //NOTE: OPT_VMPU_SF maybe not changed when changed previously but not enabled
@@ -4270,7 +4270,7 @@ static void MAIN_TSR_Interrupt()
                     }
                     else
                     {
-                        MAIN_SynthMPU = NULL;
+                        MAIN_SynthMPU = MAIN_AWEMIDI ? &VAWE_MPU : NULL;   /* the EMU8000 keeps playing the MPU-401 */
                         MAIN_MPUIODT[0].handler = &MAIN_MPU_Route; MAIN_MPUIODT[1].handler = &MAIN_MPU_Route;
                     }
 #endif

@@ -80,6 +80,11 @@ void     emu8k_set_fx_type(int reverb, int chorus);
 void     emu8k_set_fx_level(int reverb, int chorus);
 /* bass / treble -12..+12 dB (AWE Control Bass Level / Treble Level; 0 = flat and no cost) */
 void     emu8k_set_eq(int bass_db, int treble_db);
+/* beta.134-awe.5: the chip's register state (voices, HWCF, SMA pointers, INIT effect program; not RAM/ROM/output) - the
+ * Win98 helper keeps a DOS box's chip while the AWE32 MIDI Synth borrows it and gives it back as the box left it */
+unsigned emu8k_state_size(void);
+void     emu8k_state_save(void *buf);
+void     emu8k_state_load(const void *buf);
 void     emu8k_write(int reg, int channel, uint32_t value);
 uint32_t emu8k_read(int reg, int channel);
 /* addr = absolute EMU8000 word address (RAM starts at 0x200000). */

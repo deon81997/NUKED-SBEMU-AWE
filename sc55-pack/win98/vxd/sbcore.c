@@ -566,7 +566,17 @@ static u32 xf_pull(u32 n)
         else if (xf.record) mset((void *)rd, xf.bits == 16 ? 0 : 0x80, k);
         else convert((const u8 *)rd, k);
         dmach[idx].addr += k; dmach[idx].count -= k; got += k;
-        if (dmach[idx].count == 0 && !(dmach[idx].mode & DMA_AUTOINIT)) dmach[idx].mode |= DMA_MASKED;
+        if (dmach[idx].count == 0) {
+            if (!(dmach[idx].mode & DMA_AUTOINIT)) dmach[idx].mode |= DMA_MASKED;
+            else if (dmach[idx].base_count) {
+                /* beta.134-awe.2: an 8237 reloads at terminal count, not at the next byte. Lazily, the IRQ handler saw
+                 * the address at the buffer's END; HMI SOS (Descent) then rewrites only the count register, VDMAD
+                 * reported that end address and it became the new base: +4 KB per IRQ race, reads ran past the buffer
+                 * into zeroed memory = full-scale DC (8-bit 00h), AWE32 music clipped on it = loud static. */
+                dmach[idx].addr = dmach[idx].base_addr;
+                dmach[idx].count = dmach[idx].base_count;
+            }
+        }
         if (sh) sh->dma_bytes += k;
     }
     if (got) dma_push(idx);

@@ -1,6 +1,16 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.1)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.2)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.2 Descent loud static (AWE32 + digital, Windows 98 DOS box), D810 first:
+    1. SC55W /VER: SC55W*.EXE, SC55W.VXD, SC55MIDI.DRV say beta.134-awe.2.
+    2. Descent, sound effects = Sound Blaster, music = AWE32 (as before).
+       Play 5 minutes, fire a lot: no jump to full volume, no static.
+    3. Same with /DBG on and DBGLOG on the main PC: send the log. With
+       level 2 (Settings > Debug) the F lines' "dmaN=" address (N = your DMA) must stay
+       the same all game (beta.134-awe.1 moved it up 1000h at a time).
+    4. Quick check: Duke 3D with AWE32 music + SB effects, 5 minutes.
+    Send: pass/fail per step, the dbg log.
 
 [ ] beta.134-awe.1 AWE line synced to NUKED-SBEMU beta.134, D810 AND P5PE-VM:
     1. DOS (SC55.BAT, SETTINGS: AWE32 on): Duke 3D with Music = AWE32 for 5

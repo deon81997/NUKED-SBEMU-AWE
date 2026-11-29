@@ -35,10 +35,6 @@ uint32_t VAWE_MPU(uint32_t port, uint32_t val, uint32_t out);
 void VAWE_MidiStats(uint32_t* releases, uint32_t* reclaims, int* released);
 /* trapped accesses since start (diagnostics) */
 uint32_t VAWE_Accesses(void);
-/* diag (AWE+digital loud-static hunt): since the last reset - peak |pcm| before the AWE add (digital + OPL + MPU),
-   peak |EMU8000 out| (raw, before vol), samples the EMU8000 itself clipped (+-32767), samples the sum clamped */
-typedef struct { int pk_in, pk_awe, pk_out; uint32_t raw_clip, clamp, frames; } VAWE_MixStatT;
-void VAWE_MixStat(VAWE_MixStatT* s, int reset);
 
 #ifdef __cplusplus
 }

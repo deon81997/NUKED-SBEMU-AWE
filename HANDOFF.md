@@ -1,3 +1,26 @@
+## beta.134-awe.2 (2026-11-29, Descent static session): loud static with AWE32 + SB effects in a Win98 DOS box FIXED (RELEASED)
+- Bug (user, D810, beta.132/134): Descent, AWE32 music + SB digital, ~30 s in -> full volume + static, game runs on.
+- Diagnostic build first (commit 0935092, reverted for the release; testrig/awe98/mkdiag.py makes such zips): Win98
+  engine per-source peaks / clamps / NaN / PCM ring min-max-mean every 5 s in SC55W.LOG (+ DOS /DBG "mix" line).
+  QEMU hmi98.sh desc (MIDIDEV=0xa008 MIDIPORT=0x620 = HMI's own AWE32 driver, SB Pro digital, PLAY=180, DBGL=2)
+  reproduced it at level start: PCM ring min=max=-32768 (8-bit 00h = full-scale DC), AWE clamped on it (clamp=1500/5 s).
+- Cause (SC55W.VXD sbcore.c xf_pull): auto-init reload happened lazily on the NEXT byte, so at the IRQ the channel
+  sat at the buffer END (F line dma3=.../0). HMI rewrites the count register in its IRQ handler; sc_dma_changed read
+  VDMAD back = our end address and took it as the new base -> base +1000h per race (F lines D541BA60 .. D542BA60),
+  reads ran into zeroed memory. AWE32 only widens the race (more traps) and makes the DC audible (clipping).
+- Fix: reload addr/count from base at terminal count (8237 behaviour) + sc_dma_changed keeps the base when VDMAD
+  reads back exactly what we pushed (mask/mode-only write; F line keep= counts it, 0 in Descent). Rig after: dma3
+  fixed at D541AA60 for 3 min of level 1, ring 0 DC, 0 clamps. dbgtest/dmatest/mputest/routetest PASS. 86Box PII-450
+  cpu86 OPTS=/AWE:620 (24E x2, 301 x2, 620 x2): old 157 157 156 156 188 188, new 157 157 157 157 188 188.
+- Release: Win98 part only (mkrel.py --keepdos; DOS = awe.1, SBEMU.EXE md5 equal); VERSION -> beta.134-awe.2.
+- Not done: NUKED-SBEMU (MUXED) win98/vxd/sbcore.c very likely has the same lazy reload -> port the xf_pull hunk +
+  sc_dma_changed guard there (own chat). DOS SBEMU (main.c/VDMA) is not affected (own 8237, not VDMAD).
+- User asked mid-chat to make the AWE32 sound closer to a real card: separate chat (PLAYBOOK "AWE32 sound quality").
+- Next: 1) HWTEST top item on the D810 (dbg log, dmaN= steady); 2) MUXED port; 3) wiki Changelog row (priavte wiki/src).
+- Test downloads: DJGPP v3.4, OW snapshot, JWasm, munt libmt32emu_2_8_6, apt mingw-w64 gcc-multilib qemu arj p7zip
+  imagemagick xvfb openbox, pefile pyserial; store-w98qi-qemu, store-86box-roms, store-86rig, store-w98qi-86box;
+  testgames/desc14sw.exe (DESCENT2.SOW = volume DESCENT1.S01 for arj).
+
 ## beta.134-awe.1 Munt check (2026-11-27, Munt session; no new release): the AWE sync chat already shipped Munt 2.8.6 in beta.134-awe.1
 - This chat's wip/awe-munt286-2026-11-27 (MUXED beta.134 Munt files) = beta.134-awe.1's Munt files byte for byte (rebase
   dropped it as "already upstream"), so no beta.134-awe.2: only test-rig fixes + one HWTEST line went to main.

@@ -222,6 +222,13 @@ void Engine::pcm_render(SC55W_SHARED* sh, float* out, int frames)
             uint32_t i = (sh->pcm_tail & (PCMRING_SIZE - 1)) * 2;
             f[0] = sh->pcm[i] / 32768.0f;
             f[1] = sh->pcm[i + 1] / 32768.0f;
+            for (int c = 0; c < 2; c++) {
+                int v = sh->pcm[i + c];
+                if (v < st.mx.pcm_min) st.mx.pcm_min = v;
+                if (v > st.mx.pcm_max) st.mx.pcm_max = v;
+                st.mx.pcm_sum += v;
+            }
+            st.mx.pcm_n += 2;
             sh->pcm_tail++;
             st.pcm_frames++;
         } else {

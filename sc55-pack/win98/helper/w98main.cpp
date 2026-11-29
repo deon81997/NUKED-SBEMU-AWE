@@ -317,12 +317,12 @@ static void log_mix(EngineStats& s, DWORD now)
     t = now;
     EngineStats::Mix& m = s.mx;
     if (m.pk_out > 0 || m.awe_raw_clip || m.nonfinite) {
-        char b[300];
+        char b[360];
         snprintf(b, sizeof b, "mix pcm=%.1f awe=%.1f midi=%.1f fm=%.1f out=%.1f dB awe_raw=%d awe_clip=%u clamp=%u clamp_pcm=%u nan=%u "
-                 "gain pcm=%.2f awe=%.2f pcm_dry=%u frames=%u", mx_db(m.pk_pcm), mx_db(m.pk_awe), mx_db(m.pk_midi), mx_db(m.pk_opl),
-                 mx_db(m.pk_out), m.pk_awe_raw, m.awe_raw_clip, m.clamp, m.clamp_pcm, m.nonfinite, m.pl, m.al, m.pcm_under, m.frames);
-        logf("%s", b);
-        if (g_dbg_on) dbg_line(m.clamp || m.nonfinite || m.awe_raw_clip ? 'E' : 'S', "%s", b);
+                 "gain pcm=%.2f awe=%.2f pcm_dry=%u frames=%u ring min=%d max=%d mean=%d", mx_db(m.pk_pcm), mx_db(m.pk_awe), mx_db(m.pk_midi), mx_db(m.pk_opl),
+                 mx_db(m.pk_out), m.pk_awe_raw, m.awe_raw_clip, m.clamp, m.clamp_pcm, m.nonfinite, m.pl, m.al, m.pcm_under, m.frames,
+                 m.pcm_n ? m.pcm_min : 0, m.pcm_n ? m.pcm_max : 0, m.pcm_n ? (int)(m.pcm_sum / m.pcm_n) : 0);
+        logf("%s", b);   // SC55W.LOG; logf also puts it on the debug link (I line)
     }
     m = EngineStats::Mix();
 }
@@ -1078,7 +1078,7 @@ static std::string port_owner_text(unsigned lo, unsigned hi)
 static std::string attach_problems(const Options& o, DWORD st)
 {
     std::string m;
-    char b[300];
+    char b[360];
     if (st & ST_ERR_BUSY) m += "- Another program is already using SC55W.VXD.\r\n";
     if (st & (ST_ERR_LOCK | ST_ERR_BLOCK)) m += "- The driver could not set up its shared memory.\r\n";
     if (st & ST_ERR_SBPORT) {

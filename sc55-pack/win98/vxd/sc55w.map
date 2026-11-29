@@ -1,7 +1,7 @@
 Open Watcom Linker Version 2.0 beta Nov 27 2026 09:07:09 (64-bit)
 Copyright (c) 2002-2026 The Open Watcom Contributors. All Rights Reserved.
 Portions Copyright (c) 1985-2002 Sybase, Inc. All Rights Reserved.
-Created on:       26/11/27 11:06:58
+Created on:       26/11/29 00:15:06
 Executable Image: SC55W.VXD
 creating a Windows VxD dynamic link library
 
@@ -13,7 +13,7 @@ creating a Windows VxD dynamic link library
 Group                           Address              Size
 =====                           =======              ====
 
-DGROUP                          0002:00000000        00003766
+DGROUP                          0002:00000000        00003782
 
 
 
@@ -26,11 +26,11 @@ Segment                Class          Group          Address         Size
 
 _LDATA                 LCODE          AUTO           0001:00000000   0000008c
 _LTEXT                 LCODE          AUTO           0001:0000008c   0000072f
-_TEXT                  CODE           AUTO           0001:000007bc   00006589
+_TEXT                  CODE           AUTO           0001:000007bc   000065f5
 _DATA                  DATA           DGROUP         0002:00000000   00000010
-CONST                  DATA           DGROUP         0002:00000010   00000c59
-CONST2                 DATA           DGROUP         0002:00000c6c   00000181
-_BSS                   BSS            DGROUP         0002:00000df0   00002976
+CONST                  DATA           DGROUP         0002:00000010   00000c61
+CONST2                 DATA           DGROUP         0002:00000c74   00000181
+_BSS                   BSS            DGROUP         0002:00000df8   0000298a
 
 
                         +----------------+
@@ -94,29 +94,29 @@ Module: sc55w.o(sc55w.o)
 0001:0000060f* Int21_Hook
 0001:0000074d* Dbg_CB
 Module: sbcore.obj(sbcore.obj)
-0002:00003598  _sc_dbg_cap
-0002:00000c6c+ _nsb_version_tag
-0001:00001359  _sc_eoi
-0001:000022e0  _sc_tick
-0001:000024e4  _sc_dma_changed
-0001:00003234  _sc_int15
-0001:0000338f  _sc_in
-0001:00003584  _sc_out
-0001:000041b2  _sc_dbg_capture
-0001:000041d7  _sc_dbg_capw
-0001:00004221  _sc_dbg_timer
-0001:00004d54  _sc_vm_gone
-0001:00004dfa  _sc_vm_msg
-0001:00004e48  _sc_dyn_init
-0001:0000514f  _sc_int21
-0001:00005ced  _sc_iow
-0001:0000688b  _sc_ioctl
-0001:00006c0f  _sc_api_midi
-0001:00006c24  _sc_api_volume
-0001:00006c59  _sc_api_midi2
-0001:00006c5d  _sc_api_volume2
-0001:00006c92  _sc_exit
-0001:00006d03  _sc_api_open
+0002:000035b0  _sc_dbg_cap
+0002:00000c74+ _nsb_version_tag
+0001:00001381  _sc_eoi
+0001:0000230f  _sc_tick
+0001:00002513  _sc_dma_changed
+0001:00003297  _sc_int15
+0001:000033f2  _sc_in
+0001:000035e7  _sc_out
+0001:0000421e  _sc_dbg_capture
+0001:00004243  _sc_dbg_capw
+0001:0000428d  _sc_dbg_timer
+0001:00004dc0  _sc_vm_gone
+0001:00004e66  _sc_vm_msg
+0001:00004eb4  _sc_dyn_init
+0001:000051bb  _sc_int21
+0001:00005d59  _sc_iow
+0001:000068f7  _sc_ioctl
+0001:00006c7b  _sc_api_midi
+0001:00006c90  _sc_api_volume
+0001:00006cc5  _sc_api_midi2
+0001:00006cc9  _sc_api_volume2
+0001:00006cfe  _sc_exit
+0001:00006d6f  _sc_api_open
 
 
                         +-----------------------+
@@ -124,5 +124,5 @@ Module: sbcore.obj(sbcore.obj)
                         +-----------------------+
 
 Stack size:  0000 (0.)
-Memory size:  a4ab (42155.)
-Link time: 00:00.24
+Memory size:  a533 (42291.)
+Link time: 00:00.54

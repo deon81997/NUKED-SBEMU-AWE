@@ -8,7 +8,7 @@
 #        + MPU 330, started RUNS times (default 3; DARGS = its arguments); desckeys.sh plays PLAY s (120) each and quits
 #        to DOS; S lines give mpu=/s, a hang = no S lines. MIDIDEV=0xa008 MIDIPORT=0x620 = HMI's AWE32 driver
 #        ("S awe ... voices=" lines)
-# VXD = an SC55W.VXD to test instead of the zip's. DBGL = debug level (2 = F lines with the DMA address); MENU=1 (desc) = main menu only.
+# OPTS = SBOPTS.TXT line (default AWE on). VXD = an SC55W.VXD to test instead of the zip's. DBGL = debug level (2 = F lines with the DMA address); MENU=1 (desc) = main menu only.
 ZIP=$1; VXD=$2; CASE=${3:-hmi}; VM=acpi
 H=$(cd "$(dirname "$0")" && pwd); P=$H/../..; R98=$H/../w98par/run.sh; W=/tmp/w98t; L=/tmp/w98dbg; PORT=${PORT:-4560}
 mkdir -p $W $L && rm -rf $W/d && mkdir -p $W/d/T $W/d/R $W/u
@@ -36,7 +36,7 @@ rm -f $L/hmi.log $L/hmi.err
 sh $R98 fresh $VM && sh $R98 d > /dev/null
 echo "== install: $(BOOT=${BOOT:-200} sh $R98 install $VM | tr '\n' ' ')"
 I=$W/$VM.img@@32256
-printf '/A:240 /I:7 /D:3 /H:7 /T:6 /P:330 /OPL:0 /AWE:620 /AWERAM:4096 /AWEMPU:GM\r\n' > $W/o.txt; mcopy -o -i $I $W/o.txt ::/SC55/SBOPTS.TXT
+printf '%s\r\n' "${OPTS:-/A:240 /I:7 /D:3 /H:7 /T:6 /P:330 /OPL:0 /AWE:620 /AWERAM:4096 /AWEMPU:GM}" > $W/o.txt; mcopy -o -i $I $W/o.txt ::/SC55/SBOPTS.TXT
 mtype -i $I ::/SC55/WIN98/SC55W.INI > $W/i.ini; printf '[AWE32 MIDI]\r\nSynth=1\r\nBank=GM\r\n' >> $W/i.ini; mcopy -o -i $I $W/i.ini ::/SC55/WIN98/SC55W.INI
 ( for i in $(seq 600); do [ -f $L/stop ] && break; python3 -I $P/pack/FILES/SC55/DBGLOG.PY socket://127.0.0.1:$PORT -o $L/hmi.log -q \
     --timeout 1500 2>>$L/hmi.err && break; sleep 2; done ) &

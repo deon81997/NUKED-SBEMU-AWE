@@ -29,6 +29,7 @@ struct EngineStats {
         unsigned awe_raw_clip = 0, clamp = 0, clamp_pcm = 0, nonfinite = 0, frames = 0;
         float pl = 0, al = 0;                   // digital / AWE gains last used (SB mixer x pack volumes)
         unsigned pcm_under = 0;                 // resampler pulls that found the PCM ring empty
+        int pcm_min = 32767, pcm_max = -32768; double pcm_sum = 0; unsigned pcm_n = 0;   // raw ring frames (DC check)
     } mx;
 };
 

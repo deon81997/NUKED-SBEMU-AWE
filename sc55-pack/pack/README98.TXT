@@ -32,7 +32,9 @@ inside Windows 98:
     SBK: NUKED's own GM map over the AWE ROM. Its volume follows Windows
     (midiOutSetVolume). A DOS box that uses the AWE32 gets the chip, as on
     a real card; the MIDI device plays again when that DOS box is closed
-    (or 10 seconds after it left the EMU8000 alone). Since awe.7 your own
+    (or, since beta.134-awe.7, when Windows plays MIDI and the box left
+    the EMU8000 alone for 10 seconds; the box gets its chip back as it
+    left it, so a paused DOS player is never muted). Since awe.7 your own
     .SF2/.SBK banks 1-127 (bank select), single presets and a sample RAM
     gauge (Settings > AWE32), and /AWEMPU:GM|GS|MT32 plays DOS boxes'
     MPU-401 on it.

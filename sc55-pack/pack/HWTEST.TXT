@@ -1,6 +1,19 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.6)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.7)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.7 AWE32 music no longer goes mute in a Win98 DOS box (D810,
+    then P5PE-VM), AWE32 on (/AWE:620), Settings > AWE32 MIDI Synth on:
+    1. In a DOS box start the AWE32 player you used on 11/28. Skip songs
+       quickly 10 times, then go back and forth: every song plays.
+    2. Pause (or sit in the song list) 15 s, then play on: notes at once,
+       same volume. Repeat 3 times, also with a pause of 1 minute.
+    3. While the DOS player is paused 15 s, play a MIDI in Media Player
+       (it should sound), stop it, play on in the DOS box: not mute.
+    4. Duke 3D AWE32 music in a DOS box, 5 min: as before (no change).
+    5. Serial debug link (/DBG): "DOS took it N times, back M" - M only goes
+       up when Windows played MIDI (step 3) or the DOS box closed; no
+       voices=0 stretches while the song plays. Keep dbg-*.log if it fails.
 
 [ ] beta.134-awe.6 MIDPLAY with the AWE32 MIDI (MPU-401 also plays = AWE32
     itself, GM / GS / MT-32), pure DOS, D810 first, then P5PE-VM:

@@ -1,3 +1,39 @@
+## beta.134-awe.7 (2026-11-29, Win98 AWE mute session): AWE32 in a Win98 DOS box muted after a pause (RELEASED)
+- Asked: Win98 DOS box + AWE32, after skipping songs / going back and forth playback goes mute (no notes) while the DOS
+  program keeps writing the EMU8000. Log priavte pending/awe-w98-mute/dbg-20261128-233235.log: VXD awe ports 5-13k/s,
+  voices=0/32 stretches, midi=0, "DOS took it 4 times, back 3".
+- Cause (helper/awe.cpp awe_midi_poll, since the MIDI Synth in beta.130-awe.5, not the awe.3/.4 engine changes): 10 s
+  without DOS EMU8000 access -> awem_reclaim() -> chip_start() reset every voice (IFATN/IP/envelopes 0, init arrays,
+  effect program, the MIDI Synth's RAM upload) although the DOS box was still open; a running player never re-inits, so
+  every later note was silent. VXD voices= counts the DOS box's own key-ons (mirror DCYSUSV), so 0 there = the player
+  itself saw no free voices / played nothing for a while; the mute was the chip state, not the read-backs.
+- Fix: the MIDI Synth takes an idle (> 10 s) DOS box's chip only when Windows MIDI arrives (awe_midi_byte) or the box
+  closed; before reclaiming from an open box it saves emu8k_state_save() (new in emu8k.c: voices, HWCF, SMA, INIT;
+  fx params rebuilt from INIT on load) and the sample RAM words the banks overwrite (only if DOS ever wrote RAM), and
+  gives them back on the next DOS access (give_dos_chip after awem_release, same vm only). The awe_thread overload
+  drain now polls (takes over) first too.
+- Tests: win98/test/awehand.sh (native awe.cpp + engine, w32shim/awe98shim.h): awe.1 and awe.4 sources FAIL 17
+  (note after an 11 s pause -42.5 vs -14.4 dB, stays mute), new PASS (pause, Windows MIDI in between, quick notes, box
+  closed), ASan clean. 86Box Win98 VM testrig/awe98/p98.sh (AWEPAUSE.COM: one voice init, note, 13 s quiet, the same
+  note with per-note writes only, 8 quick notes; notelev.py): awe.4 = 1 note then silence, new = 10 notes -21..-23 dBFS.
+  Duke 3D AWE32 in a DOS box (r98.sh DUKEONLY SFX=0, 300 s): awe.4 vs new RMS -32.4 / -32.3 dB, bands within 0.5 dB.
+  Descent: NOT rerun - QEMU hmi98.sh desc got no debug log (pyserial missing at start, then the q.py monitor socket
+  refused; stopped after ~25 min). Heretic: no Win98 DOS box rig in the repo (DMX: 86Box XpressAUDIO dialog, lessons); DOS side unchanged
+  (--keepdos: the awe.5 DOS files as they are; emu8k.c only gained functions the DOS build does not call). Engine
+  harness scripts old = new bit for bit (11, t08_rom needs AWEROM).
+- Cost: none in play (hand-over paths only; no extra work per write).
+- Release: mkrel.py --keepdos from the awe.5 zip (VxD/DRV/JOY = awe.5's, unchanged code; their /VER says awe.4/.5).
+  Build deps here: munt libmt32emu_2_8_6 clone, ln -s win98/third_party /home/claude/nopl3, sc55-pack/sbemu ->
+  /home/claude/sbemu-src/sbemu, tools/build-deps.sh both ARCHs, then NODRV=1 buildall.sh (unchanged drivers copied
+  into out/ from the old zip for mkrel).
+- Next: 0) Descent AWE32 in a DOS box A/B awe.5 vs awe.6 zip (hmi98.sh desc MIDIDEV=0xa008 MIDIPORT=0x620, pip
+  pyserial first, /tmp/roms -> roms-6.0); 1) HWTEST top item (D810, then P5PE-VM) with the user's DOS player; 2) the user's first note asked about
+  MIDPLAY's CPU: in that log mpu=0 midi=0, so the EMU8000 traffic was a DOS AWE player, not MIDPLAY - ask which player
+  and whether it was a DOS box; 3) AWE wiki Changelog row for awe.6.
+- Test downloads: munt (git tag libmt32emu_2_8_6), apt mingw-w64 (win32 alternatives) zstd arj nasm qemu-system-x86
+  xvfb openbox mtools xdotool imagemagick libslirp0 libxcb-cursor0; stores 86rig, w98qi-86box, w98qi-qemu, personal,
+  86box-roms (/tmp/roms -> roms-6.0).
+
 ## beta.134-awe.6 (2026-11-29, MIDPLAY + AWE32 MIDI session): MIDPLAY with /AWEMPU checked, diagnostics (RELEASED)
 - Asked: MIDPLAY "does not work" with the AWE32 MIDI (/AWE + /AWEMPU:GM|GS|MT32) in pure DOS on awe.4; no symptom given.
 - NOT reproduced. testrig/midawe/q.sh (QEMU dos71 or ENG=86box P3B-F PII-450 ES1371 + wave; UFULL= the user's whole

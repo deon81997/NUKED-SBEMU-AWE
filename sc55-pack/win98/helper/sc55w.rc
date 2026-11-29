@@ -155,26 +155,35 @@ BEGIN
     COMBOBOX        IDC_A_RAM, 176, 14, 100, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
     LTEXT           "MPU-401 plays on", -1, 14, 30, 62, 8
     COMBOBOX        IDC_A_MPU, 76, 28, 200, 80, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    AUTOCHECKBOX    "Reverb and chorus (as the game or AWEUTIL sets them; off = dry, a little less CPU)", IDC_A_FX, 14, 41, 370, 10
-    LTEXT           "", IDC_A_STAT, 4, 52, 378, 27, SS_NOPREFIX | SS_SUNKEN
-    GROUPBOX        "AWE32 MIDI Synth - a Windows MIDI device next to NUKED SB-EMU, like Creative's AWE32 driver", -1, 2, 81, 382, 174
-    AUTOCHECKBOX    "On (Windows programs choose ""AWE32 MIDI Synth"")", IDC_M_ON, 8, 93, 170, 10
-    LTEXT           "Bank (AWEUTIL /EM)", -1, 186, 94, 70, 8
-    COMBOBOX        IDC_M_BANK, 258, 92, 60, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Reverb", -1, 8, 109, 26, 8
-    COMBOBOX        IDC_M_REV, 36, 107, 84, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Chorus", -1, 128, 109, 26, 8
-    COMBOBOX        IDC_M_CHO, 156, 107, 104, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    PUSHBUTTON      "&Search for SBK files", IDC_M_SCAN, 270, 106, 108, 13
-    LTEXT           "Banks - bank select (CC0, or CC32) picks 1-127; changes here take effect at once:", -1, 8, 123, 300, 8
-    LISTBOX         IDC_M_BANKS, 8, 133, 300, 70, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
-    PUSHBUTTON      "&Add / replace bank...", IDC_M_ADD, 312, 133, 68, 14
-    PUSHBUTTON      "Replace &one preset...", IDC_M_ONE, 312, 150, 68, 14
-    PUSHBUTTON      "&Remove", IDC_M_DEL, 312, 167, 68, 14
-    LTEXT           "Sample RAM", -1, 8, 208, 42, 8
-    CONTROL         "", IDC_M_RAM, "msctls_progress32", WS_BORDER, 52, 207, 150, 10
-    LTEXT           "", IDC_M_RAMT, 206, 208, 174, 8, SS_NOPREFIX
-    LTEXT           "", IDC_M_STAT, 8, 219, 372, 34, SS_NOPREFIX | SS_SUNKEN
+    AUTOCHECKBOX    "Reverb and chorus (off = dry)", IDC_A_FX, 14, 43, 110, 10
+    LTEXT           "Bass", -1, 150, 44, 18, 8
+    COMBOBOX        IDC_A_BASS, 170, 42, 70, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Treble", -1, 252, 44, 24, 8
+    COMBOBOX        IDC_A_TREB, 278, 42, 70, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Reverb", -1, 14, 58, 26, 8
+    COMBOBOX        IDC_M_REV, 42, 56, 84, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "level", -1, 130, 58, 18, 8
+    COMBOBOX        IDC_A_RLV, 150, 56, 40, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Chorus", -1, 200, 58, 26, 8
+    COMBOBOX        IDC_M_CHO, 228, 56, 94, 120, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "level", -1, 326, 58, 18, 8
+    COMBOBOX        IDC_A_CLV, 344, 56, 40, 160, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "", IDC_A_STAT, 4, 70, 378, 26, SS_NOPREFIX | SS_SUNKEN
+    GROUPBOX        "AWE32 MIDI Synth - a Windows MIDI device next to NUKED SB-EMU, like Creative's AWE32 driver", -1, 2, 98, 382, 157
+    AUTOCHECKBOX    "On (Windows programs choose ""AWE32 MIDI Synth"")", IDC_M_ON, 8, 110, 170, 10
+    LTEXT           "Bank (AWEUTIL /EM)", -1, 182, 111, 66, 8
+    COMBOBOX        IDC_M_BANK, 250, 109, 56, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Search for SBK files", IDC_M_SCAN, 310, 108, 70, 13
+    LTEXT           "Banks - bank select (CC0, or CC32) picks 1-127; changes here take effect at once:", -1, 8, 124, 300, 8
+    LISTBOX         IDC_M_BANKS, 8, 134, 300, 68, LBS_NOINTEGRALHEIGHT | WS_VSCROLL | WS_HSCROLL | WS_TABSTOP
+    PUSHBUTTON      "&Add / replace bank...", IDC_M_ADD, 312, 134, 68, 14
+    PUSHBUTTON      "Replace &one preset...", IDC_M_ONE, 312, 151, 68, 14
+    PUSHBUTTON      "&Remove", IDC_M_DEL, 312, 168, 68, 14
+    PUSHBUTTON      "&Clear all user banks", IDC_M_CLR, 312, 185, 68, 14
+    LTEXT           "Sample RAM", -1, 8, 207, 42, 8
+    CONTROL         "", IDC_M_RAM, "msctls_progress32", WS_BORDER, 52, 206, 150, 10
+    LTEXT           "", IDC_M_RAMT, 206, 207, 174, 8, SS_NOPREFIX
+    LTEXT           "", IDC_M_STAT, 8, 218, 372, 35, SS_NOPREFIX | SS_SUNKEN
 END
 
 IDD_AWEBANK DIALOGEX 0, 0, 300, 136

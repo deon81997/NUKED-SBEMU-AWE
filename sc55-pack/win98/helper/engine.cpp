@@ -39,6 +39,7 @@ static Options live_blank(Options x)
     x.sb_port = x.irq = x.dma8 = x.dma16 = x.sbtype = x.mpu_port = x.fixtc = x.opl = x.vmpu = 0;
     x.passthru.clear();
     x.awe = x.aweram = x.awempu = x.awefx = 0; x.awerom.clear();   // AWE32: the VxD attach and awe.cpp, no synth restart
+    x.awerev = x.awecho = x.awer = x.awec = x.awebass = x.awetreb = 0;   // AWE Control / AWEUTIL: live (awe_control)
     return x;
 }
 
@@ -249,6 +250,7 @@ void Engine::render(SC55W_SHARED* sh, uint32_t now_us, int16_t* out, int frames)
     ba16.resize((size_t)frames * 2);
     SC55W_AWE* aw = awe_block();
     if (aw) awe_fx(opt.awefx);
+    awe_control(opt);   // AWE Control / AWEUTIL settings, when they change (also for the AWE32 MIDI Synth alone)
     const double us_per_frame = 1e6 / rate;
     const uint32_t lat_us = (uint32_t)latency_ms * 1000u;
     const uint32_t target = now_us - lat_us;

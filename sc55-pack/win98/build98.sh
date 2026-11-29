@@ -27,6 +27,6 @@ i686-w64-mingw32-g++ -static -mwindows -s -o out/$EXE $OD/*.o $OD/sc55w.res \
   $(ls $N/$OBJ/*.o) $M/$LIB/libmt32emu.a -lwinmm -lcomdlg32 -lshell32 -lcomctl32
 python3 tools/chkimp.py out/$EXE || true
 ls -l out/$EXE
-sh mididrv/build.sh && cp mididrv/SC55MIDI.DRV out/
-sh vxd/build.sh >/dev/null && cp vxd/SC55W.VXD out/
-sh joy/build.sh >/dev/null && mkdir -p out/JOY && cp joy/NUKEDJOY.VXD joy/NUKEDJOY.INF out/JOY/
+[ -n "$NODRV" ] || { sh mididrv/build.sh && cp mididrv/SC55MIDI.DRV out/; }
+[ -n "$NODRV" ] || { sh vxd/build.sh >/dev/null && cp vxd/SC55W.VXD out/; }
+[ -n "$NODRV" ] || { sh joy/build.sh >/dev/null && mkdir -p out/JOY && cp joy/NUKEDJOY.VXD joy/NUKEDJOY.INF out/JOY/; }   # NODRV=1: the helper only (drivers unchanged)

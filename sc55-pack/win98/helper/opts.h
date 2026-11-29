@@ -41,6 +41,13 @@ struct Options {
     int awempu    = 1;       // /AWEMPU: 1 = the MPU-401 keeps its synth (SC-55 ...), GM/GS/MT32 = AWE32 MIDI Synth (AWEMPU_*), 0 = MPU silent
     std::string awerom;      // /AWEROM file or folder, "" = the ROM folder (by content)
     int awefx     = 1;       // /AWEFX: EMU8000 reverb + chorus, 0 = dry
+    // beta.134-awe.3: Creative's AWE Control (Effect types, Bass/Treble Level) and AWEUTIL /R:nnn /C:nnn, as DOS SBEMU
+    int awerev    = 4;       // /AWEREV: power-on reverb 0-7 (Room 1 .. Panning Delay; 4 = Hall 2)
+    int awecho    = 2;       // /AWECHO: power-on chorus 0-7 (Chorus 1 .. Short Delay (FB); 2 = Chorus 3)
+    int awer      = 100;     // /AWER: reverb level 0-100
+    int awec      = 100;     // /AWEC: chorus level 0-100
+    int awebass   = 0;       // /AWEBASS: -12..12 dB
+    int awetreb   = 0;       // /AWETREB: -12..12 dB
     std::string sf;          // /VSF SoundFont file
     int sfvoices  = 64;      // /VSFVOICES
     std::string mt32;        // /VMT32 AUTO|MT32|CM32L

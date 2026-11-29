@@ -31,6 +31,9 @@ void awe_apply(const SC55W_AWEEV& e);            // one ring entry into the engi
 void awe_render(int16_t* out, int frames, int rate);
 void awe_snapshot();
 void awe_fx(int on);                             // reverb + chorus on/off (/AWEFX), applied when it changes
+// beta.134-awe.3: AWE Control (Effect types, Bass/Treble) + AWEUTIL /R /C levels (/AWEREV /AWECHO /AWER /AWEC /AWEBASS
+// /AWETREB), chip-wide, applied when they change: the power-on program, the MIDI Synth's types, levels, tone
+void awe_control(const Options& o);
 
 // ---- "AWE32 MIDI Synth": the second Windows MIDI device (SC55MIDI.DRV dev 1, EV_MIDI c = 2) plays the EMU8000
 // with Creative's SBK banks (SYNTHGM/GS/MT.SBK, found by content under the pack and copied to ROMS) or NUKED's own GM

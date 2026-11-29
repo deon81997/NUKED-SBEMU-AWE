@@ -19,6 +19,7 @@
 #include <string.h>
 #include <math.h>
 #include "emu8k.h"
+#include "awefx.h"
 
 #ifndef EMU8K_CTRL
 #define EMU8K_CTRL 16
@@ -94,6 +95,14 @@ typedef struct {
 } emu8k_t;
 
 static emu8k_t E;
+
+/* Settings that live across emu8k_init (AWE Control / AWEUTIL; beta.134-awe.3): power-on effect types, the
+ * reverb / chorus return levels (AWEUTIL /R:nnn /C:nnn, Q8: 256 = 100% = as before) and bass / treble (dB). */
+static int s_rev_type = 4, s_cho_type = 2;          /* Hall 2, Chorus 3 */
+static int32_t s_rev_q = 256, s_cho_q = 256;
+static int s_bass, s_treb;
+static int32_t s_eq_k[2][5];                        /* low / high shelf at 44.1 kHz, Q28: b0 b1 b2 -a1 -a2 */
+static int32_t s_eq_z[2][2][4];                     /* [shelf][ch] x1 x2 y1 y2 */
 
 /* ---- tables (built once) ---- */
 static uint32_t t_exp2[4096];            /* 2^(i/4096) in Q16 (65536..131071) */
@@ -633,7 +642,7 @@ static int32_t lfo_off(fx_t *f, uint32_t ph)           /* chorus LFO offset, 16.
 static void fx_run(fx_t *f, const int32_t *rv, const int32_t *cv, int32_t *mix, int n, int do_rev, int do_cho)
 {
     int32_t in[BLOCK], in2[BLOCK], a[BLOCK], b[BLOCK], fs = f->damper.fs, o0, o1, step, base0;
-    const int32_t d1 = f->damper.d1, d2 = f->damper.d2, amp = f->in_amp, om = f->out_mix;
+    const int32_t d1 = f->damper.d1, d2 = f->damper.d2, amp = f->in_amp, om = (f->out_mix * s_rev_q) >> 8;
     int i, w;
     if (!do_rev) goto chorus;
     /* reverb: input low-pass, 6 early reflections (combs), two tails (delay + 2 diffusers) */
@@ -658,7 +667,7 @@ static void fx_run(fx_t *f, const int32_t *rv, const int32_t *cv, int32_t *mix, 
     tail_blk(&f->tail[1], &f->diff[2], in, b, f->link_amp, n);
     for (i = 0; i < n; i++) {
         mix[2 * i] += (a[i] * om) >> (8 - REV_SH);
-        mix[2 * i + 1] += (b[i] * om) >> (8 - REV_SH);
+        mix[2 * i + 1] += (b[i] * om) >> (8 - REV_SH);   /* om already has the /R level in it (fx_process) */
     }
 chorus:
     if (!do_cho) return;
@@ -675,6 +684,7 @@ chorus:
         f->cl[w] = cv[i] + ((l * f->cfb) >> 8);
         f->cr[w] = cv[i] + ((r * f->cfb) >> 8);
         w = (w + 1) & (CHO_SIZE - 1);
+        if (s_cho_q != 256) { l = (l * s_cho_q) >> 8; r = (r * s_cho_q) >> 8; }   /* /C level: the return only */
         mix[2 * i] += l;
         mix[2 * i + 1] += r;
     }
@@ -838,13 +848,34 @@ static void fx_process(int32_t *mix, const int32_t *rv, const int32_t *cv, int n
 {
     if (!E.fx || E.fx_off || (E.rev_hold <= 0 && E.cho_hold <= 0))
         return;
-    fx_run(E.fx, rv, cv, mix, n, E.rev_hold > 0, E.cho_hold > 0);
+    fx_run(E.fx, rv, cv, mix, n, E.rev_hold > 0 && s_rev_q, E.cho_hold > 0 && s_cho_q);   /* level 0 = not run */
     E.rev_hold -= n;
     E.cho_hold -= n;
 }
 
 /* Voices with the same (reverb, chorus) send levels share a stereo sub-mix; the mono send is taken from it once per
  * sample (L + R = the voice before pan), not per voice: MIDI drivers set the sends per channel, so a song has a few. */
+/* Bass / treble (AWE Control "Bass Level" / "Treble Level", -12..+12 dB): RBJ shelves at 44.1 kHz, low 150 Hz,
+ * high 6 kHz (S = 1), Q28 coefficients (Q14 moved the 150 Hz poles: +9 dB for +12), 64-bit products; only runs when one of them is not 0 dB (no cost by default). */
+static void shelf_run(int32_t *mix, int n)
+{
+    int s, ch, i;
+    for (s = 0; s < 2; s++) {
+        const int32_t *k = s_eq_k[s];
+        if (!(s ? s_treb : s_bass)) continue;
+        for (ch = 0; ch < 2; ch++) {
+            int32_t *z = s_eq_z[s][ch], *p = mix + ch;
+            for (i = 0; i < n; i++, p += 2) {   /* state in Q8: integer state + 150 Hz poles = 2 dB off */
+                int32_t x = *p * 256, y;
+                int64_t a = (int64_t) k[0] * x + (int64_t) k[1] * z[0] + (int64_t) k[2] * z[1] + (int64_t) k[3] * z[2] + (int64_t) k[4] * z[3];
+                y = (int32_t) ((a + ((a >> 63) & 0xFFFFFFF)) >> 28);   /* toward zero: silence decays to 0 */
+                z[1] = z[0]; z[0] = x; z[3] = z[2]; z[2] = y;
+                *p = (y + ((y >> 31) & 255)) >> 8;
+            }
+        }
+    }
+}
+
 #define FX_GROUPS 8
 static int32_t g_mix[BLOCK * 2], g_rv[BLOCK], g_cv[BLOCK], g_sub[FX_GROUPS][BLOCK * 2];
 
@@ -892,6 +923,7 @@ static void render_block(int16_t *dst, int n)
     }
     if ((E.rev_hold > 0 || E.cho_hold > 0) && !ng && !solo) { memset(rv, 0, sizeof(int32_t) * n); memset(cv, 0, sizeof(int32_t) * n); }
     fx_process(mix, rv, cv, n);
+    if (s_bass | s_treb) shelf_run(mix, n);
     for (i = 0; i < 2 * n; i++)
         dst[i] = (int16_t) (mix[i] > 32767 ? 32767 : mix[i] < -32768 ? -32768 : mix[i]);
     E.wc = (uint16_t) (E.wc + n);
@@ -1350,24 +1382,51 @@ void emu8k_set_fx(int on)
  * AWE Control: reverb Hall 2, chorus Chorus 3 (parameters from Linux emu8000.c, as awemidi.c's apply_fx). */
 static void aweutil_fx(void)
 {
-    static const uint16_t hall2[28] = {
-        0xB488, 0xA470, 0x9570, 0x84B5, 0x383A, 0x3EB5, 0x7254, 0x7234, 0x7224, 0x7254, 0x7264, 0x7294, 0x44C3, 0x45C3,
-        0xA404, 0xA504, 0x842A, 0x852A, 0x842A, 0x852A, 0x8429, 0x8529, 0x8429, 0x8529, 0x8428, 0x8528, 0x8428, 0x8528};
-    /* INIT1 = Data1 r2, INIT2 = Data2 r2, INIT3 = Data1 r3, INIT4 = Data2 r3 */
-    static const uint8_t cmd[28][2] = {
-        {1, 0x03}, {1, 0x05}, {4, 0x1F}, {1, 0x07}, {2, 0x14}, {2, 0x16}, {1, 0x0F}, {1, 0x17}, {1, 0x1F}, {2, 0x07},
-        {2, 0x0F}, {2, 0x17}, {2, 0x1D}, {2, 0x1F}, {3, 0x01}, {3, 0x03}, {1, 0x09}, {1, 0x0B}, {1, 0x11}, {1, 0x13},
-        {1, 0x19}, {1, 0x1B}, {2, 0x01}, {2, 0x03}, {2, 0x09}, {2, 0x0B}, {2, 0x11}, {2, 0x13}};
     static const int reg[5] = {0, EMU8K_INIT1, EMU8K_INIT2, EMU8K_INIT3, EMU8K_INIT4};
-    int i;
-    for (i = 0; i < 28; i++) emu8k_write(reg[cmd[i][0]], cmd[i][1], hall2[i]);
-    emu8k_write(EMU8K_INIT3, 0x09, 0xE610);     /* Chorus 3: feedback, delay offset, LFO depth */
-    emu8k_write(EMU8K_INIT3, 0x0C, 0x031A);
-    emu8k_write(EMU8K_INIT4, 0x03, 0xBC84);
-    emu8k_write(EMU8K_CFG1, 9, 0);              /* HWCF4: right delay, HWCF5: LFO frequency, HWCF6/7 */
-    emu8k_write(EMU8K_CFG1, 10, 0x83);
+    int i, r = s_rev_type & 7, c = s_cho_type & 7;
+    for (i = 0; i < 28; i++) emu8k_write(reg[reverb_cmd[i][0]], reverb_cmd[i][1], reverb_parm[r][i]);
+    emu8k_write(EMU8K_INIT3, 0x09, chorus_parm[c][0]);     /* chorus: feedback, delay offset, LFO depth */
+    emu8k_write(EMU8K_INIT3, 0x0C, chorus_parm[c][1]);
+    emu8k_write(EMU8K_INIT4, 0x03, chorus_parm[c][2]);
+    emu8k_write(EMU8K_CFG1, 9, chorus_parm2[c][0]);        /* HWCF4: right delay, HWCF5: LFO frequency, HWCF6/7 */
+    emu8k_write(EMU8K_CFG1, 10, chorus_parm2[c][1]);
     emu8k_write(EMU8K_CFG1, 13, 0x8000);
     emu8k_write(EMU8K_CFG1, 14, 0);
+}
+
+/* AWE Control > Effect: the reverb / chorus program the chip starts with (0-7 each). Applied at once when the engine
+ * runs (a game that programs its own effects overrides it, as on the card). */
+void emu8k_set_fx_type(int reverb, int chorus)
+{
+    s_rev_type = reverb & 7; s_cho_type = chorus & 7;
+    if (E.ok) aweutil_fx();
+}
+/* AWEUTIL /R:nnn /C:nnn: reverb / chorus return level 0-100 % (100 = full, the default; 0 = that effect off) */
+void emu8k_set_fx_level(int reverb, int chorus)
+{
+    reverb = reverb < 0 ? 0 : reverb > 100 ? 100 : reverb;
+    chorus = chorus < 0 ? 0 : chorus > 100 ? 100 : chorus;
+    s_rev_q = (reverb * 256 + 50) / 100; s_cho_q = (chorus * 256 + 50) / 100;
+}
+/* AWE Control Bass / Treble Level: -12..+12 dB (0 = flat, not run). Doubles here only (settings time, not the trap). */
+void emu8k_set_eq(int bass_db, int treble_db)
+{
+    int s;
+    bass_db = bass_db < -12 ? -12 : bass_db > 12 ? 12 : bass_db;
+    treble_db = treble_db < -12 ? -12 : treble_db > 12 ? 12 : treble_db;
+    for (s = 0; s < 2; s++) {
+        double g = s ? treble_db : bass_db, A = pow(10.0, g / 40.0), w0 = 2 * 3.14159265358979 * (s ? 6000.0 : 150.0) / 44100.0;
+        double cs = cos(w0), al = sin(w0) / 2 * sqrt(2.0), sq = 2 * sqrt(A) * al, b0, b1, b2, a0, a1, a2;
+        if (!s) { b0 = A * ((A + 1) - (A - 1) * cs + sq); b1 = 2 * A * ((A - 1) - (A + 1) * cs); b2 = A * ((A + 1) - (A - 1) * cs - sq);
+                  a0 = (A + 1) + (A - 1) * cs + sq; a1 = -2 * ((A - 1) + (A + 1) * cs); a2 = (A + 1) + (A - 1) * cs - sq; }
+        else    { b0 = A * ((A + 1) + (A - 1) * cs + sq); b1 = -2 * A * ((A - 1) + (A + 1) * cs); b2 = A * ((A + 1) + (A - 1) * cs - sq);
+                  a0 = (A + 1) - (A - 1) * cs + sq; a1 = 2 * ((A - 1) - (A + 1) * cs); a2 = (A + 1) - (A - 1) * cs - sq; }
+        s_eq_k[s][0] = (int32_t) floor(b0 / a0 * 268435456.0 + 0.5); s_eq_k[s][1] = (int32_t) floor(b1 / a0 * 268435456.0 + 0.5);
+        s_eq_k[s][2] = (int32_t) floor(b2 / a0 * 268435456.0 + 0.5); s_eq_k[s][3] = (int32_t) floor(-a1 / a0 * 268435456.0 + 0.5);
+        s_eq_k[s][4] = (int32_t) floor(-a2 / a0 * 268435456.0 + 0.5);
+    }
+    if (s_bass != bass_db || s_treb != treble_db) memset(s_eq_z, 0, sizeof(s_eq_z));
+    s_bass = bass_db; s_treb = treble_db;
 }
 
 static int init_with(int ram_kb, uint16_t *rom, uint16_t *ram)

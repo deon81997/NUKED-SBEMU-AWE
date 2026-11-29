@@ -72,6 +72,14 @@ uint32_t emu8k_ram_words(int ram_kb);
 void     emu8k_set_fx(int on);
 /* output presence EQ (+2.75 dB at 3.6 kHz, matched to real AWE32/AWE64 recordings): 1 = on (default), 0 = off */
 void     emu8k_set_tone(int on);
+/* AWE Control / AWEUTIL settings (beta.134-awe.3), kept across emu8k_init:
+ * power-on reverb / chorus program 0-7 (Room 1, Room 2, Room 3, Hall 1, Hall 2 = default, Plate, Delay, Panning Delay /
+ * Chorus 1, 2, 3 = default, 4, Feedback Chorus, Flanger, Short Delay, Short Delay (FB)); applied at once if running */
+void     emu8k_set_fx_type(int reverb, int chorus);
+/* reverb / chorus return level 0-100 % (AWEUTIL /R:nnn /C:nnn; 100 = default) */
+void     emu8k_set_fx_level(int reverb, int chorus);
+/* bass / treble -12..+12 dB (AWE Control Bass Level / Treble Level; 0 = flat and no cost) */
+void     emu8k_set_eq(int bass_db, int treble_db);
 void     emu8k_write(int reg, int channel, uint32_t value);
 uint32_t emu8k_read(int reg, int channel);
 /* addr = absolute EMU8000 word address (RAM starts at 0x200000). */

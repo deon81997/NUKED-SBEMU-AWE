@@ -66,6 +66,7 @@ enum {
     F_JOY, F_JOYMODE, F_JOYAX, F_JOYBT, F_JOYKEY, F_PADKEYS, F_JOYDZ, F_USBKB, F_USBMS, F_USBDISK,
     /* AWE32 sub-menu (beta.130-awe.8; "MPU-401 also plays" = F_AWEMPU, shown on both screens) */
     F_AWEON, F_AWEPORT, F_AWERAM, F_AWEROM, F_AWEFX,
+    F_AWEREV, F_AWECHO, F_AWER, F_AWEC, F_AWEBASS, F_AWETREB,   /* beta.134-awe.3: AWE Control / AWEUTIL */
     NF };
 
 #define LV11 { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, 11
@@ -157,6 +158,13 @@ static Field F[NF] = {
     { "Sample RAM",      "/AWERAM",  { "512", "1024", "2048", "4096", "8192", "12288", "16384", "28672", "0" }, 9, 0, 0, "RAM for the samples games and SBKs load. AWE32 = 512 KB, AWE64 Gold = 4 MB; more for big SoundFonts. Taken from XMS.", {0}, 0 },
     { "AWE ROM",         "/AWEROM",  { "" }, 1, 0, 0, "The 1 MB EMU8000 ROM dump (Creative's GM sounds). Auto = found by content in ROMS, then AWE. Enter: pick a file or folder.", {0}, 0 },
     { "Reverb + chorus", "/AWEFX",   { "1", "0" }, 2, 0, 0, "The EMU8000's reverb and chorus, as the game or AWEUTIL sets them. Off = dry, a little less CPU.", {0}, 0 },
+    /* beta.134-awe.3: what Creative's AWE Control (Effect, Bass/Treble) and AWEUTIL /R /C set; the SBEMU defaults stay off the line */
+    { "Reverb type",     "/AWEREV",  { "0", "1", "2", "3", "4", "5", "6", "7" }, 8, 4, 4, "AWE Control > Effect: the reverb the chip starts with. Games that set their own (or GS songs) change it.", {0}, 0 },
+    { "Chorus type",     "/AWECHO",  { "0", "1", "2", "3", "4", "5", "6", "7" }, 8, 2, 2, "AWE Control > Effect: the chorus the chip starts with. Games that set their own (or GS songs) change it.", {0}, 0 },
+    { "Reverb level",    "/AWER",    { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, 11, 10, 10, "AWEUTIL /R:nnn - how much of the reverb is heard (0 = none). The music's own amounts stay.", {0}, 0 },
+    { "Chorus level",    "/AWEC",    { "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100" }, 11, 10, 10, "AWEUTIL /C:nnn - how much of the chorus is heard (0 = none).", {0}, 0 },
+    { "Bass",            "/AWEBASS", { "-12", "-10", "-8", "-6", "-4", "-2", "0", "2", "4", "6", "8", "10", "12" }, 13, 6, 6, "AWE Control Bass Level, -12 to +12 dB on the AWE32 music. 0 = flat (no CPU).", {0}, 0 },
+    { "Treble",          "/AWETREB", { "-12", "-10", "-8", "-6", "-4", "-2", "0", "2", "4", "6", "8", "10", "12" }, 13, 6, 6, "AWE Control Treble Level, -12 to +12 dB on the AWE32 music. 0 = flat (no CPU).", {0}, 0 },
 };
 
 static char g_dir[160] = "C:\\SC55";
@@ -275,6 +283,15 @@ static void set_labels(void)
     { static const char* r[9] = { "512 KB (AWE32, default)", "1 MB", "2 MB", "4 MB (AWE64 Gold)", "8 MB", "12 MB", "16 MB", "28 MB (most)", "None (ROM sounds only)" }; for (i = 0; i < 9; i++) F[F_AWERAM].labels[i] = r[i]; }
     F[F_AWEROM].labels[0] = 0;
     onoff(F_AWEFX, "On (default)", "Off (dry)");
+    {   /* Creative's names (AWE32 FAQ / AWE Control) */
+        static const char* rv[8] = { "Room 1", "Room 2", "Room 3", "Hall 1", "Hall 2 (default)", "Plate", "Delay", "Panning Delay" };
+        static const char* ch[8] = { "Chorus 1", "Chorus 2", "Chorus 3 (default)", "Chorus 4", "Feedback Chorus", "Flanger", "Short Delay", "Short Delay (FB)" };
+        static const char* lv[11] = { "0 (off)", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100 (default)" };
+        static const char* db[13] = { "-12 dB", "-10 dB", "-8 dB", "-6 dB", "-4 dB", "-2 dB", "0 dB (flat, default)", "+2 dB", "+4 dB", "+6 dB", "+8 dB", "+10 dB", "+12 dB" };
+        for (i = 0; i < 8; i++) { F[F_AWEREV].labels[i] = rv[i]; F[F_AWECHO].labels[i] = ch[i]; }
+        for (i = 0; i < 11; i++) { F[F_AWER].labels[i] = lv[i]; F[F_AWEC].labels[i] = lv[i]; }
+        for (i = 0; i < 13; i++) { F[F_AWEBASS].labels[i] = db[i]; F[F_AWETREB].labels[i] = db[i]; }
+    }
 }
 
 /* what the MPU-401 plays: the MIDI synth, or with the AWE32 the "MPU-401 also plays" choice (5 = nothing) */
@@ -285,7 +302,7 @@ static int using_sf(void) { return mpu_synth() == 1; }
 static int using_sc55(void) { return mpu_synth() == 0; }
 static int is_sc_field(int i) { return i >= F_ROMSET && i <= F_SCAUTO; }
 static int is_sf_field(int i) { return i >= F_SF && i <= F_SEND; }
-static int is_awe_field(int i) { return i >= F_AWEON && i <= F_AWEFX; }
+static int is_awe_field(int i) { return i >= F_AWEON && i <= F_AWETREB; }
 
 /* AWE32 on: the synth the MPU-401 had stays on it ("MPU-401 also plays"); off: the MPU-401 keeps that synth
  * (or the SC-55 when it was "off" / the AWE32 itself) */
@@ -403,6 +420,8 @@ static void build_line(char* out)
             if (g_awerom[0]) sprintf(t + strlen(t), " /AWEROM:%s", g_awerom);
             strcat(t, mpu_synth() == 5 ? " /AWEMPU:0" : mpu_synth() == 6 ? " /AWEMPU:GM" : mpu_synth() == 7 ? " /AWEMPU:GS" : mpu_synth() == 8 ? " /AWEMPU:MT32" : "");
             if (F[F_AWEFX].cur != F[F_AWEFX].def) strcat(t, " /AWEFX:0");
+            { int f; for (f = F_AWEREV; f <= F_AWETREB; f++)   /* AWE Control / AWEUTIL: only what differs from SBEMU's */
+                if (F[f].cur != F[f].def) sprintf(t + strlen(t), " %s:%s", F[f].opt, F[f].vals[F[f].cur]); }
             strcat(out, t);
         }
         if (i == F_MPU && mpu_synth() == 4)              /* USB MIDI device: SBEMU's USB host sends the MPU-401's MIDI */
@@ -519,6 +538,17 @@ static void parse_tokens(char* s)
             {
                 for (j = 0; j < F[i].n; j++)
                     if (!strcasecmp(tok + ol + 1, F[i].vals[j])) { F[i].cur = j; hit = 1; }
+                if (!hit && (i == F_AWER || i == F_AWEC || i == F_AWEBASS || i == F_AWETREB) && F[i].n < MAXVAL)
+                {   /* AWEUTIL /R:nnn takes any 0-100 (bass/treble any dB): kept as it is, not rounded */
+                    char* e; long v = strtol(tok + ol + 1, &e, 10);
+                    int lo = i >= F_AWEBASS ? -12 : 0, hi = i >= F_AWEBASS ? 12 : 100;
+                    if (!*e && e != tok + ol + 1 && v >= lo && v <= hi)
+                    {
+                        char* vv = (char*)malloc(16); char* l = (char*)malloc(24);
+                        sprintf(vv, "%ld", v); sprintf(l, i >= F_AWEBASS ? "%+ld dB" : "%ld", v);
+                        F[i].vals[F[i].n] = vv; F[i].labels[F[i].n] = l; F[i].cur = F[i].n++;
+                    }
+                }
                 if (!hit && i == F_AWERAM && F[i].n < MAXVAL)
                 {   /* a size the list does not have (SBEMU takes any 0-28672): offered as it is */
                     char* e; long kb = strtol(tok + ol + 1, &e, 10);
@@ -1149,6 +1179,8 @@ static const MI M_JOY[] = { {-1, "USB: Xbox 360 pads, keyboard, mouse"}, {F_JOY,
 
 static void check_sf(int dir);
 static const MI M_AWE[] = { {-1, "AWE32 / AWE64 (EMU8000)"}, {F_AWEON, 0}, {F_AWEPORT, 0}, {F_AWERAM, 0}, {F_AWEROM, 0}, {F_AWEFX, 0},
+                            {-1, "Effects and tone (AWE Control, AWEUTIL /R /C)"}, {F_AWEREV, 0}, {F_AWECHO, 0}, {F_AWER, 0}, {F_AWEC, 0},
+                            {F_AWEBASS, 0}, {F_AWETREB, 0},
                             {-1, "MIDI games (MPU-401 port)"}, {F_AWEMPU, 0}, {-2, 0} };
 
 

@@ -86,6 +86,23 @@ void awe_fx(int on)
     cur = on;
 }
 
+void awe_control(const Options& o)
+{
+    static int cur[6] = {-1, -1, -1, -1, -1, -1};
+    const int v[6] = {o.awerev & 7, o.awecho & 7, o.awer, o.awec, o.awebass, o.awetreb};
+    if (!memcmp(cur, v, sizeof v)) return;
+    awe_lock();
+    emu8k_set_fx_level(v[2], v[3]);
+    emu8k_set_eq(v[4], v[5]);
+    if (cur[0] != v[0] || cur[1] != v[1]) {
+        emu8k_set_fx_type(v[0], v[1]);                  // the chip's program now and at its next start
+        if (m_started) awem_set_fx(v[0], v[1]);         // the MIDI Synth keeps them (apply_fx does nothing while a DOS box has the chip)
+        mcfg.reverb = v[0]; mcfg.chorus = v[1];
+    }
+    awe_unlock();
+    memcpy(cur, v, sizeof v);
+}
+
 void awe_snapshot()
 {
     if (!B) return;

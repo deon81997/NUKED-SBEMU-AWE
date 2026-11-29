@@ -117,6 +117,11 @@
 #define IDC_M_DEL       1415
 #define IDC_M_RAM       1416
 #define IDC_M_RAMT      1417
+#define IDC_A_BASS      1430
+#define IDC_A_TREB      1431
+#define IDC_A_RLV       1432
+#define IDC_A_CLV       1433
+#define IDC_M_CLR       1434
 #define IDD_AWEBANK     106
 #define IDC_B_SLOT      1420
 #define IDC_B_FILE      1421

@@ -235,6 +235,12 @@ int main(int argc, char **argv)
             ram_kb = atoi(argv[++i]);
         else if (!strcmp(argv[i], "-P") && i + 1 < argc)
             probe_f = fopen(argv[++i], "w");
+        else if (!strcmp(argv[i], "-fxtype") && i + 1 < argc) {   /* R,C: power-on reverb/chorus program 0-7 */
+            int r = 4, c = 2; sscanf(argv[++i], "%d,%d", &r, &c); emu8k_set_fx_type(r, c); }
+        else if (!strcmp(argv[i], "-fxlv") && i + 1 < argc) {     /* R,C: AWEUTIL /R /C level 0-100 */
+            int r = 100, c = 100; sscanf(argv[++i], "%d,%d", &r, &c); emu8k_set_fx_level(r, c); }
+        else if (!strcmp(argv[i], "-eq") && i + 1 < argc) {       /* B,T: bass / treble dB */
+            int b = 0, t = 0; sscanf(argv[++i], "%d,%d", &b, &t); emu8k_set_eq(b, t); }
         else if (!strcmp(argv[i], "-tone"))
             g_tone = 1;
         else if (!strcmp(argv[i], "-solo") && i + 1 < argc)

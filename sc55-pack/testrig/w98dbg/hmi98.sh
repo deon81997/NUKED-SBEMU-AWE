@@ -24,6 +24,9 @@ hmi) { echo '@ECHO OFF'; echo "START $S /DBG:COM1:${DBGL:-1}"; w 30; echo 'D:\T\
 midplay) cp $H/TEST.MID $W/d/T/
      { echo '@ECHO OFF'; echo "START $S /DBG:COM1:${DBGL:-1}"; w 30; echo 'D:\PACK\FILES\SC55\MIDPLAY.EXE /Q:40 D:\T\TEST.MID > D:\R\M.TXT'
        echo 'ECHO midplay ran> D:\R\H.TXT'; w 5; echo 'D:\T\HMIMPU.COM 1 >> D:\R\H.TXT'; w 3; echo 'ECHO done> D:\R\DONE.TXT'; } | sed 's/$/\r/' > $W/d/T/TH.BAT ;;
+mpskip) mkdir -p $W/d/T/M; for f in A B C D E F G H; do cp $H/TEST.MID $W/d/T/M/$f.MID; done   # MIDPLAY /L, mpskip.sh presses N (skip)
+     { echo '@ECHO OFF'; echo "START $S /DBG:COM1:${DBGL:-1}"; w 30; echo 'D:\PACK\FILES\SC55\MIDPLAY.EXE /L /D:D:\T\M > D:\R\M.TXT'
+       echo 'ECHO midplay ran> D:\R\H.TXT'; echo 'ECHO done> D:\R\DONE.TXT'; } | sed 's/$/\r/' > $W/d/T/TH.BAT ;;
 desc) cp -r /tmp/g/descent $W/d/T/DESCENT
       printf 'DigiDeviceID=0xe001\r\nDigiPort=0x240\r\nDigiIrq=7\r\nDigiDma=3\r\nMidiDeviceID=%s\r\nMidiPort=%s\r\nDigiVolume=8\r\nMidiVolume=8\r\n' "${MIDIDEV:-0xa001}" "${MIDIPORT:-0x330}" > $W/d/T/DESCENT/DESCENT.CFG
       { echo '@ECHO OFF'; echo "START $S /DBG:COM1:${DBGL:-1}"; w 30; echo 'D:'; echo 'CD \T\DESCENT'
@@ -40,9 +43,10 @@ printf '%s\r\n' "${OPTS:-/A:240 /I:7 /D:3 /H:7 /T:6 /P:330 /OPL:0 /AWE:620 /AWER
 mtype -i $I ::/SC55/WIN98/SC55W.INI > $W/i.ini; printf '[AWE32 MIDI]\r\nSynth=1\r\nBank=GM\r\n' >> $W/i.ini; mcopy -o -i $I $W/i.ini ::/SC55/WIN98/SC55W.INI
 ( for i in $(seq 600); do [ -f $L/stop ] && break; python3 -I $P/pack/FILES/SC55/DBGLOG.PY socket://127.0.0.1:$PORT -o $L/hmi.log -q \
     --timeout 1500 2>>$L/hmi.err && break; sleep 2; done ) &
+[ $CASE = mpskip ] && setsid sh $H/mpskip.sh $L/hmi.log > $L/keys.log 2>&1 < /dev/null &
 [ $CASE = desc ] && setsid sh $H/desckeys.sh $L/hmi.log ${RUNS:-3} ${PLAY:-120} > $L/keys.log 2>&1 < /dev/null &
 BOOT=${BOOT:-200} sh $R98 t $VM TH.BAT ${SECS:-$([ $CASE = desc ] && echo 1500 || echo 360)} > /dev/null
-pkill -f desckeys.sh
+pkill -f desckeys.sh; pkill -f mpskip.sh
 touch $L/stop; pkill -f "DBGLOG.PY socket://127.0.0.1:$PORT"; sleep 5; rm -f $L/stop
 r=$W/r-$VM-TH
 echo "results: $(tr -d '\r' < $r/H.TXT 2>/dev/null | tr '\n' '|') done=$([ -f $r/DONE.TXT ] && echo yes || echo NO)"

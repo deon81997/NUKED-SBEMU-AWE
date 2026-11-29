@@ -1,6 +1,22 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.5)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.6)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.6 MIDPLAY with the AWE32 MIDI (MPU-401 also plays = AWE32
+    itself, GM / GS / MT-32), pure DOS, D810 first, then P5PE-VM:
+    1. Boot MS-DOS mode, SC55.BAT, then type MIDPLAY C:\MIDI\x.MID (not from
+       MENU). It should print "MPU-401 at port 330h: found." and "Synth: the
+       AWE32 itself" before the player opens, and the song plays.
+    2. N (next song) 3 times, S (3D view) and back, V/C/J looks: music goes on.
+    3. Quit, SC55.BAT again, MIDPLAY again: still plays.
+    4. Duke 3D with AWE32 music, quit, MIDPLAY at once: the first ~3 s may be
+       silent (the game had the chip), then music.
+    5. MENU > Tests > MIDI player, pick a song: plays.
+    IF ANY STEP FAILS, write down exactly what you see (text on screen, a
+    hang, silence with the clock running, clock stuck at 0:00, wrong sounds)
+    and send: the step, which PC, C:\SC55\SBOPTS.TXT, SBLOG.TXT,
+    MIDPLAY > C:\MP.TXT output (it now prints "SBEMU says: ..." on a failure),
+    CRASH.TXT if there is one, and whether beta.134-awe.1 worked there.
 
 [ ] beta.134-awe.5 AWE32 page speed (D810, then P5PE-VM), MS-DOS mode:
     1. MENU > Settings > AWE32 options: hold Down for 3 s, then Up - the bar

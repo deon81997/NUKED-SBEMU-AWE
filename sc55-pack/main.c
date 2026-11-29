@@ -3861,6 +3861,11 @@ static void MAIN_TSR_Interrupt()
                 MPURMInstalled ? "RM" : "", MPURMInstalled && MPUPMInstalled ? "+" : "", MPUPMInstalled ? "PM" : (MPURMInstalled ? "" : "none"),
                 (unsigned)MAIN_Options[OPT_ADDR].value, syn, (unsigned)(VAWE_Enabled() ? VAWE_Base() : 0));
             if(n > (int)sizeof t - 1) n = sizeof t - 1;
+            if(MAIN_AWEMIDI && n < (int)sizeof t - 12)
+            {   /* beta.134-awe.5: the AWE32 MIDI (/AWEMPU:GM|GS|MT32): ON, REL = a program has the chip (MIDI takes it back), OFF = no banks */
+                uint32_t rl, rc; int rel; VAWE_MidiStats(&rl, &rc, &rel);
+                n += snprintf(t + n, sizeof t - n, " AWEM=%s", !VAWE_MidiOn() ? "OFF" : rel && rl ? "REL" : "ON");
+            }
             if(MAIN_TSRREG.d.ecx < (uint32_t)n + 1) n = MAIN_TSRREG.d.ecx ? (int)MAIN_TSRREG.d.ecx - 1 : 0;
             t[n] = 0;
             if(MAIN_TSRREG.d.ecx) DPMI_LMemcpy(MAIN_TSRREG.d.ebx, DPMI_PTR2L(t), n + 1);

@@ -1,3 +1,18 @@
+## beta.134-awe.6 (2026-11-29, MIDPLAY + AWE32 MIDI session): MIDPLAY with /AWEMPU checked, diagnostics (RELEASED)
+- Asked: MIDPLAY "does not work" with the AWE32 MIDI (/AWE + /AWEMPU:GM|GS|MT32) in pure DOS on awe.4; no symptom given.
+- NOT reproduced. testrig/midawe/q.sh (QEMU dos71 or ENG=86box P3B-F PII-450 ES1371 + wave; UFULL= the user's whole
+  C:\SC55 from store-personal user-sc55-2026-11-20.7z with the zip over it, their SBOPTS /K:48000 /AWERAM:28672
+  /AWEMPU:GM, MIDPLAY.CFG 3D 640x480x32, THEME G640x480; XV=1 + keys.sh = xdotool keys/shots on Xvfb :86; lev.py).
+  awe.4: first load, SC55.BAT x10 then MIDPLAY, /S and UI, /B explorer, N skips, 3D, GS + MT-32 banks, AWELOAD (chip
+  taken) then MIDPLAY: all found + sound. awe.3 + awe.1: SC55.BAT twice -> MIDPLAY hangs (QEMU timeout) = awe.4's fix
+  holds. 3D clock shows 0:00 for seconds after a skip/explorer start on 86Box in awe.1/3/4 alike (slow 640x480x32 frames).
+- Added: SBEMU AMIS 04h " AWEM=ON|REL|OFF" (REL = a program took the chip, MIDI reclaims after 3 s idle); MIDPLAY
+  reads AMIS always, prints "Synth: the AWE32 itself" (+ chip-in-use note), one mpu_find retry, and "SBEMU says: <line>"
+  on "no answer". No runtime cost (86Box SBDIAG awe.5 22%/21% = awe.6 22%/21%).
+- Seen, not fixed: /AWEMPU:0 via SC55RUN (/VMPU) - MIDPLAY said "found" and played (silent) instead of the AWE-only
+  message (n2 run); GS/MT mode does not search the folder above for a GM fallback (SYNTHGS has all 128 bank-0 presets).
+- Release: rezip.py from the awe.5 zip (DOS EXEs rebuilt) + HWTEST.TXT. Next: user's HWTEST answer (exact symptom).
+
 ## beta.134-awe.5 (2026-11-29, AWE page lag session): SETTINGS > AWE32 options quick again (RELEASED)
 - User: AWE32 page in DOS SETTINGS (SBSET /PAGE:AWE, MENU > Settings) laggy, slow keys/redraws, worse since awe.4.
 - Cause (testrig/sbset/lag.py + mkprof.sh: SBSET -DSBPROF writes C:\SBPROF.TXT; PFDEF=-DSBPROF_OLD = awe.4 code): aw_rom()

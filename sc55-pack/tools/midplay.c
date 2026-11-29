@@ -2725,22 +2725,31 @@ int main(int argc, char** argv)
     if (!g_dry && !g_usb)
     {
         printf("MPU-401 at port %Xh: ", base);
-        int awe_only = 0;
+        int awe_only = 0, ok;
+        char inf[160] = "", syn[12] = "", awem[8] = "";
         {   /* SBEMU as an AWE32 without an MPU-401 synth (/AWEMPU:0): its MPU-401 answers but plays nothing.
-             * AMIS says so (SYNTH=NONE, beta.121-awe.2); BLASTER E620 (E640/E660/E680) when it does not answer */
-            const char* bl = getenv("BLASTER"); const char* e = bl; char inf[160], syn[12] = "";
+             * AMIS says so (SYNTH=NONE, beta.121-awe.2); BLASTER E620 (E640/E660/E680) when it does not answer.
+             * beta.134-awe.5: SBEMU's status line is read always (shown when something is wrong; AWEM= the AWE32 MIDI) */
+            const char* bl = getenv("BLASTER"); const char* e = bl;
             while (e && (e = strchr(e, 'E')) != NULL && !((e == bl || e[-1] == ' ') && e[1] == '6' && e[3] == '0')) ++e;
-            if (e && sbc_amis(inf, sizeof inf) > 0) sbc_field(inf, "SYNTH=", syn, sizeof syn);
+            if (sbc_amis(inf, sizeof inf) > 0) { sbc_field(inf, "SYNTH=", syn, sizeof syn); sbc_field(inf, "AWEM=", awem, sizeof awem); }
+            else inf[0] = 0;
             awe_only = e && (!syn[0] || !strcmp(syn, "NONE")) ? 1 + (syn[0] != 0) : 0;   /* 2 = SBEMU confirmed it */
         }
-        if (awe_only == 2 || !mpu_detect())
+        ok = awe_only != 2 && mpu_detect();
+        if (!ok && awe_only != 2 && mpu_find(base) == base) ok = mpu_detect();   /* a report or UART mode left by another tool */
+        if (!ok)
         {
             if (awe_only) puts("no answer.\nAWE32 mode without MPU-401 synth: in SETTINGS set \"MPU-401 also plays\" to\n"
                         "\"AWE32 itself, GM\" (your SYNTHGM.SBK, as AWEUTIL /EM:GM) or SC-55 etc., then run SC55.BAT again.");
             else puts("no answer.\nIs SBEMU loaded (SC55.BAT) with its MPU-401 on? Run SC55.BAT first, in the same DOS session.");
+            if (inf[0]) printf("SBEMU says: %s\n", inf);    /* for a bug report (HWTEST): what the resident SBEMU has */
             return 1;
         }
         puts("found.");
+        if (!strcmp(syn, "AWE"))
+            printf("Synth: the AWE32 itself (SBEMU /AWEMPU)%s\n", !strcmp(awem, "REL")
+                   ? " - a program used the AWE32 chip: the MIDI takes it back 3 s after that stopped" : "");
         mpu_uart();
     }
     /* the songs: file names, /D, else the last playlist (and song), else MIDPLAY's folder */

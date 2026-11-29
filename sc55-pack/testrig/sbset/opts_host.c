@@ -10,6 +10,7 @@
 
 int SC55_ListInstalledModels(const char* dir, void (*cb)(const char*, void*), void* user) { (void)dir; (void)cb; (void)user; return 0; }
 void w98_read(const char* line, char* out, int outsz, int* awe, int* ram, int* mpu, int* fx, char* rom, int romsz);
+void w98_read_ctl(const char* line, int* v, char* out, int outsz);
 
 static int fails, checks;
 #define CHECK(c, ...) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: ", __FILE__, __LINE__); printf(__VA_ARGS__); printf("\n"); } } while (0)
@@ -190,6 +191,31 @@ int main(void)
         g_sbemu_loaded = 1; F[F_AWERAM].cur = 4; CHECK(awe_problem()[0] == 0, "SBEMU loaded: no memory warning"); g_sbemu_loaded = 0;
         unsetenv("SBSET_FREEKB");
         snprintf(p, sizeof p, "rm -rf %s", d); if (system(p)) {}
+    }
+
+    /* 7. AWE Control / AWEUTIL (beta.134-awe.3): every value of the 6 fields, defaults off the line, Win98 reads the
+       same numbers and SBSET reads Win98's line back; custom AWEUTIL levels kept; names never caught by /AWE /AWERAM */
+    { static const int fl[6] = { F_AWEREV, F_AWECHO, F_AWER, F_AWEC, F_AWEBASS, F_AWETREB };
+      int k, j, v[6]; char w[1200];
+      for (k = 0; k < 6; k++) for (j = 0; j < F[fl[k]].n; j++)
+      {
+          reset(); awe_set(1); F[fl[k]].cur = j; build_line(line);
+          snprintf(tmp, sizeof tmp, "%s:%s", F[fl[k]].opt, F[fl[k]].vals[j]);
+          CHECK(j == F[fl[k]].def ? !count_name(line, F[fl[k]].opt + 1) : has(line, tmp), "%s: %s", tmp, line);
+          w98_read_ctl(line, v, w, sizeof w);
+          CHECK(v[k] == atoi(F[fl[k]].vals[j]), "Win98 reads %s as %d", tmp, v[k]);
+          parse_line(w); CHECK(F[fl[k]].cur == j, "SBSET reads Win98's %s back: %s", tmp, w);
+          CHECK(F[F_AWEPORT].cur == 0 && F[F_AWERAM].cur == F[F_AWERAM].def && !g_awerom[0], "no other AWE field moved: %s", w);
+      }
+      parse_line("/AWE:620 /AWER:37 /AWEC:5 /AWEBASS:-3 /AWETREB:7 /AWERAM:1024 /AWEROM:R.RAW /AWEREV:6 /AWECHO:5");
+      build_line(line);
+      CHECK(has(line, "/AWER:37") && has(line, "/AWEC:5") && has(line, "/AWEBASS:-3") && has(line, "/AWETREB:7") && has(line, "/AWERAM:1024")
+            && has(line, "/AWEROM:R.RAW") && has(line, "/AWEREV:6") && has(line, "/AWECHO:5"), "custom levels kept: %s", line);
+      roundtrip("custom AWEUTIL levels");
+      w98_read_ctl(line, v, w, sizeof w);
+      CHECK(v[0] == 6 && v[1] == 5 && v[2] == 37 && v[3] == 5 && v[4] == -3 && v[5] == 7, "Win98: %d %d %d %d %d %d", v[0], v[1], v[2], v[3], v[4], v[5]);
+      parse_line("/AWE:620 /AWER:150 /AWEBASS:20"); build_line(line);
+      CHECK(!count_name(line, "AWER") && !count_name(line, "AWEBASS"), "out of range dropped: %s", line);
     }
 
     /* 6. Win98 Settings reads SBSET's line: the AWE32 tab shows the same values, and SBSET reads Win98's line back */

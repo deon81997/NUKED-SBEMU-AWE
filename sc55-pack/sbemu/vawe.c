@@ -222,6 +222,16 @@ void VAWE_Close(void)
 
 int VAWE_Enabled(void) { return VAWE_On; }
 void VAWE_SetFx(int on) { emu8k_set_fx(on); }   /* reverb + chorus; works before VAWE_Init too */
+static int VAWEM_On, VAWEM_Rate = 44100;
+static int VAWE_Rev = 4, VAWE_Cho = 2;
+void VAWE_SetControl(int rev, int cho, int rlv, int clv, int bass, int treb)
+{
+    VAWE_Rev = rev & 7; VAWE_Cho = cho & 7;
+    emu8k_set_fx_type(VAWE_Rev, VAWE_Cho);   /* the chip's program now (if running) and at every start */
+    emu8k_set_fx_level(rlv, clv);
+    emu8k_set_eq(bass, treb);
+    if(VAWEM_On) awem_set_fx(VAWE_Rev, VAWE_Cho);   /* /AWEMPU:GM: the MIDI emulation keeps them over its chip start */
+}
 int VAWE_Base(void) { return VAWE_BasePort; }
 uint32_t VAWE_Accesses(void) { return VAWE_Count; }
 
@@ -234,7 +244,6 @@ uint32_t VAWE_Accesses(void) { return VAWE_Count; }
  * MPU-401 bytes, so its samples are never overwritten while it runs. Everything runs with interrupts off (trap,
  * VAWE_MixInto). */
 #define VAWEM_IDLE_S 3
-static int VAWEM_On, VAWEM_Rate = 44100;
 static uint32_t VAWEM_SeenCnt, VAWEM_IdleFrames, VAWEM_Releases, VAWEM_Reclaims;
 static int VAWEM_Base, VAWEM_Ack;
 static int VAWEM_Started, VAWEM_Touched;   /* chip written by the player yet / a program used the EMU8000 */
@@ -335,6 +344,7 @@ int VAWE_MidiStart(int mode, int ram_kb, const char* dir, char* desc, int descle
     awem_release();
     awem_set_banks(VAWEM_Banks, VAWEM_NBanks, mode);
     awem_reset();
+    awem_set_fx(VAWE_Rev, VAWE_Cho);   /* AWE Control types (GS SysEx can still change them) */
     VAWEM_Started = VAWEM_Touched = 0;
     VAWEM_SeenCnt = VAWE_Count;
     VAWEM_IdleFrames = 0;

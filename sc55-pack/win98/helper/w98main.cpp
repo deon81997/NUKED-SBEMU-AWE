@@ -2308,7 +2308,11 @@ static void awe_page_enable(HWND p)
     for (int id : {IDC_A_PORT, IDC_A_MPU, IDC_A_FX}) EnableWindow(GetDlgItem(p, id), on);
     bool m = checked(p, IDC_M_ON);
     EnableWindow(GetDlgItem(p, IDC_A_RAM), on || m);
-    for (int id : {IDC_M_BANK, IDC_M_REV, IDC_M_CHO, IDC_M_SCAN}) EnableWindow(GetDlgItem(p, id), m);
+    // AWE Control's Effect and tone: the whole chip (DOS boxes and the MIDI Synth)
+    bool fx = (on && checked(p, IDC_A_FX)) || m;
+    for (int id : {IDC_M_REV, IDC_M_CHO, IDC_A_RLV, IDC_A_CLV}) EnableWindow(GetDlgItem(p, id), fx);
+    for (int id : {IDC_A_BASS, IDC_A_TREB}) EnableWindow(GetDlgItem(p, id), on || m);
+    for (int id : {IDC_M_BANK, IDC_M_SCAN, IDC_M_CLR}) EnableWindow(GetDlgItem(p, id), m);
 }
 
 // AWE32 MIDI Synth status: the banks in ROMS, what plays, or the hint when there is no SBK
@@ -2514,6 +2518,12 @@ static void awe_page_read(Options& o)
     o.aweram = cb_get(p, IDC_A_RAM, 512);
     o.awempu = cb_get(p, IDC_A_MPU, 1);
     o.awefx = checked(p, IDC_A_FX);
+    o.awerev = cb_get(p, IDC_M_REV, 4);       // AWE Control > Effect (also the MIDI Synth's: awe_midi_page_read)
+    o.awecho = cb_get(p, IDC_M_CHO, 2);
+    o.awer = cb_get(p, IDC_A_RLV, 100);       // AWEUTIL /R:nnn /C:nnn
+    o.awec = cb_get(p, IDC_A_CLV, 100);
+    o.awebass = cb_get(p, IDC_A_BASS, 0);     // AWE Control Bass / Treble Level
+    o.awetreb = cb_get(p, IDC_A_TREB, 0);
     if (o.awe) o.sbtype = 6;
 }
 
@@ -2547,8 +2557,24 @@ static INT_PTR CALLBACK awe_page_proc(HWND p, UINT m, WPARAM w, LPARAM l)
             for (int i = 0; i < 8; i++) { cb_add(p, IDC_M_REV, revs[i], i); cb_add(p, IDC_M_CHO, chos[i], i); }
             check(p, IDC_M_ON, mc.on);
             cb_select(p, IDC_M_BANK, mc.bank);
-            cb_select(p, IDC_M_REV, mc.reverb);
-            cb_select(p, IDC_M_CHO, mc.chorus);
+            cb_select(p, IDC_M_REV, g_dlg_opt.awerev);   // = mc.reverb (kept in step at start and on Apply)
+            cb_select(p, IDC_M_CHO, g_dlg_opt.awecho);
+            for (int v = 0; v <= 100; v += 10) {
+                char t[16]; snprintf(t, sizeof t, v == 0 ? "0 (off)" : "%d", v);
+                cb_add(p, IDC_A_RLV, t, v); cb_add(p, IDC_A_CLV, t, v);
+            }
+            for (int v : {g_dlg_opt.awer, g_dlg_opt.awec})   // AWEUTIL takes any 0-100: a level not in the list is offered as it is
+                if (v % 10) { char t[16]; snprintf(t, sizeof t, "%d", v); cb_add(p, v == g_dlg_opt.awer ? IDC_A_RLV : IDC_A_CLV, t, v); }
+            cb_select(p, IDC_A_RLV, g_dlg_opt.awer);
+            cb_select(p, IDC_A_CLV, g_dlg_opt.awec);
+            for (int v = -12; v <= 12; v += 2) {
+                char t[24]; snprintf(t, sizeof t, v ? "%+d dB" : "0 dB (flat)", v);
+                cb_add(p, IDC_A_BASS, t, v); cb_add(p, IDC_A_TREB, t, v);
+            }
+            for (int v : {g_dlg_opt.awebass, g_dlg_opt.awetreb})
+                if (v & 1) { char t[16]; snprintf(t, sizeof t, "%+d dB", v); cb_add(p, v == g_dlg_opt.awebass ? IDC_A_BASS : IDC_A_TREB, t, v); }
+            cb_select(p, IDC_A_BASS, g_dlg_opt.awebass);
+            cb_select(p, IDC_A_TREB, g_dlg_opt.awetreb);
         }
         awe_page_enable(p);
         awe_page_status(p);
@@ -2571,6 +2597,19 @@ static INT_PTR CALLBACK awe_page_proc(HWND p, UINT m, WPARAM w, LPARAM l)
         }
         if (LOWORD(w) == IDC_M_ADD || LOWORD(w) == IDC_M_ONE) { awe_bank_dialog(p, LOWORD(w) == IDC_M_ONE); return TRUE; }
         if (LOWORD(w) == IDC_M_DEL) { awe_bank_delete(p); return TRUE; }
+        if (LOWORD(w) == IDC_M_CLR) {      // AWE Control's Clear > All User Banks (and the single presets)
+            if (MessageBoxA(GetParent(p), "Remove every user bank (1-127) and single preset from the AWE32 MIDI Synth?\n"
+                            "The SoundFont files stay on the disk; bank 0 (GM / GS / MT-32) stays.", "AWE32", MB_OKCANCEL | MB_ICONQUESTION) == IDOK) {
+                const AweMidiCfg c = awe_midi_cfg();
+                int n = 0;
+                for (int s = 1; s < 128; s++) if (!c.ubank[s].empty()) { awe_bank_remove(s); n++; }
+                for (const auto& x : c.presets) { awe_preset_remove(x.slot, x.prog); n++; }
+                g_awe_bankmsg = n ? "All user banks and single presets removed." : "There were no user banks.";
+                logf("AWE32 bank manager: clear all (%d)", n);
+                awe_midi_status(p);
+            }
+            return TRUE;
+        }
         if (LOWORD(w) == IDC_M_BANKS) return FALSE;
         if (LOWORD(w) == IDC_A_ON || LOWORD(w) == IDC_M_ON) awe_page_enable(p);
         if (HIWORD(w) == CBN_SELCHANGE || HIWORD(w) == BN_CLICKED)
@@ -3020,6 +3059,10 @@ int WINAPI WinMain(HINSTANCE inst, HINSTANCE, LPSTR cmd, int)
     {   // AWE32 MIDI Synth: Creative's SBK banks by content under the pack (copied to ROMS), then the device's settings
         AweMidiCfg mc;
         awe_midi_load_cfg(g_inipath, mc);
+        // beta.134-awe.3: the effect types are chip-wide /AWEREV /AWECHO in SBOPTS (as DOS SBSET); an older install has
+        // them only in SC55W.INI [AWE32 MIDI]: take those while SBOPTS has the defaults, else SBOPTS wins
+        if (g_opt.awerev == 4 && g_opt.awecho == 2 && (mc.reverb != 4 || mc.chorus != 2)) { g_opt.awerev = mc.reverb; g_opt.awecho = mc.chorus; }
+        mc.reverb = g_opt.awerev; mc.chorus = g_opt.awecho;
         g_awe_scan = awe_midi_scan(g_base, resolve(g_opt.scrom));
         awe_midi_config(mc, resolve(g_opt.scrom), g_opt.aweram);
     }

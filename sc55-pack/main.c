@@ -1209,6 +1209,12 @@ struct MAIN_OPT
     "/AWEROM", "AWE ROM: a 1 MB EMU8000 ROM dump, or a folder searched by content (default: ROMS, then AWE)", (uintptr_t)"", MAIN_SETCMD_STR,
     "/AWEMPU", "With /AWE: 1 = the MPU-401 keeps its synth (SC-55, SoundFont, MT-32, USB MIDI), like an AWE32 with a Sound Canvas on its MIDI port; GM, GS or MT32 = the MPU-401 plays on the EMU8000 (as AWEUTIL /EM:GM, with your SYNTHGM/GS/MT.SBK from the ROM folder); 0 = AWE only, MPU silent", 1, MAIN_SETCMD_BASE10,
     "/AWEFX", "With /AWE the EMU8000's reverb and chorus (as the game or AWEUTIL sets them; 0 = off, dry, a little less CPU). Changes at once when SBEMU runs again", 1, MAIN_SETCMD_BASE10,
+    "/AWEREV", "With /AWE the reverb type the EMU8000 starts with, as Creative's AWE Control (0 Room 1, 1 Room 2, 2 Room 3, 3 Hall 1, 4 Hall 2, 5 Plate, 6 Delay, 7 Panning Delay); a game that sets its own wins", 4, MAIN_SETCMD_BASE10,
+    "/AWECHO", "With /AWE the chorus type the EMU8000 starts with (0 Chorus 1, 1 Chorus 2, 2 Chorus 3, 3 Chorus 4, 4 Feedback Chorus, 5 Flanger, 6 Short Delay, 7 Short Delay (FB))", 2, MAIN_SETCMD_BASE10,
+    "/AWER", "With /AWE the reverb level 0-100 (AWEUTIL /R:nnn; 0 = no reverb, 100 = full)", 100, MAIN_SETCMD_BASE10,
+    "/AWEC", "With /AWE the chorus level 0-100 (AWEUTIL /C:nnn; 0 = no chorus, 100 = full)", 100, MAIN_SETCMD_BASE10,
+    "/AWEBASS", "With /AWE the bass level -12..12 dB (AWE Control Bass Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
+    "/AWETREB", "With /AWE the treble level -12..12 dB (AWE Control Treble Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
 #if SBEMU_PCSPEAKER
     "/PCS", "PC speaker emulation: the PC speaker's beeps and tunes (ports 42h, 43h, 61h) played through the sound card (1=on, 0=off)", 1, MAIN_SETCMD_BASE10,
 #endif
@@ -1299,6 +1305,12 @@ enum EOption
     OPT_AWEROM,
     OPT_AWEMPU,
     OPT_AWEFX,
+    OPT_AWEREV,
+    OPT_AWECHO,
+    OPT_AWER,
+    OPT_AWEC,
+    OPT_AWEBASS,
+    OPT_AWETREB,
 #if SBEMU_PCSPEAKER
     OPT_PCS,
 #endif
@@ -1765,6 +1777,25 @@ update_serial_mpu_output()
 }
 
 static BOOL OPLRMInstalled, OPLPMInstalled, MPURMInstalled, MPUPMInstalled;
+/* beta.134-awe.3: Creative's AWE Control (Effect types, Bass/Treble) and AWEUTIL /R /C levels -> the engine.
+ * Out-of-range values are clamped by emu8k.c; the start line shows what is used. */
+static const char* const MAIN_AweRev[8] = { "Room 1", "Room 2", "Room 3", "Hall 1", "Hall 2", "Plate", "Delay", "Panning Delay" };
+static const char* const MAIN_AweCho[8] = { "Chorus 1", "Chorus 2", "Chorus 3", "Chorus 4", "Feedback Chorus", "Flanger", "Short Delay", "Short Delay (FB)" };
+static void MAIN_AweControl(void)
+{
+    VAWE_SetControl((int)MAIN_Options[OPT_AWEREV].value & 7, (int)MAIN_Options[OPT_AWECHO].value & 7,
+        (int)MAIN_Options[OPT_AWER].value, (int)MAIN_Options[OPT_AWEC].value, (int)MAIN_Options[OPT_AWEBASS].value, (int)MAIN_Options[OPT_AWETREB].value);
+}
+static const char* MAIN_AweControlText(void)
+{
+    static char t[160];
+    snprintf(t, sizeof t, "reverb %s %d%%, chorus %s %d%%, bass %+d dB, treble %+d dB",
+        MAIN_AweRev[MAIN_Options[OPT_AWEREV].value & 7], (int)MAIN_Options[OPT_AWER].value,
+        MAIN_AweCho[MAIN_Options[OPT_AWECHO].value & 7], (int)MAIN_Options[OPT_AWEC].value,
+        (int)MAIN_Options[OPT_AWEBASS].value, (int)MAIN_Options[OPT_AWETREB].value);
+    return t;
+}
+
 static QEMM_IODT MAIN_AWE_IODT[VAWE_PORTS];
 static QEMM_IOPT MAIN_AWE_IOPT, MAIN_AWE_IOPT_PM[3];
 static BOOL MAIN_AWE_RM, MAIN_AWE_PM[3];
@@ -2598,6 +2629,7 @@ int main(int argc, char* argv[])
         MAIN_Step("AWE32 init");
         int romok = 0; char romname[128];
         VAWE_SetFx((int)MAIN_Options[OPT_AWEFX].value);
+        MAIN_AweControl();   /* beta.134-awe.3: AWE Control / AWEUTIL settings, before the chip starts */
         if(VAWE_Init(MAIN_Options[OPT_AWE].value, MAIN_Options[OPT_AWERAM].value, (const char*)MAIN_Options[OPT_AWEROM].value, &romok, romname, sizeof romname) != 0)
         {
             MAIN_CPrintf(RED, "Error: Not enough memory for the AWE32 (/AWERAM:%d needs about %d KB).\n", (int)MAIN_Options[OPT_AWERAM].value, (int)MAIN_Options[OPT_AWERAM].value + 1300);
@@ -2622,6 +2654,8 @@ int main(int argc, char* argv[])
             MAIN_Options[OPT_AWEFX].value ? "" : ", no reverb/chorus (/AWEFX:0)",
             romok ? romname : "not found (put AWE32.RAW / AWEROM.BIN into ROMS; games that load their own samples still play)");
         MAIN_Print_Enabled_Newline(true);
+        if(MAIN_Options[OPT_AWEFX].value) MAIN_CPrintf(LIGHTGRAY, "  AWE Control: %s.\n", MAIN_AweControlText());
+        else if(MAIN_Options[OPT_AWEBASS].value || MAIN_Options[OPT_AWETREB].value) MAIN_CPrintf(LIGHTGRAY, "  AWE Control: bass %+d dB, treble %+d dB.\n", (int)MAIN_Options[OPT_AWEBASS].value, (int)MAIN_Options[OPT_AWETREB].value);
         if(MAIN_AWEMIDI)
         {   /* /AWEMPU:GM|GS|MT32: Creative's banks from the ROM folder (where the AWE ROM was found) */
             char dir[160], desc[400]; char* bs;
@@ -4017,6 +4051,11 @@ static void MAIN_TSR_Interrupt()
             {
                 update_serial_debug_output();
                 if(DBGL_On && !MAIN_Int28On) MAIN_Int28On = DPMI_InstallRealModeISR(0x28, MAIN_Int28, &MAIN_Int28REG, &MAIN_Int28Handle, FALSE) == 0;
+            }
+            if(OPT_CHANGED(OPT_AWEREV) || OPT_CHANGED(OPT_AWECHO) || OPT_CHANGED(OPT_AWER) || OPT_CHANGED(OPT_AWEC) || OPT_CHANGED(OPT_AWEBASS) || OPT_CHANGED(OPT_AWETREB))
+            {   /* AWE Control / AWEUTIL settings: at once, like running AWEUTIL /R:nnn again (the sound IRQ is masked here) */
+                MAIN_AweControl();
+                if(VAWE_Enabled()) printf("AWE32: %s.\n", MAIN_AweControlText());
             }
             if(OPT_CHANGED(OPT_AWEFX))
             {   /* reverb/chorus on/off: at once */

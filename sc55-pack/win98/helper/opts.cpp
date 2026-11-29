@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0-or-later - part of NUKED SB-EMU, https://github.com/deon81997/NUKED-SBEMU-MUXED */
 // opts.cpp - parse/format SBEMU-style option lines (see opts.h)
 #include "opts.h"
+#include <algorithm>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -94,6 +95,12 @@ void Options::parse(const std::string& text)
         }
         else if (name == "AWEROM") awerom = val;
         else if (name == "AWEFX") awefx = has ? num(val) : 1;
+        else if (name == "AWEREV") awerev = num(val) & 7;
+        else if (name == "AWECHO") awecho = num(val) & 7;
+        else if (name == "AWER") awer = std::max(0, std::min(100, num(val)));
+        else if (name == "AWEC") awec = std::max(0, std::min(100, num(val)));
+        else if (name == "AWEBASS") awebass = std::max(-12, std::min(12, num(val)));
+        else if (name == "AWETREB") awetreb = std::max(-12, std::min(12, num(val)));
         else if (name == "VSF") sf = val;
         else if (name == "VSFVOICES") sfvoices = num(val);
         else if (name == "VMT32") mt32 = upper(val.empty() ? "AUTO" : val);
@@ -172,6 +179,13 @@ std::string Options::format() const
         if (!awerom.empty()) add("/AWEROM:%s", awerom.c_str());
         if (awefx != d.awefx) add("/AWEFX:%d", awefx);
     }
+    // AWE Control / AWEUTIL: chip-wide (the DOS boxes' AWE32 and the AWE32 MIDI Synth), so also without /AWE
+    if (awerev != d.awerev) add("/AWEREV:%d", awerev);
+    if (awecho != d.awecho) add("/AWECHO:%d", awecho);
+    if (awer != d.awer) add("/AWER:%d", awer);
+    if (awec != d.awec) add("/AWEC:%d", awec);
+    if (awebass != d.awebass) add("/AWEBASS:%d", awebass);
+    if (awetreb != d.awetreb) add("/AWETREB:%d", awetreb);
     if (!passthru.empty()) { s += (s.empty() ? "" : " "); s += passthru; }
     return s;
 }

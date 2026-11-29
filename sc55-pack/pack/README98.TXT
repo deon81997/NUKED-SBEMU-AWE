@@ -226,12 +226,18 @@ Five tabs: "Sound and MIDI", "Joystick", "Pad keys", "AWE32" and "Debug"
 "AWE32" (AWE32 edition): AWE32 on/off (/AWE), EMU8000 port 620/640/660/680,
 sample RAM 512 KB (AWE32) to 28 MB (/AWERAM), "MPU-401 keeps its synth"
 (/AWEMPU), "Reverb and chorus" (/AWEFX, since awe.4: the EMU8000's effects as
-the game sets them; off = dry); below: which ROM was found and the counters.
+the game sets them; off = dry); Bass and Treble -12..+12 dB (AWE Control's
+Bass / Treble Level), Reverb (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay;
+default Hall 2) and Chorus (Chorus 1-4, Feedback, Flanger, Short Delay, Short
+Delay FB; default Chorus 3) as in AWE Control's Effect tab, each with a level
+0-100 (AWEUTIL /R:nnn /C:nnn). Since beta.134-awe.4 these are for the whole
+EMU8000 (DOS boxes and the AWE32 MIDI Synth, at once) and saved in SBOPTS.TXT
+as DOS SETTINGS writes them (/AWEREV /AWECHO /AWER /AWEC /AWEBASS /AWETREB);
+SC55W.LOG says "AWE Control: ...". Below: which ROM was found and the counters.
 "AWE32 MIDI Synth" (since awe.5, SC55W.INI [AWE32 MIDI]): the second Windows
-MIDI device on/off, Bank GM / GS / MT-32 (as AWEUTIL /EM), Reverb (Room 1-3,
-Hall 1-2, Plate, Delay, Panning Delay; default Hall 2) and Chorus (Chorus 1-4,
-Feedback, Flanger, Short Delay, Short Delay FB; default Chorus 3) as in
-Creative's AWE Control, "Search for SBK files", and which bank plays. The
+MIDI device on/off, Bank GM / GS / MT-32 (as AWEUTIL /EM), "Search for SBK
+files", and which bank plays. "Clear all user banks" (AWE Control's Clear >
+All User Banks) empties banks 1-127 and the single presets. The
 sample RAM setting is shared with the DOS boxes' AWE32 (one EMU8000).
 Bank manager (since awe.7): the list shows Bank 0 (the GM / GS / MT-32 bank
 above) and your own banks 1-127: "Add / replace bank..." takes any .SF2 or

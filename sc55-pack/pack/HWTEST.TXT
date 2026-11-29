@@ -1,6 +1,30 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.3)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.4)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.134-awe.4 AWE32 effects and tone (AWE Control / AWEUTIL), D810 first:
+    DOS (MS-DOS mode, HDPMI32I, AWE32 on, MPU-401 also plays = AWE32 itself GM):
+    1. MENU > Settings > AWE32 options: the "Effects and tone" lines are
+       there and the whole page fits the screen (all 3 styles, F3).
+    2. Set Bass +12 dB, save, SC55.BAT: start line "AWE Control: reverb
+       Hall 2 100%, ... bass +12 dB". MIDPLAY a GM song: clearly more bass.
+       Treble -12: duller. Back to 0 / 0.
+    3. Reverb level 0 and chorus level 0: the song is dry (no echo tail
+       when it stops). Reverb type Delay: a clear repeat. Back to defaults.
+    4. Duke 3D (Music = AWE32): reverb type Plate vs Hall 2 - Duke's own
+       driver may set its own, then no change is right. Note what you hear.
+    5. Run SC55.BAT again while loaded, then MIDPLAY: music still plays
+       (beta.134-awe.3 and older went silent after a second SC55.BAT with
+       MPU-401 also plays = AWE32 GM).
+    6. SBDIAG with bass/treble at 0: "AWE32 needs N%" same as awe.3
+       (86Box PII-450: 14% both); with bass +12: about 1% more.
+    Windows 98 (Settings > AWE32):
+    7. The tab shows Bass / Treble / Reverb + level / Chorus + level, nothing
+       cut off; Media Player song on "AWE32 MIDI Synth": Bass +12 and
+       Treble -12 change the sound at once (Apply); SC55W.LOG "AWE Control".
+    8. Duke 3D in a DOS box with AWE32 music: same settings act there too.
+    9. "Clear all user banks": asks first, then the list shows only bank 0.
+    Send: pass/fail per step, which PC, SBDIAG lines, SC55W.LOG.
 
 [ ] beta.134-awe.3 AWE32 MIDI: right instruments and levels, per bank. D810
     (or the PC where it sounded wrong). A/B: same song on beta.134-awe.2 and

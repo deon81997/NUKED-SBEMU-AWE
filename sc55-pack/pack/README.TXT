@@ -413,8 +413,14 @@ CONTENTS
                        28 MB, none), AWE ROM (/AWEROM: auto = the 1 MB ROM
                        found by content in ROMS, then AWE - the page shows
                        which file; Enter picks another file or a folder),
-                       reverb + chorus (/AWEFX), and "MPU-401 also plays"
-                       (/AWEMPU, the same line as on the main screen).
+                       reverb + chorus (/AWEFX), "Effects and tone" as
+                       Creative's AWE Control and AWEUTIL set them
+                       (beta.134-awe.4): reverb type (/AWEREV), chorus
+                       type (/AWECHO), reverb level (/AWER, AWEUTIL
+                       /R:nnn), chorus level (/AWEC, AWEUTIL /C:nnn), bass
+                       and treble -12..+12 dB (/AWEBASS, /AWETREB), and
+                       "MPU-401 also plays" (/AWEMPU, the same line as on
+                       the main screen).
                        A red line says when the ROM is missing or the
                        sample RAM is more than the free memory (XMS).
   Not in the menus: /VMPU and /VSCROM (the launchers set them), the debug
@@ -603,8 +609,29 @@ CONTENTS
   is filtered before halving the rate (no more grit folded down from
   11-22 kHz). Card models (CT2760 ... CT4330) sound the same within 1 dB,
   so there is no per-model setting. Open: Duke 3D sounds wider on the
-  cards (maybe their Duke version). AWE settings (except /AWEFX) only
-  change when SBEMU is loaded again.
+  cards (maybe their Duke version). AWE settings (except /AWEFX and the
+  AWE Control ones below) only change when SBEMU is loaded again.
+
+  AWE Control / AWEUTIL settings (beta.134-awe.4). On a real card you set
+  these with Creative's AWE Control (Windows: Effect tab, Bass / Treble)
+  and AWEUTIL /R:nnn /C:nnn (DOS); here they are SETTINGS > AWE32 options
+  > "Effects and tone", or the switches below. They change at once when
+  SBEMU is run again while loaded (like running AWEUTIL again):
+    Reverb type    /AWEREV:0-7  Room 1, Room 2, Room 3, Hall 1, Hall 2
+                   (default), Plate, Delay, Panning Delay
+    Chorus type    /AWECHO:0-7  Chorus 1, Chorus 2, Chorus 3 (default),
+                   Chorus 4, Feedback Chorus, Flanger, Short Delay,
+                   Short Delay (FB)
+    Reverb level   /AWER:0-100  (AWEUTIL /R:nnn; 100 = default, 0 = none)
+    Chorus level   /AWEC:0-100  (AWEUTIL /C:nnn)
+    Bass, Treble   /AWEBASS, /AWETREB: -12..+12 dB (0 = flat, no CPU)
+  The types are what the chip starts with (AWEUTIL /S): a game whose own
+  driver programs the effects, or a GS song (SysEx), still changes them,
+  as on the card. The levels scale what you hear of the reverb / chorus;
+  the music's own amounts (CC91 / CC93, a game's sends) stay. Not here:
+  QSound (Creative's own code, not documented), AWEUTIL's Ctrl/Alt +/-
+  hot keys (they would take keys from games; run SBEMU again instead),
+  WaveFx (.WAV as an instrument) and the virtual keyboard page.
 
   The MPU-401 on the AWE32 itself (/AWEMPU:GM, GS or MT32, beta.130-awe.6):
   like AWEUTIL /EM:GM on a real AWE32, General MIDI sent to port 330 plays
@@ -803,6 +830,11 @@ CONTENTS
                            the game or AWEUTIL sets them (default 1;
                            0 = dry, a little less CPU); changes at once
                            when SBEMU is run again while loaded
+     /AWEREV:0-7 /AWECHO:0-7   reverb / chorus type the chip starts with
+                           (AWE Control; default 4 = Hall 2, 2 = Chorus 3)
+     /AWER:n /AWEC:n       reverb / chorus level 0-100 (AWEUTIL /R /C;
+                           default 100)
+     /AWEBASS:n /AWETREB:n bass / treble -12..12 dB (AWE Control; 0)
 
   Selection and diagnostics
      /SCL                  list installed sound cards

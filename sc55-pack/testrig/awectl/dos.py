@@ -147,7 +147,7 @@ def readwav(path):
     return x[:len(x) // ch * ch].reshape(-1, ch).mean(1), rate
 
 def bands(a, r):
-    nz = np.nonzero(np.abs(a) > 300)[0]
+    nz = np.nonzero(np.abs(a) > 50)[0]   # (beta.134-awe.3 made the built-in GM map quieter: peaks ~5000)
     if len(nz) < r: return None
     x = a[nz[0]:nz[-1]]; f = np.fft.rfftfreq(len(x), 1 / r); p = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2
     b = lambda lo, hi: 10 * np.log10(p[(f >= lo) & (f < hi)].sum() + 1)

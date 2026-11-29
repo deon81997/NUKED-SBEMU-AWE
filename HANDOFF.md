@@ -1,3 +1,44 @@
+## beta.134-awe.4 (2026-11-29, AWE Control session): AWE32 settings like Creative's AWE Control / AWEUTIL (RELEASED)
+- Asked: make the pack's AWE32 settings work like Creative's own tools (function, not looks), DOS SETTINGS + Win98 tab.
+- Creative's tools (sources: AWEUTIL /? text on VOGONS p=136458, AWE32 FAQ dos.retropc.se/sound/c_labs/awe/awe32faq.txt,
+  AWE32 Control help AWECP.HLP on discmaster VPR9707B.ISO): AWEUTIL /S /EM:GM|GS|MT32 /EM- /U /R:nnn /C:nnn /KEY /KEY-
+  (+ Ctrl/Alt +/- hot keys); AWE Control: Effect (QSound or Reverb & Chorus, 8 + 8 variations), Synth bank (GM/GS/MT-32
+  /User Synth path), User banks 1-127 (load, Clear current / all), WaveFx (.WAV instruments), Rehearse (keyboard,
+  controllers), Device (FM support, MPU401 emulation), Bass/Treble -12..+12 dB, Memory Status.
+- Had: /AWE /AWERAM /AWEROM /AWEFX /AWEMPU:GM|GS|MT32 both sides; Win98 also banks 1-127, single presets, RAM gauge,
+  reverb/chorus TYPE for the MIDI Synth only.
+- Added (engine awe/synth/emu8k.c, shared tables awe/synth/awefx.h moved out of awemidi.c):
+  emu8k_set_fx_type (power-on program = AWEUTIL /S state; was fixed Hall 2/Chorus 3), emu8k_set_fx_level (wet return
+  Q8, 0 = that effect not run), emu8k_set_eq (RBJ shelves 150 Hz / 6 kHz at 44.1 kHz, Q28 coefs + Q8 state - Q14 /
+  integer state gave +9 dB for +12 and 2 dB error: pole precision + truncation noise gain; only runs when != 0 dB).
+  Switches /AWEREV:0-7 /AWECHO:0-7 /AWER:0-100 /AWEC:0-100 /AWEBASS /AWETREB (-12..12): main.c (start line "AWE
+  Control: ...", live on re-run), sbset.c "Effects and tone" block on the AWE32 page (custom AWEUTIL levels kept),
+  Win98 opts.cpp/awe.cpp awe_control (chip-wide: DOS boxes + MIDI Synth; migrates SC55W.INI Reverb/Chorus when
+  SBOPTS has defaults), tab rows Bass/Treble/Reverb+level/Chorus+level, "Clear all user banks", SC55W.LOG line.
+- Fixed on the way (main.c TSR re-install): SBEMU run again with /AWEMPU:GM (VMPU off) set MAIN_SynthMPU = NULL ->
+  MIDPLAY "MPU-401 no answer" (awe.2 and awe.3 both; 86Box snd86.sh AFTER=same line: 4 s instead of 21 s).
+- Skipped (why): QSound (Creative's code, undocumented), AWEUTIL hot keys (would steal game keys; re-run SBEMU),
+  WaveFx + Rehearse keyboard (no emulator state behind them; MIDPLAY covers listening), FM support toggle (OPL is
+  always there), /U (SBEMU-level), DOS user banks 1-127 (Creative had no DOS loader either; DOS finds SYNTH*.SBK).
+- Tests: testrig/awectl/hosttest.py PASS (8+8 types distinct, Hall2/Ch3 + level 100 + 0 dB bit-identical to awe.3,
+  level 50 = wet -6.02 dB, shelves within 0.5 dB of the RBJ model; ASan clean); all 29 harness scripts + t08_rom/
+  t14_sdk (AWEROM) old = new bit for bit; testrig/sbset/opts_host.sh 32061 checks PASS (6 fields every value,
+  Win98 opts.cpp reads/writes them back). QEMU dos71 dos.py menu PASS (keys set Plate / Feedback Chorus / 50 / 0 /
+  +12 / -6, save, reload, SBOPTS line, start line; screenshots dos-*.png). 86Box P3B-F PII-450 snd86.sh (MIDPLAY
+  02.mid via /AWEMPU:GM, OpenAL wave): bass +12 low band +10.9 dB, treble -12 high -10.0, levels 0 tail -10.7 dB,
+  Delay != Hall 2, live re-run = start. Win98 86Box w98ctl.sh: tab screenshot, SC55W.LOG "AWE Control", REC.WAV
+  bass/treble low +7.1 / high -5.1 dB, INI migration (Reverb=6 -> Delay). QEMU's AC97 WAV is silent on this host's
+  QEMU (mpu.sh ENG=qemu too): sound checks run on 86Box.
+- Cost (86Box PII-450 SBDIAG, 02.mid GM): awe.3 11% = new default 11%; bass/treble on 12%; levels 0 10%.
+  smoke86 idle old 1634559/1611989, new 1634594/1634583.
+- Release: mkrel.py from the awe.3 zip (DOS rebuilt, SC55WM/SC55W2 rebuilt, VxD/DRV = awe.3's: unchanged code; their
+  /VER says awe.3). win98/build98.sh NODRV=1 = helper only (no OW/JWasm needed).
+- Next: 1) HWTEST top item (D810, then P5PE-VM); 2) AWE wiki Switch-Reference + AWE32 page (priavte wiki/src, post
+  job); 3) MUXED: the re-run MPU fix does not apply (no /AWEMPU there).
+- Test downloads: DJGPP v3.4 (/tmp/dl/djgpp), munt libmt32emu_2_8_6, apt mingw-w64 (win32) qemu mtools imagemagick
+  xvfb xdotool openbox nasm, pip pefile; store-dos71, store-personal, store-w98qi-qemu, store-86rig,
+  store-w98qi-86box, store-86box-roms.
+
 ## beta.134-awe.3 (2026-11-29, AWE sound session): AWE32 MIDI player = Creative's driver, register by register (RELEASED)
 - User: "wrong instruments / level" in the Win98 AWE32 MIDI Synth, "also in games". No song/game named, no WAVs.
 - Reference = Creative's own conversion: Duke 3D 1.3D's AWE32 library (Creative SDK, GM presets = SYNTHGM.SBK) on the

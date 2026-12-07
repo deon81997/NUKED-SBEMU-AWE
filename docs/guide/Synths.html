@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synths ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Synths</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Synths">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html" class="here">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/vox-sc55.gif" alt="*"> <b><big>~ Synths ~</big></b></p>
+<p><i>Who plays your game's MIDI music?</i></p>
+</div>
+<p>Most DOS games from the mid-90s can send their music as <strong>General MIDI</strong> to an MPU-401 at port 330. SBEMU emulates
+that MPU-401 (<code>/P</code>) and hands the music to whichever synth you choose:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Synth</th>
+<th>Needs</th>
+<th>CPU</th>
+<th>Switch</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Roland SC-55</strong> (Nuked-SC55)</td>
+<td>your own ROM dumps in <code>C:\SC55\ROMS</code></td>
+<td>heavy (Pentium Pro / II and up)</td>
+<td>the default (<code>/VMPU</code>, <code>/VSCSET</code>)</td>
+</tr>
+<tr>
+<td><strong>SoundFont</strong> (.sf2)</td>
+<td>any General MIDI .sf2</td>
+<td>light</td>
+<td><code>/VSF:file.sf2</code></td>
+</tr>
+<tr>
+<td><strong>Roland MT-32 / CM-32L</strong> (Munt)</td>
+<td>your own MT-32 / CM-32L dumps</td>
+<td>lighter than the SC-55</td>
+<td><code>/VMT32:AUTO\|MT32\|CM32L</code></td>
+</tr>
+<tr>
+<td><strong>USB MIDI device</strong></td>
+<td>a class-compliant USB MIDI cable or keyboard</td>
+<td>none</td>
+<td><code>/MUSB:1</code> or <code>/MOUT:USB</code></td>
+</tr>
+<tr>
+<td><strong>AWE32 / AWE64</strong> (EMU8000)</td>
+<td>a 1 MB AWE ROM dump (or the game's own banks)</td>
+<td>about 2-4% of a Pentium II 450 (with reverb and chorus)</td>
+<td><code>/AWE:620</code>, see <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>Choose it in <strong>SETTINGS &gt; MIDI synth</strong> (saved for every launcher), per game in <strong>MENU &gt; Games</strong> (SBEMU options), or
+just once with <code>SC55 /option</code>.</p>
+<h2 id="sc-55">SC-55</h2>
+<p>This is the real thing, more or less: Nuked-SC55 runs the module's own processor and sound chip from your ROM dumps,
+so it sounds like the box on the shelf.</p>
+<ul>
+<li>The <strong>SC-55</strong> (mk1 v1.00 - v2.00), <strong>SC-55mkII</strong> (v1.01), <strong>SC-55ST</strong>, <strong>SC-155 / SC-155mkII</strong> and <strong>CM-300</strong> ROM
+  sets all work. By default the best one your CPU can handle is used.</li>
+<li>ROMs are recognised <strong>by what's inside</strong>, so file names don't matter. The common sets are SC-55 v1.21 and the
+  SC-55mkII (<code>/VSCSET:mk1-v1.21</code>, <code>/VSCSET:mk2-v1.01</code>; <code>auto</code> is the default, and <code>SBEMU /?</code> lists every valid name).</li>
+<li><code>TEST.BAT</code> measures it on your PC; you want <strong>1.5x real time</strong>. Since beta.69 it's about 20% faster, with exactly
+  the same sound sample for sample.</li>
+<li>The knobs: <code>/VSCGAIN</code> (0-1600, 100 = unchanged), <code>/VSCFX:0</code> (no reverb or chorus: drier and lighter),
+  <code>/VSCVOICES:n</code> (a note limit of 4-24; it only saves about 5%), <code>/VSCLPF</code> (a low-pass filter before the rate
+  conversion, on by default; costs about 4% in DOS), <code>/VSCAUTO</code> (drops effects when the CPU can't keep up, on),
+  <code>/VSCAHEAD:ms</code> (render-ahead, 50) and <code>/VTIMER</code> (gives games back timer ticks they missed, on).</li>
+<li>Press <strong>Ctrl+Alt+F12</strong> in a game to see the module's real front panel in the corner (in text and 320x200 screens).</li>
+</ul>
+<p><strong>A rough CPU guide</strong> (Settings &gt; Automatic setup gives you the real answer for your PC):</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>SC-55</th>
+<th>Just about plays (~1.0x)</th>
+<th>Comfortable (~1.5x)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>mk1</strong></td>
+<td>Pentium III / Celeron ~1 GHz, Pentium M ~900 MHz, Athlon XP 1200+</td>
+<td>Pentium M ~1.2 GHz, Pentium 4 ~2.0 GHz, Athlon XP 1600+</td>
+</tr>
+<tr>
+<td><strong>mkII</strong> (~1.6-1.9x heavier)</td>
+<td>Pentium M ~1.5 GHz, Pentium 4 ~2.4 GHz</td>
+<td>Pentium M ~2 GHz, Pentium 4 ~3 GHz, Athlon 64 and up</td>
+</tr>
+</tbody>
+</table></div>
+<p>Too slow? Use a SoundFont. Lowering the sample rate does <strong>not</strong> help the SC-55 (it does help SoundFonts).</p>
+<h2 id="soundfonts">SoundFonts</h2>
+<p>A SoundFont is a bank of recorded instruments. It's far lighter than the SC-55 and needs no ROMs, and a good General
+MIDI font sounds great in most games.</p>
+<ul>
+<li>In SETTINGS &gt; MIDI synth &gt; SoundFont, press Enter on "SoundFont file" to browse (it starts in <code>C:\SC55\SF2</code>). By
+  hand: <code>SBEMU /VMPU /VSF:C:\SC55\SF2\NAME.SF2</code>.</li>
+<li>Plain <strong>.sf2</strong> files only (no .sf3), with an <strong>8.3 path and no spaces</strong>. It needs about twice the file size in RAM,
+  plus 8 MB.</li>
+<li><code>/VSFVOICES:n</code> sets the most notes at once, 8-128 (64). A small GM font (4-30 MB) with <code>/VSFVOICES:32</code> is the
+  easiest on the CPU.</li>
+<li>Effects (SoundFont only): <code>/VSFREV</code>, <code>/VSFROOM</code>, <code>/VSFDAMP</code>, <code>/VSFCHO</code>, <code>/VSFCRATE</code>, <code>/VSFCDEPTH</code>, <code>/VSFSEND</code>; see the
+  <a href="Switch-Reference.html">Switch Reference</a>.</li>
+</ul>
+<h2 id="mt-32--cm-32l">MT-32 / CM-32L</h2>
+<p>Older Sierra, LucasArts and Origin games (roughly 1987-1993) were written for the MT-32, and they sound wrong on a
+General MIDI synth. Put the MT-32 (or CM-32L / LAPC-I) dumps next to the SC-55 ones in <code>C:\SC55\ROMS</code>. Then choose
+SETTINGS &gt; MIDI synth &gt; "MT-32 emulation" or "CM-32L emulation", or use <code>/VMT32:MT32</code> for just one game. In the game,
+pick <strong>Roland MT-32</strong> (or LAPC-I / CM-32L) at port 330.</p>
+<p>It runs on <strong>Munt libmt32emu 2.8.6</strong> (since beta.134-awe.1, in DOS and the Windows 98 part), which works out pitch, volume and filter only when they change: on a Pentium II 450 a busy song needs 44% of real time instead of 49%, with the same sound.</p>
+<p><code>AUTO</code> uses the MT-32 if its ROMs are there, and the CM-32L if not. <code>/VSCGAIN</code> and <code>/VMIDIVOL</code> set its volume too. Its
+20-character LCD shows up in MIDPLAY and in the Ctrl+Alt+F12 overlay.</p>
+<p>The MT-32 / CM-32L mode uses the same files as 86Box's ROM set, <a href="https://github.com/86box/roms">86box/roms</a> (folders
+<code>sound/mt32</code>, <code>sound/mt32_new</code>, <code>sound/cm32l</code>, <code>sound/cm32ln</code>). Copy one folder's control and PCM pair into
+<code>C:\SC55\ROMS</code>; <code>MT32_CONTROL.ROM</code>, <code>MT32_PCM.ROM</code> and <code>CM32L_*.ROM</code> are found by content as they are. <code>mt32</code> and
+<code>mt32_new</code> use the same file names, so rename one to keep both. The SC-55 ROMs are <strong>not</strong> in that set.</p>
+<h2 id="usb-midi-your-real-synth">USB MIDI: your real synth</h2>
+<p>Got a real Sound Canvas or another MIDI module? Plug it into a class-compliant USB MIDI interface or keyboard (M-Audio
+Uno, Roland UM-ONE...) and the game's music plays on the real thing.</p>
+<ul>
+<li>Choose SETTINGS &gt; MIDI synth &gt; "USB MIDI device", or <code>/MUSB:1</code>. It needs <code>/JOY:1</code> (USB on, which is the default).
+  Any USB port works, hubs are fine, and you can plug it in while SBEMU runs.</li>
+<li>The MIDI goes out no faster than the 31250-baud cable can carry it, with the MPU-401's busy bit set while the queue
+  is nearly full. Intelligent-mode games get their commands answered.</li>
+<li>The old non-class-compliant MidiSport / MidiSport Uno (0763:1010...) isn't supported; the USB Uno 0763:0150 is.</li>
+<li>To check it: MENU &gt; Tests &gt; "USB MIDI test", <code>USBTEST</code> (plays middle C) or <code>SBDIAG USB</code>.</li>
+<li>For a bug report: <code>SC55 /MIDICAP:1</code>, play for a minute, quit, then <code>SBDIAG MIDICAP C:\SC55\CAP1.BIN</code>.</li>
+</ul>
+<h2 id="switching-outputs-without-a-restart">Switching outputs without a restart</h2>
+<p>Since beta.123 the emulated synth stays loaded even when USB is chosen, and up to <strong>two</strong> USB MIDI devices can be
+plugged in. You can move the music between them at any time:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>How</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SBEMU /MOUT:SYNTH</code> / <code>USB</code> / <code>USB1</code> / <code>USB2</code> / <code>NEXT</code></td>
+<td>on a loaded SBEMU it switches straight away</td>
+</tr>
+<tr>
+<td><strong>Ctrl+Alt+F11</strong> in a game</td>
+<td>the next output: synth &gt; USB 1 &gt; USB 2, with a note in the corner and 1-3 beeps</td>
+</tr>
+<tr>
+<td>MENU &gt; Sound &gt; "MIDI to: ..."</td>
+<td>the one in use says "now"</td>
+</tr>
+<tr>
+<td>SETTINGS &gt; MIDI synth, then SC55 again</td>
+<td>switches the loaded SBEMU instead of asking you to restart</td>
+</tr>
+</tbody>
+</table></div>
+<p>The new output first gets the song's last GM/GS reset and SysEx, then each channel's bank, instrument, controllers and
+pitch bend, so the song carries on with the right instruments. The emulated synth uses no CPU while USB has the
+music. The AWE32 always stays on its own ports and keeps playing; /MOUT only moves the MPU-401.</p>
+<h2 id="volumes">Volumes</h2>
+<p><code>/VOL</code> is the master (80), <code>/VSBVOL</code> the digital effects, <code>/VOPLVOL</code> the FM, <code>/VMIDIVOL</code> the General MIDI music
+(0-400, on top of <code>/VSCGAIN</code>) and <code>/VCDA</code> the CD music.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

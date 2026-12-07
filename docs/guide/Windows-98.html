@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows 98 ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Windows 98</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Windows-98">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html" class="here">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-win98.gif" alt="*"> <b><big>~ Windows 98 ~</big></b></p>
+<p><i>Sound in DOS boxes, and an SC-55 for Windows programs</i></p>
+</div>
+<p>The DOS pack plays the SC-55 when you boot into plain DOS. The <strong>Windows 98 part</strong> brings the same sound to the
+Windows side. It's a small tray program, <code>SC55W.EXE</code>, and it gives you:</p>
+<ul>
+<li><strong>Sound in DOS boxes.</strong> DOS games in a window or full screen get a Sound Blaster (1.5 / 2.0 / Pro / Pro 2 / 16),
+  OPL3 FM at 388h and an MPU-401 at 330h. The music goes to the SC-55 (or the MT-32 or a SoundFont), the FM to the
+  DOSBox or Nuked OPL3 core, and the digital sound through your normal Windows sound driver.</li>
+<li><strong>A MIDI device for Windows programs</strong> called <strong>"NUKED SB-EMU"</strong>. Media Player, sequencers and Windows games can
+  play on the same synth, and its volume follows Windows.</li>
+<li><strong>Joysticks.</strong> DOS boxes get a game port (201h, or anything from 200h to 20Fh) and the BIOS joystick call, fed by
+  any pad Windows knows. <em>Set up...</em> adds a "NUKED SB-EMU Game Port" and "NUKED SB-EMU Joystick" for Windows games
+  too. An unofficial <strong>Xbox 360 pad driver</strong> for Windows 98 is in the pack as well.</li>
+<li><strong>The AWE32</strong> (this edition only): the EMU8000 at 620h in DOS boxes, a second Windows MIDI device called <strong>"AWE32
+  MIDI Synth"</strong>, and a bank manager for your own SF2 / SBK banks. See <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>.</li>
+</ul>
+<p>It doesn't replace "Restart in MS-DOS mode" for games that need all the memory or won't run in a DOS box; use the
+DOS pack for those (<a href="Quick-Start.html">Quick Start</a>). SBEMU itself can't load inside a DOS box while Windows runs, so this program
+takes its place. The full manual is <code>README98.TXT</code> in the zip.</p>
+<h2 id="install-it">Install it</h2>
+<pre><code class="language-text">  1. Install your sound card's Windows 98 driver first (D810: SigmaTel AC'97). Windows must be able to play a .WAV.
+  2. Install the DOS pack (SETUP, see Quick Start), then run SETUP98.BAT
+     (or FILES\WIN98\SC55W.EXE /INSTALL).
+  3. In the setup window: pack folder C:\SC55 (the Windows files go to C:\SC55\WIN98),
+     Start with Windows (leave it on), make &quot;NUKED SB-EMU&quot; the default MIDI device,
+     turn off Windows' own SB emulation (SBEMUL), and add BLASTER= only if AUTOEXEC.BAT has none.
+  4. Restart Windows. A keyboard icon appears next to the clock; the SC-55 is ready a few seconds later.
+</code></pre>
+<p>Nothing in CONFIG.SYS is changed. Everything Setup does change is noted in <code>C:\SC55\WIN98\SC55W.INI</code> and put back by
+the uninstaller (Control Panel &gt; Add/Remove Programs, or <code>SC55W.EXE /UNINSTALL</code>). Remove the Windows part <strong>before</strong>
+running the DOS pack's <code>UNINSTAL.BAT</code>.</p>
+<p>It needs a Pentium II or newer. On SSE2 CPUs (Pentium 4 / M, Athlon 64...) the faster <code>SC55WM.EXE</code> runs, on older
+ones <code>SC55W2.EXE</code>. <code>SC55W.EXE</code> picks the right one for you.</p>
+<h2 id="the-tray-icon">The tray icon</h2>
+<p>Right-click the icon next to the clock:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Item</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Status...</strong></td>
+<td>what's running, any problems, the CPU load and some counters (MIDI bytes, FM writes, SB interrupts). Double-clicking the icon does the same</td>
+</tr>
+<tr>
+<td><strong>Settings...</strong></td>
+<td>the settings window (below)</td>
+</tr>
+<tr>
+<td><strong>All notes off</strong></td>
+<td>stops stuck notes</td>
+</tr>
+<tr>
+<td><strong>MIDI to</strong></td>
+<td>where the music goes, and you can switch <strong>while a game plays</strong> (since beta.130-w98.8): <strong>Emulated synth</strong>, or any Windows MIDI output, such as a USB MIDI cable (M-Audio Uno) to a real SC-55. The new output first gets the song's current state (reset, instruments, controllers, then volume, with the ~50 ms a real SC-55 needs after a reset), so there are no stuck notes and no loud blast. Remembered as <code>SC55W.INI MidiOut=</code></td>
+</tr>
+<tr>
+<td><strong>Exit</strong></td>
+<td>stops it. DOS boxes lose their sound and the MIDI device goes quiet</td>
+</tr>
+</tbody>
+</table></div>
+<p>In a DOS game's setup, pick the Sound Blaster type you set (<strong>Sound Blaster Pro</strong> by default, like in DOS, or <strong>Sound
+Blaster 16</strong> with Type = SB16), <strong>220, IRQ 5 or 7, DMA 1, 16-bit DMA 5 (SB16)</strong>, as Status and the BLASTER line show,
+and <strong>General MIDI / Sound Canvas / MPU-401 at 330</strong> (or MT-32 / AdLib).</p>
+<h2 id="command-line">Command line</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C:\SC55\WIN98\SC55W.EXE</code></td>
+<td>start it (or show the status if it's already running)</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /SETTINGS</code></td>
+<td>open the settings</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /EXIT</code></td>
+<td>stop it</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /MOUT:SYNTH</code> / <code>USB</code> / <code>USB2</code> / <code>NEXT</code> / <code>2</code> / <code>"device name"</code></td>
+<td>the <strong>MIDI to</strong> switch, also while SC55W runs. <code>USB</code> = the first Windows MIDI output with USB in its name (or the first one), <code>NEXT</code> = the next one in the menu. <code>/MUSB:1</code> in <code>SBOPTS.TXT</code> makes USB the starting choice when <code>MidiOut=</code> isn't set</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /VER</code></td>
+<td>shows the version of every Windows 98 file and writes them to <code>C:\SC55\WIN98\VERSIONS.TXT</code> (SC55W*.EXE, SC55W.VXD, SC55MIDI.DRV and its WINDOWS\SYSTEM copy, NUKEDJOY.VXD). Files older than beta.130-w98.8 say "no version tag"</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /DBG:COM1[:level][:baud]</code> / <code>/DBG:0</code> / <code>/DBG:DUMP</code></td>
+<td>the serial debug link, like DOS <code>SC55 /DBG</code> (or Settings &gt; Debug). <code>SC55W.VXD</code> writes COM1 itself, so the last lines reach <code>DBGLOG.PY</code> on a second PC even when Windows hangs. Levels 1-3; <code>DUMP</code> sends the level-3 port capture. In this edition it also shows the EMU8000 ports (<code>awe=</code> in the S line, captured at level 3), which DOS box has the chip, keys held and sample RAM, and bank loads. Since w98.10 / awe.10 it costs nothing even while it's on</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /INSTALL</code> / <code>/UNINSTALL</code></td>
+<td>setup / uninstall</td>
+</tr>
+<tr>
+<td><code>SC55W.EXE /AWE:620</code></td>
+<td>the AWE32 in DOS boxes (or Settings &gt; AWE32), see <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="settings">Settings</h2>
+<p>The settings window has the tabs <strong>Sound and MIDI</strong>, <strong>Joystick</strong>, <strong>Pad keys</strong>, <strong>AWE32</strong> and <strong>Debug</strong>
+(the serial debug link, since beta.130-w98.9; stored as <code>SC55W.INI [Debug] Link=</code>). The <strong>AWE32</strong> tab also has Creative's AWE Control settings (reverb and chorus type and level, bass and treble) and "Clear all user banks" since beta.134-awe.4. Ctrl+Tab moves to the next
+one. "Sound and MIDI" has the same options as DOS SETTINGS and writes the same <code>SBOPTS.TXT</code>
+(<a href="Switch-Reference.html">Switch Reference</a>), so DOS and Windows always agree. The line at the bottom shows exactly what will be saved.
+Changes apply at once, in DOS boxes too.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Group</th>
+<th>Options (SBEMU switch)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound Blaster</td>
+<td>port 220/240 (<code>/A</code>), IRQ 5/7/9/10 (<code>/I</code>), DMA (<code>/D</code>, <code>/H</code>), type (<code>/T</code>), FM off / DOSBox / Nuked (<code>/OPL</code>, <code>/FMCORE</code>)</td>
+</tr>
+<tr>
+<td>MIDI</td>
+<td>MPU-401 at 330 / 300 / off (<code>/P</code>, <code>/VMPU</code>), synth SC-55 / SoundFont (<code>/VSF</code>) / MT-32 (<code>/VMT32</code>), ROM set (<code>/VSCSET</code>), <strong>MIDI to</strong> (like the tray menu)</td>
+</tr>
+<tr>
+<td>SC-55 / MT-32</td>
+<td>gain (<code>/VSCGAIN</code>), note limit (<code>/VSCVOICES</code>), reverb and chorus (<code>/VSCFX</code>), automatic speed control (<code>/VSCAUTO</code>), <strong>low-pass</strong> (<code>/VSCLPF</code>, on by default like in DOS since beta.109). In Windows it filters the SC-55's 32 kHz sound when the output is 22050 Hz, so high notes and cymbals don't whistle; it does nothing at 32000 Hz and up, and its cost is too small to measure</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td>reverb, room, damping, chorus, voices, following the song's sends (<code>/VSFREV</code> ... <code>/VSFSEND</code>)</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td>master <code>/VOL</code>, effects <code>/VSBVOL</code>, FM <code>/VOPLVOL</code>, MIDI <code>/VMIDIVOL</code> (0-400)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td>sample rate <code>/K</code> (22050-48000), render-ahead <code>/VSCAHEAD</code> (20 ms or more in Windows), <code>/FIXTC</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Joystick tab:</strong> the game port on or off, its address (200-20F), the stick type (standard, CH Flightstick Pro,
+Thrustmaster FCS or Gravis GrIP, like DOS <code>/JOYMODE</code>), the BIOS joystick call, <em>Set up...</em> / <em>Remove</em> for the NUKED
+Game Port and Joystick, the dead zone, and a live test.</p>
+<p><strong>Pad keys tab:</strong> pad buttons press keys in DOS boxes, with a layout per game. There are layouts for 3500+ games from
+Keyb2Joypad's <code>keyb2joypad.cpp</code> (download it as <code>DOWNLOADS.TXT</code> explains, into <code>C:\SC55\PADMAP</code>), and your own go in
+<code>C:\SC55\PADUSER.TXT</code>. Without a layout, the sticks and A B X Y are the DOS joystick, the D-pad is the arrow keys,
+Start is Enter and Back is Esc.</p>
+<p><strong>Pad key filters</strong> (since beta.130-w98.8, like DOS beta.125) stop keys from typing themselves when a stick drifts or
+a trigger rests half-pressed. A stick types its key once it's past half its travel (<code>/JOYDZ</code>, 10% = half) and lets go
+below three quarters of that, and only after it was seen at rest once and past the line twice in a row. Buttons
+count after two matching reads. Triggers switch on past 63% and off below 38%.</p>
+<p>Windows-only options live in <code>C:\SC55\WIN98\SC55W.INI</code>. Under <code>[SC55W]</code>: <code>BufferMs=80</code>, <code>BlockMs=10</code>,
+<code>BufferAuto=1</code>, <code>OutputSleep=1</code>, <code>CpuMax=60</code>, <code>StartDelay=15</code>, <code>Joystick=1</code>, <code>JoyBios=1</code>, <code>PadKeys=1</code>,
+<code>X360Prompt=1</code>, <code>TraceFile=0</code>, <code>RecordWav=</code>. Under <code>[Joystick]</code> (the Joystick tab writes it): <code>Port=201</code>, <code>Type=0</code>
+(0 standard, 1 CH, 2 FCS, 3 GrIP), <code>WindowsPort=0</code>, <code>NukedJoystick=1</code>, <code>NukedMode=0</code> (0 = the pad, 1 = the game port
+as DOS sees it), <code>DeadZone=10</code>. Under <code>[Pad]</code>: which Windows joystick button is which pad button. The default is the
+Xbox 360 driver's order (<code>A=1 B=2 X=3 Y=4 LB=5 RB=6 Back=7 Start=8 LS=9 RS=10</code>, D-pad = POV hat, <code>Triggers=Z</code>,
+<code>RStickX=U</code>, <code>RStickY=R</code>).</p>
+<h2 id="mpu-401-intelligent-mode">MPU-401 intelligent mode</h2>
+<p>Some games ask the MPU-401 for its version, or send it "I want to send data" commands (that's intelligent mode).
+Since <strong>beta.130-w98.8</strong> (like DOS beta.122), every command gets its proper answer and command bytes are no longer
+played as notes, so those games don't get wrong or extra notes any more. Status and <code>SC55W.LOG</code> count the sequencer
+bytes the MPU-401 ignores (its built-in sequencer isn't emulated).</p>
+<h2 id="cpu-load">CPU load</h2>
+<p>It's about as heavy as in DOS, and Status shows the load. If the music slows down or breaks up: use 22050 or 32000
+Hz, keep automatic speed control on (or turn reverb and chorus off), set the note limit to 16, or use the original
+SC-55 ROM set instead of the mkII. While nothing plays it rests, at about <strong>0.25%</strong> of a Pentium II 450.</p>
+<h2 id="trouble">Trouble?</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Port 220 is taken by another driver"</td>
+<td>Windows' SBEMUL is on (run Setup again with that box ticked), or the card's own DOS support is: turn it off, or use port 240</td>
+</tr>
+<tr>
+<td>"IRQ n / DMA n could not be taken over"</td>
+<td>choose another IRQ (5, 7, 9 or 10) or DMA, and set the game to match</td>
+</tr>
+<tr>
+<td>"Cannot open the sound output"</td>
+<td>the Windows sound driver is missing or busy: check Control Panel &gt; Sounds</td>
+</tr>
+<tr>
+<td>No MIDI in a Windows program</td>
+<td>SC55W.EXE must be running (tray icon), and the program must use "NUKED SB-EMU" (Control Panel &gt; Multimedia &gt; MIDI)</td>
+</tr>
+<tr>
+<td>Sound breaks up or comes in bursts</td>
+<td>raise <code>BufferMs</code> or lower the sample rate; <code>BufferAuto=1</code> (the default) handles full-screen games</td>
+</tr>
+<tr>
+<td>Windows froze while it was starting</td>
+<td>the next start skips the step that hung and tells you which one it was (<code>SC55W.INI [State] Step=</code>). Start SC55W.EXE by hand and send <code>SC55W.LOG</code></td>
+</tr>
+<tr>
+<td>Which version is this?</td>
+<td><code>SC55W.EXE /VER</code> and <code>VERSIONS.TXT</code>. DOS <code>BUGREP</code> copies both logs into <code>BUGREP.TXT</code> (see <a href="Troubleshooting.html">Troubleshooting</a>)</td>
+</tr>
+</tbody>
+</table></div>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

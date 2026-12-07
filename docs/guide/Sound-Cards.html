@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sound Cards ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Sound Cards</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Sound-Cards">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html" class="here">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/vox-part-soundcard.gif" alt="*"> <b><big>~ Sound Cards ~</big></b></p>
+<p><i>Sound comes out of the PCI chip already in your PC</i></p>
+</div>
+<p>You don't need a period sound card: SBEMU drives the PCI or onboard chip your PC already has, and turns it into the
+Sound Blaster your games expect. It has a driver for every chip below. <img src="../90s/ok.gif" width="20" alt="*"> = tested and working, <img src="../90s/lab.gif" width="20" alt="*"> = ported from Linux, works for some people.
+Not sure what's in your PC? Boot DOS and run <code>C:\SC55\SBEMU.EXE /SCL</code>: it lists the cards it sees.
+<strong>PCI only</strong>: ISA cards are not driven (SBEMU <em>is</em> the ISA card for your games).</p>
+<h2 id="onboard-audio">Onboard audio</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Family</th>
+<th>Chips</th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Intel AC'97</strong></td>
+<td>82801AA/AB/BA (ICH, ICH0, ICH2), ICH3, ICH4, ICH5, <strong>ICH6</strong> (Dell D810), ICH7, ESB, ESB2, 440MX</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>nVidia AC'97</strong></td>
+<td>nForce, nForce2, nForce3, MCP04, CK8, CK8S, CK804</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>SiS / AMD AC'97</strong></td>
+<td>SiS 7012, AMD-768, AMD-8111</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>VIA AC'97</strong></td>
+<td>VT82C686, VT8233 / 8233A / 8235 / 8237</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Intel HD Audio</strong></td>
+<td>ICH6 - ICH10, ESB2, 5 Series / 3400 up to Comet Lake, Ice Lake and Jasper Lake (full list in the README)</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>AMD / ATI HD Audio</strong></td>
+<td>ATI SB450, SB600, AMD Hudson, X370-class, X570-class, Stoney, Raven</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>nVidia HD Audio</strong></td>
+<td>MCP51 - MCP89</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Other HD Audio</strong></td>
+<td>VIA, SiS 966, ULi M5461, Zhaoxin, C-Media HDA, Vortex86MX, Teradici</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>HDMI audio</strong></td>
+<td>Intel Haswell / Broadwell HDMI, ATI/AMD Radeon HDMI</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Geode</strong></td>
+<td>National CS5535, AMD CS5536</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="sound-cards">Sound cards</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Family</th>
+<th>Cards / chips</th>
+<th style="text-align: center;"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Creative SB Live!</strong></td>
+<td>EMU10K1: Live!, Live! Value, Live! 5.1, Live! Platinum, PCI512</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Creative Audigy</strong></td>
+<td>EMU10K2: Audigy 1 / ES, Audigy 2 / ZS / EX / Platinum / Value, Audigy 4 / 4 Pro</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Creative Audigy LS / Live! 24-bit</strong></td>
+<td>CA0106: Audigy LS, Live! 7.1 24-bit, X-Fi Xtreme Audio (SB0790)</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Creative / Dell SB0200</strong></td>
+<td>EMU10K1X</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Creative X-Fi</strong></td>
+<td>EMU20K1, EMU20K2</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Ensoniq / Creative</strong></td>
+<td><strong>ES1371</strong>, ES1373, CT5880, EV1938 (SB PCI 64/128)</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Ensoniq AudioPCI</strong></td>
+<td>ES1370</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>C-Media</strong></td>
+<td>CMI8338A/B, CMI8738, CMI8738B</td>
+<td style="text-align: center;"><img src="../90s/ok.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>C-Media Oxygen</strong></td>
+<td>CMI8786/8787/8788: Asus Xonar DG / DGX, HT-Omega Claro and friends</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Yamaha DS-XG</strong></td>
+<td>YMF724, YMF724F, YMF740, YMF740C, YMF744, YMF754</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>ESS</strong></td>
+<td>Maestro 2 / 2E, Allegro / Allegro-1, Maestro-3i, Canyon3D 2 / LE</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Avance Logic</strong></td>
+<td>ALS4000</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Trident / SiS</strong></td>
+<td>4DWave DX / NX, SiS 7018</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+<tr>
+<td><strong>Cirrus Logic</strong></td>
+<td>CS4281</td>
+<td style="text-align: center;"><img src="../90s/lab.gif" width="20" alt="*"></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="picking-the-card-and-the-jack">Picking the card and the jack</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Option</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/SCL</code></td>
+<td>list the sound cards SBEMU sees</td>
+</tr>
+<tr>
+<td><code>/SC:n</code> <code>/SCFM:n</code> <code>/SCMPU:n</code></td>
+<td>use card n from that list (all, FM only, MPU only)</td>
+</tr>
+<tr>
+<td><code>/O:0</code> / <code>/O:1</code></td>
+<td>output: 0 headphone, 1 speaker (Intel HDA) or S/PDIF (Xonar DG)</td>
+</tr>
+<tr>
+<td><code>/K:rate</code></td>
+<td>internal sample rate (22050 default; SETTINGS offers 22050 / 32000 / 44100 / 48000)</td>
+</tr>
+<tr>
+<td><code>/FIXTC:0\|1</code></td>
+<td>fix the time constant to match 11 / 22 / 44 kHz</td>
+</tr>
+<tr>
+<td><code>/R</code></td>
+<td>reset the sound card driver</td>
+</tr>
+</tbody>
+</table></div>
+<p>Games see a Sound Blaster 1.x, 2.0, Pro, Pro 2 or 16 (8- and 16-bit DMA, high-speed modes, Creative ADPCM, which no longer crashes at the start of a sample since beta.134-awe.1) on port 220 / 240, IRQ 5 / 7 / 9. If your sound chip already sits on the IRQ you picked, SBEMU takes a free one instead of giving up.</p>
+<p>The SB16 mixer has the real card's <strong>2 dB volume steps</strong> (since beta.134-awe.1, from upstream SBEMU): a game turning the volume down a little no longer goes silent, and SB Pro volume writes move the SB16 sliders too, as on a real CT1745. <code>/PCS:0</code> turns the PC speaker emulation off. On <strong>Yamaha YMF7x4</strong> cards the microphone stays muted and the analog inputs no longer leak into the digital out (no more hiss).</p>
+<p>The <strong>AC'97 clock check</strong> line at start says whether the codec's real clock was measured and corrected.
+Windows 98 switching the chip off on its way to MS-DOS mode (the D810) is handled: SBEMU asks the PCI BIOS for the IRQ again and switches the chip and its amplifier back on.</p>
+<h2 id="spdif-audigy-digital-out">S/PDIF (Audigy digital out) <img src="../90s/new.gif" alt="*"></h2>
+<p>Audigy 1 / 2 / 2 ZS / 4 PRO share the rear 3.5 mm <strong>"Digital Out / Center-Sub"</strong> jack. Since beta.126 SBEMU can turn it into a coaxial S/PDIF out:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Option</th>
+<th>Means</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/SPDIF:1</code></td>
+<td>analog + S/PDIF <strong>(default)</strong>; the jack goes digital, no Center/Sub then, and the front and rear speakers keep playing (since beta.131)</td>
+</tr>
+<tr>
+<td><code>/SPDIF:0</code></td>
+<td>analog only; the jack stays Center/Sub</td>
+</tr>
+<tr>
+<td><code>/SPDIF:ONLY</code></td>
+<td>S/PDIF only</td>
+</tr>
+<tr>
+<td><code>/SPDIFINV:1</code></td>
+<td>the jack's analog/digital switch the other way round (try it when <code>/SPDIF:1</code> gives no lock)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>The signal is on the jack's <strong>tip</strong>: with a 3.5 mm stereo-to-2x RCA cable the <strong>white (left) RCA plug</strong> goes to the receiver's coaxial input.</li>
+<li>The S/PDIF stream is always <strong>48 kHz</strong>. On a loaded SBEMU, <code>SBEMU /SPDIF:x</code> switches at once.</li>
+<li>Audigy 2 Value / Audigy 4 have their own digital out.</li>
+<li><strong>Audigy 2 ZS</strong> (SB0350 / SB0353 / SB0360, since beta.132-awe.1): the ZS switches its rear <strong>"Line Out 3"</strong> mini-jack to digital, and only with its analog outputs off, like Creative's "Digital Output Only". So <code>/SPDIF:1</code> and <code>/SPDIF:ONLY</code> put S/PDIF on that mini-jack and the speakers go quiet. <code>/SPDIF:1 /SPDIFINV:1</code> keeps the speakers and sends S/PDIF to the Live!Drive / front-panel digital out instead.</li>
+<li><code>SBDIAG SPDIF</code> also shows "analog outputs (front / rear): on" (since beta.131).</li>
+<li>Check with <code>SBDIAG SPDIF</code> (card, mode, jack) and <code>SBDIAG TONE</code> (1 kHz tone left, right, both).</li>
+<li>Xonar DG: S/PDIF is <code>/O:1</code>.</li>
+</ul>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

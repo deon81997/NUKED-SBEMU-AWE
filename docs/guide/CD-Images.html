@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CD Images ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; CD Images</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/CD-Images">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html" class="here">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/vox-part-cdrom.gif" alt="*"> <b><big>~ CD Images ~</big></b></p>
+<p><i>A virtual CD drive that behaves like a real disc</i></p>
+</div>
+<p>Lots of 90s games want their CD in the drive, and many play their soundtrack straight off the disc as CD audio. The
+pack's virtual CD drive lets you keep those discs as image files instead, music included.</p>
+<p>Run <code>CDINST</code> first (<a href="Quick-Start.html">Quick Start</a>). Then put <strong>.ISO / .CUE / .MDM</strong> files with <strong>8.3 names</strong> in <code>C:\CDIMAGES</code> (one
+folder per game works too). The virtual drive is always <strong>M:</strong>.</p>
+<h2 id="the-cd-images-screen">The CD images screen</h2>
+<p>Start it with <code>C:\CDSET\GUI.BAT</code> (<code>CDGUI.EXE</code>), <code>C:\MOUNT.BAT</code>, or MENU &gt; CD-ROM &gt; CD images. It lists every .CUE,
+.ISO, .MDM and loose .BIN with its size and label. A panel shows the tracks (blue = data, yellow = CD music), the
+INSTALL / SETUP program on the disc, and anything that needs fixing.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enter</td>
+<td>mount (or open a folder)</td>
+<td>I</td>
+<td>mount and run the disc's INSTALL/SETUP</td>
+</tr>
+<tr>
+<td>C</td>
+<td>files on the disc</td>
+<td>U</td>
+<td>eject</td>
+</tr>
+<tr>
+<td>F</td>
+<td>fix the CUE (long BIN name)</td>
+<td>S</td>
+<td>sort</td>
+</tr>
+<tr>
+<td>D</td>
+<td>next drive</td>
+<td>G / F2</td>
+<td>home folder / set the home folder</td>
+</tr>
+<tr>
+<td>Backspace</td>
+<td>folder above</td>
+<td>F1</td>
+<td>all the keys</td>
+</tr>
+</tbody>
+</table></div>
+<p>The marks: a note = CD music, <code>!</code> = needs attention, <code>I</code> = has an installer, <code>M:</code> = in the drive right now.</p>
+<p>A CUE made on Windows often names its BIN with a long name that DOS can't see. <strong>F</strong> writes a fixed copy (for
+example <code>DUKE3D_.CUE</code>) and never changes the original. A CUE with <strong>several BIN files</strong> can't be mounted: join them
+into one first (with binmerge, for example).</p>
+<h2 id="from-the-prompt">From the prompt</h2>
+<pre><code class="language-text">  C:\CDSET\CDIMG               list the images
+  C:\CDSET\CDIMG NAME.ISO      mount it (CDIMG NAME tries .ISO, .CUE, .MDM)
+  C:\CDSET\CDIMG /U            unmount
+  C:\CDSET\CDPLAY M: 2         play track 2      CDPLAY M: STOP   stop
+  C:\CDSET\CDDIAG              the five loading steps, one by one
+</code></pre>
+<p>An <strong>.MDM</strong> file is a list of discs, for multi-disc games (see <code>UCDD-DOC.TXT</code>). Swap discs while the game runs with
+<strong>Ctrl+Alt+PgDn</strong> (next) and <strong>Ctrl+Alt+PgUp</strong> (previous); drive M: shows the new disc straight away (since
+beta.117).</p>
+<h2 id="like-a-real-disc">Like a real disc</h2>
+<p>Since beta.82 the virtual drive does its best to be indistinguishable from the real thing:</p>
+<ul>
+<li><strong>M: is the first CD drive</strong>, so games that ask DOS for "the first CD drive" find the image rather than an empty
+  real drive. Your real drive keeps D:.</li>
+<li>The drive plays CD music itself: play, pause, resume, the time and track display, and "busy until the track ends".</li>
+<li>Changing discs tells games the disc was changed. It uses no CPU while nothing is reading from it.</li>
+<li>An empty M: answers "not ready" instead of freezing the PC (since beta.92).</li>
+<li>Files aren't marked read-only, so installers don't stop with "Access denied".</li>
+</ul>
+<p>Games that try every letter from A: to Z: will still find a real drive D: first. For those, restart without the real
+drive's driver.</p>
+<h2 id="cd-music-through-your-sound-card">CD music through your sound card</h2>
+<p>The CD driver (uCDD) tells SBEMU what to play. SBEMU reads the audio from the BIN file, converts it from 44.1 kHz to
+your card's rate and mixes it in with the SC-55 and the game. No memory manager needed.</p>
+<ul>
+<li><strong>It's on by itself since beta.115</strong>: SC55 and SC55JEM load the CD driver before SBEMU when CDINST was run, with CD
+  music at 100% (<code>/VCDA</code>, or SETTINGS &gt; CD audio volume; Off turns it off). <code>HYBRID.BAT</code> is the older way.</li>
+<li>CD music only plays from <strong>.CUE images with one BIN</strong> (PREGAP lines are fine), mounted with CDIMG or the CD images
+  screen.</li>
+<li>To test it: <code>CDIMG TEST.CUE</code>, then <code>CDPLAY M: 2</code> (track 3 is left only, track 4 right only, track 1 is data).</li>
+<li>A 1.5-second buffer keeps a track playing while DOS is busy. If the PC hangs when a track starts, set CD audio volume
+  to Off.</li>
+</ul>
+<h2 id="your-real-cd-rom-drive">Your real CD-ROM drive</h2>
+<p>Drivers for real drives are in <code>C:\SC55\CDDRV</code> and <code>C:\GSCDROM</code>: XCDROM (IDE/ATAPI; <code>/UX</code> turns UltraDMA off, and
+<code>/SM</code>, <code>/PM</code>, <code>/PS</code> or <code>/SS</code> picks the unit if it finds no drive), VIDE-CDD (PIO) and GSCDROM (LG). <code>C:\SC55\CDROM.BAT</code>
+finds whichever driver is loaded and gives the drive a letter.</p>
+<p>The safest setup is a private MS-DOS-mode shortcut (<code>C:\SC55\DOSMODE\CDROM-D810.TXT</code>). Or, for every boot, run
+<code>BOOTCFG.BAT X|V|L</code>: it backs up your boot files first, and <code>C:\RESET.BAT</code> puts them back exactly.</p>
+<p>A real drive and M: together need <code>LASTDRIVE=M</code> or higher; CDON.BAT sorts out MSCDEX and SHSUCDX for you.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

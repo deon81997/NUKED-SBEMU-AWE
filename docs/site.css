@@ -135,3 +135,43 @@ footer h3 { margin-bottom: 4px; }
 }
 @keyframes newblink { 50% { color: #ffffff; background: #cc0000; } }
 @media (prefers-reduced-motion: reduce) { .new { animation: none; } }
+
+/* ~ Guide pages (docs/guide/, made by build_guide.py from the wiki) ~ */
+.guide-top { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; justify-content: space-between;
+  border-bottom: 2px dashed #ff00cc; padding-bottom: 8px; font-size: 14px; }
+.guide-home { text-decoration: none; font-family: "Comic Sans MS", "Comic Neue", cursive; font-size: 20px; color: #ffff00; }
+.guide-crumbs { color: #ccccff; }
+.guide-cols { display: flex; gap: 18px; align-items: flex-start; margin-top: 12px; }
+.guide-nav { flex: 0 0 210px; position: sticky; top: 10px; max-height: calc(100vh - 20px); overflow-y: auto;
+  background: #000055; border: 3px ridge #c0c0c0; padding: 8px 10px; font-size: 14px; }
+.guide-nav summary { cursor: pointer; color: #ffff00; }
+.guide-nav ul { list-style: none; padding-left: 4px; margin: 6px 0; }
+.guide-nav li { margin: 3px 0; }
+.guide-nav li::before { content: "\2605  "; color: #ff66ff; }
+.guide-nav a.here { color: #000; background: #ffff00; padding: 0 3px; text-decoration: none; }
+.guide-body { flex: 1 1 auto; min-width: 0; }
+.wiki h1 { font-size: 30px; border-bottom: 2px dashed #ff00cc; padding-bottom: 4px; }
+.wiki h2 { font-size: 24px; margin-top: 28px; border-bottom: 1px dotted #8080c0; }
+.wiki h3 { font-size: 19px; }
+.wiki pre { background: #000; color: #c0c0c0; border: 3px inset #808080; padding: 10px 12px; overflow-x: auto; font-size: 14px; }
+.wiki pre code { color: inherit; }
+.wiki blockquote { border-left: 4px solid #ffcc00; margin: 10px 0; padding: 4px 12px; background: #1a1a00; }
+.wiki details { border: 2px groove #8080c0; padding: 4px 10px; margin: 10px 0; background: #00002a; }
+.wiki summary { cursor: pointer; color: #ffcc66; }
+.tablewrap { overflow-x: auto; }
+.wiki table.grid { width: auto; min-width: 60%; }
+.wiki table.grid td, .wiki table.grid th { overflow-wrap: normal; word-break: normal; }
+.wiki table.grid td:first-child, .wiki table.grid th:first-child { white-space: nowrap; }
+.alert { border: 2px solid; padding: 6px 12px; margin: 12px 0; }
+.alert-note, .alert-tip { border-color: #66ffff; background: #001a1a; }
+.alert-important { border-color: #ff66ff; background: #1a001a; }
+.alert-warning, .alert-caution { border-color: #ff6600; background: #1a0a00; }
+.guide-toc { columns: 3 190px; list-style: none; padding: 0; margin: 10px 0; }
+.guide-toc li { break-inside: avoid; margin: 4px 0; }
+.guide-toc li::before { content: "\2605  "; color: #ff66ff; }
+.guide-footer { border-top: 2px dashed #ff00cc; margin-top: 24px; padding-top: 10px; }
+@media (max-width: 760px) {
+  .guide-cols { flex-direction: column; align-items: stretch; }
+  .guide-body { width: 100%; }
+  .guide-nav { position: static; max-height: none; width: auto; flex: none; align-self: stretch; }
+}

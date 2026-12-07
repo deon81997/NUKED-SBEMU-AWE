@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USB ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; USB</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/USB">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html" class="here">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/vox-part-gamepad.gif" alt="*"> <b><big>~ USB in DOS ~</big></b></p>
+<p><i>Pads, keyboards, mice and sticks. In DOS. Really</i></p>
+</div>
+<p>DOS was finished long before USB took over, so normally a USB pad does nothing in a DOS game. SBEMU fixes that: every
+time it starts, it takes over the USB ports and sets up whatever is plugged in. You can plug things in and out
+whenever you like (it notices within a second), and with nothing plugged in it costs no time at all.</p>
+<pre><code class="language-text">  Joystick (Port 201): enabled
+    USB: 4 UHCI controller(s) (EHCI ports handed to companions),
+         found: pad 1 keyboard mouse.
+</code></pre>
+<p>While SBEMU owns USB, the BIOS's own USB keyboard and mouse support stops until the next restart, and SBEMU's takes
+over. Don't mix it with USBDDOS or another DOS USB driver. It doesn't run under Windows 98 (Windows has its own
+driver). To leave USB to the BIOS: MENU &gt; Settings &gt; Joystick: USB pad = Off (or <code>/USB:0</code>).</p>
+<h2 id="pads-as-the-gameport-joystick">Pads as the gameport joystick</h2>
+<p>DOS games know the old analog joystick at <strong>port 201h</strong>. SBEMU answers there with your USB pads.</p>
+<ul>
+<li><strong>Up to two pads</strong>: pad 1 is joystick A, pad 2 is joystick B (the ring lights up "player 1" / "player 2").</li>
+<li><strong>Works with</strong> wired <strong>Xbox 360</strong> pads and pads that speak the same protocol (Hori, Mad Catz, Logitech ChillStream,
+  Saitek...), wired <strong>Xbox One / Series</strong> pads (tested in the emulator), and ordinary <strong>HID</strong> pads and joysticks
+  (generic PC pads, a PS4 pad on its cable, Logitech DirectInput pads, retro USB pads). The 360 wireless receiver may
+  work but hasn't been tested. PS3 pads and the Xbox One wireless adapter don't work.</li>
+<li><strong>Stick type</strong> (<code>/JOYMODE</code>): 0 standard, 1 CH Flightstick Pro (D-pad = hat), 2 Thrustmaster FCS (hat on axis 4),
+  3 Gravis GamePad Pro digital (GrIP: every button, two pads), 4 none (so a real gameport stays usable).</li>
+<li><strong>Mapping</strong>: <code>/JOYAX</code> for the axes (default <code>LX,LY,RX,RY</code>; <code>TR</code> = RT minus LT; <code>~</code> inverts one), <code>/JOYBT</code> for the
+  buttons (default <code>A,B,X,Y</code>), <code>/JOYDZ</code> for the dead zone (10%) and <code>/JOYBIOS</code> for the INT 15h joystick calls (on).</li>
+<li><strong>Testing</strong>: MENU &gt; Tests &gt; Joystick test (<code>JOYTEST</code>) should read about 24 for left/up, 575 for centre and 1124 for
+  right/down (in microseconds). Then calibrate in each game as usual.</li>
+</ul>
+<h2 id="pad-buttons-as-keys-with-a-layout-per-game">Pad buttons as keys, with a layout per game</h2>
+<p>Lots of DOS games only know the keyboard. With <code>/PADKEYS:1</code> (the default), SBEMU recognises each program as it starts,
+by its name and size (or its data files), and gives the pad <strong>that game's keys</strong>. In Commander Keen 4, for example, A is
+Ctrl (jump), B is Space, X is Alt (pogo) and Y is Enter.</p>
+<ul>
+<li><strong>Layouts for 3500+ games</strong> come from the Keyb2Joypad project (from DOSBox Pure). They're not shipped: download
+  <code>keyb2joypad.cpp</code> as <code>DOWNLOADS.TXT</code> explains, into <code>C:\SC55\PADMAP</code>. The next SBEMU start turns it into
+  <code>PADMAP.TXT</code> and <code>PADMAP.BIN</code>.</li>
+<li><strong>No layout for a game</strong> ("Default"): the joystick works as set, the D-pad is the arrow keys, Start is Enter and Back
+  is Esc (<code>/JOYKEY</code> default <code>ST:1C,BK:01</code>).</li>
+<li><strong>Your own layouts</strong> go in <code>C:\SC55\PADUSER.TXT</code>, in the same format, for example <code>[Default]</code> / <code>Y=F1</code>.</li>
+<li><strong>Which layout did it pick?</strong> <code>SBEMU /PADLOG</code> (with SBEMU loaded), or <code>USBTEST /PAD:C:\GAMES\KEEN4\KEEN4E.EXE</code>
+  (without it).</li>
+<li><strong>No more random key presses</strong> (since beta.125): a stick only types once it's past half its travel and after it was
+  seen centred; two polls must agree; triggers press past 160 and let go below 96. <code>SBDIAG KEYS</code> shows every key SBEMU
+  typed and why, and <code>SBDIAG SOAK 30</code> must say PASS.</li>
+</ul>
+<h2 id="usb-keyboard-and-mouse">USB keyboard and mouse</h2>
+<ul>
+<li><strong>Keyboard</strong> (<code>/USBKB:1</code>, on): typed through the PC's 8042 keyboard controller, so DOS and games see a normal PS/2
+  keyboard, with key repeat and lock lights. This needs a PC with a real keyboard controller.</li>
+<li><strong>Mouse</strong> (<code>/USBMS</code>: 1 = auto, 2 = always, 0 = off): load a DOS mouse driver (CTMOUSE is in the zip) <strong>after</strong> SBEMU.
+  With SC55.BAT it goes through the BIOS mouse services next to the touchpad (both move the pointer, but there's no
+  wheel). With SC55JEM / SC55QMM, SBEMU answers the driver's PS/2 commands itself, and the wheel works.</li>
+<li><strong>Testing</strong>: MENU &gt; Tests &gt; Keyboard / mouse test (<code>KMTEST</code>).</li>
+</ul>
+<h2 id="usb-sticks-as-drive-letters">USB sticks as drive letters</h2>
+<p>Turn this on with <code>/USBDISK:1</code> (it's off by default and experimental, and needs <code>/JOY:1</code>), or MENU &gt; Settings &gt;
+Joystick &gt; USB sticks, then restart.</p>
+<ul>
+<li>Sticks and card readers get the next free drive letters (put <code>LASTDRIVE=Z</code> in CONFIG.SYS). <strong>FAT12/16</strong> works
+  everywhere and <strong>FAT32</strong> on MS-DOS 7.1 / FreeDOS, for reading and writing. exFAT and NTFS sticks get read-only
+  letters.</li>
+<li>Two extra letters wait for sticks you plug in later. An empty one answers like an empty floppy drive: plug the stick
+  in, then press R.</li>
+<li>USB 2.0 ports run them at USB 2.0 speed, and so do USB 3 (xHCI) ports. On NEC uPD720101 cards only USB 2.0 sticks
+  work.</li>
+<li>MENU &gt; CD-ROM &gt; USB drives (<code>USBDRV</code>) lists every letter, and CD images on a USB stick can be mounted from MENU &gt;
+  CD-ROM.</li>
+</ul>
+<h2 id="controllers">Controllers</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Kind</th>
+<th>Chips</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>UHCI</strong></td>
+<td>Intel ICH to ICH10 (the D810's ICH6), VIA</td>
+</tr>
+<tr>
+<td><strong>OHCI</strong></td>
+<td>NEC uPD720100 / uPD720101 USB 2.0 PCI cards, SiS, ALi, nVidia, AMD</td>
+</tr>
+<tr>
+<td><strong>EHCI</strong> (USB 2.0)</td>
+<td>its ports are handed to the UHCI / OHCI companions; without companions (Intel 5-series and later) it's driven directly</td>
+</tr>
+<tr>
+<td><strong>xHCI</strong> (USB 3)</td>
+<td>Intel 7-series and later, NEC/Renesas uPD720200/201/202, ASMedia, VIA, Fresco, AMD (their USB 2 ports)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hubs up to four levels deep are fine. <strong>Not supported:</strong> CardBus cards, and Renesas uPD720201/202 chips without their
+firmware ROM.</p>
+<p>If a controller misbehaves, skip it with <code>/USBSKIP:1033:00E0</code> (PCI vendor:device) or <code>/USBSKIP:01:05.2</code>
+(bus:device.function); join several with <code>+</code>. The IDs are in <code>SBDETAIL.TXT</code> (the "USB live:" lines). A controller
+that doesn't answer in time is skipped automatically.</p>
+<h2 id="pad-not-found">Pad not found?</h2>
+<p>Restart without SBEMU and run <code>USBTEST USBTEST.TXT</code> (MENU &gt; Tests &gt; USB pad finder). It shows every controller, every
+step and the pad live. Send USBTEST.TXT with your bug report. (USBTEST won't start while SBEMU is loaded.)</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

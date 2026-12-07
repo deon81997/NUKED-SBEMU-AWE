@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tested Hardware ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Tested Hardware</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Tested-Hardware">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html" class="here">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-laptop.gif" alt="*"> <b><big>~ Tested Hardware ~</big></b></p>
+<p><i>Every release gets tried on real iron</i></p>
+</div>
+<p>Emulators catch a lot, but real PCs always find something new. Every release is tested in 86Box and QEMU first, and
+then on the machines below.</p>
+<h2 id="dell-latitude-d810-the-home-machine">Dell Latitude D810 <img src="../90s/star.gif" width="20" alt="*"> the home machine</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>Intel Pentium M 2 GHz (SSE2)</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>ATI Mobility Radeon X300</td>
+</tr>
+<tr>
+<td>Chipset / sound</td>
+<td>Intel ICH6, AC'97 (<code>sc_ich</code>), built-in touchpad, PS/2 keyboard controller</td>
+</tr>
+<tr>
+<td>OS</td>
+<td>Windows 98 SE + MS-DOS 7.1</td>
+</tr>
+<tr>
+<td>Plays</td>
+<td>the SC-55 live; USB through the ICH6's UHCI</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Status on the D810</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="../90s/ball-green.gif" width="14" alt="*"> <strong>Confirmed</strong></td>
+<td>the SC-55 plays live in DOS. At 22050 Hz the SC-55 low-pass (<code>/VSCLPF:1</code>, the default) stops the whistling high notes, and they come back with <code>/VSCLPF:0</code> (11/15)</td>
+</tr>
+<tr>
+<td><img src="../90s/ball-gold.gif" width="14" alt="*"> <strong>Waiting for a retest</strong></td>
+<td>the Duke 3D stuck right arrow (fixed in beta.130, <code>/KEYTRAP</code>); USB MIDI hitches with an M-Audio Uno (beta.128 counters, <code>/DBG</code>); the Windows 98 part up to beta.130-w98.10 (the tray's "MIDI to" with the Uno, pads at rest, <code>/VER</code>, and the serial debug link left on); the AWE32 in DOS and in Windows 98 DOS boxes, the AWE32 MIDI Synth and its bank manager (awe.3 to awe.7), the AWE32 options page (awe.8), and the AWE32 on the debug link (awe.9 / awe.10)</td>
+</tr>
+<tr>
+<td><img src="../90s/ball-red.gif" width="14" alt="*"> <strong>Open</strong></td>
+<td>48 kHz output is garbled on the D810's AC'97, while 22 kHz is fine</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="asus-p5pe-vm-tower-windows-98--dos">ASUS P5PE-VM tower (Windows 98 / DOS)</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board</td>
+<td>ASUS P5PE-VM, Intel 865G / ICH5</td>
+</tr>
+<tr>
+<td>Sound</td>
+<td>Creative Sound Blaster Audigy (for the S/PDIF tests)</td>
+</tr>
+<tr>
+<td>Video</td>
+<td>Leadtek WinFast A400 (GeForce 6800)</td>
+</tr>
+<tr>
+<td>RAM / drives</td>
+<td>2 GB, 3x DVD-ROM</td>
+</tr>
+<tr>
+<td>USB</td>
+<td>onboard ICH5, plus a Belkin F5U219 USB 2.0 card (NEC uPD720101, no option ROM)</td>
+</tr>
+<tr>
+<td>Plugged in</td>
+<td>a wired Xbox 360 pad, a Logitech receiver, and an M-Audio Uno USB MIDI cable into a real Roland SC-55</td>
+</tr>
+<tr>
+<td>Network</td>
+<td>Marvell Yukon 88E8001</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is the machine that found the SATA Enhanced shared-IRQ freeze (beta.120), the Audigy watchdog freeze (beta.119),
+the Uno freeze (beta.114) and the wrong notes on the real SC-55 (beta.122).</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Status on the P5PE-VM</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><img src="../90s/ball-gold.gif" width="14" alt="*"> <strong>Waiting for a retest</strong></td>
+<td>the fixes above, two USB 2.0 hosts at once (beta.110), the Audigy's S/PDIF out (beta.126), switching MIDI outputs without a loud blast (beta.123 / 129), and the Windows 98 part up to beta.130-w98.10, plus the AWE32 items (awe.3 to awe.10)</td>
+</tr>
+<tr>
+<td><img src="../90s/ball-red.gif" width="14" alt="*"> <strong>Open</strong></td>
+<td>a wired Xbox 360 pad on the NEC card is detected, but JOYTEST shows no buttons</td>
+</tr>
+</tbody>
+</table></div>
+<p>The full checklist for each PC ships in the zip as <code>NUKEDSB\HWTEST.TXT</code>.</p>
+<h2 id="asrock-am2nf3-vsta-retro-pc">ASRock AM2NF3-VSTA retro PC</h2>
+<p>An nForce3 board with a <strong>Yamaha YMF744 / YMF754</strong> PCI card. The goal here is DOS sound without DDMA. The YMF7x4
+driver is on the <img src="../90s/lab.gif" width="16" alt="*"> "ported, works for some" list, so this one is still a work in progress.</p>
+<h2 id="the-dev-machine">The dev machine</h2>
+<p>A Ryzen 5 5600 with 32 GB of RAM and a Quadro RTX 5000. It builds everything and runs the emulated test PCs.</p>
+<h2 id="emulated-pcs">Emulated PCs</h2>
+<ul>
+<li><strong>86Box</strong>: a Celeron 366 (for "how slow can it go?"), a Pentium II 450 (every speed measurement), a Pentium II with
+  Windows 98 SE, and ES1371 and Voodoo3 setups.</li>
+<li><strong>QEMU</strong>: AC'97, ES1371 and HDA PCs with FreeDOS and MS-DOS 7.1, a fake USB Xbox 360 pad, a fake M-Audio Uno that
+  captures the MIDI byte for byte, a disk controller sharing the sound card's IRQ, and every type of USB controller
+  (UHCI, OHCI, EHCI, xHCI).</li>
+<li>A one-command harness boots ready-made disk images in seconds and reads back PASS or FAIL.</li>
+</ul>
+<h2 id="your-pc">Your PC?</h2>
+<p>Tried it on something else? Open an issue with your <code>BUGREP.TXT</code> and tell me what worked, and it goes on the list.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

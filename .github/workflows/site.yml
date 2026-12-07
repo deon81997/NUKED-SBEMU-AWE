@@ -28,6 +28,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      held: ${{ steps.wikipush.outputs.held }}
     steps:
       - uses: actions/checkout@v4
 
@@ -35,6 +37,7 @@ jobs:
         run: git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.wiki.git" "$RUNNER_TEMP/wiki"
 
       - name: Copy changed docs/wiki pages to the wiki
+        id: wikipush
         if: github.event_name == 'push'
         env:
           BEFORE: ${{ github.event.before }}
@@ -45,17 +48,32 @@ jobs:
           fi
           changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- docs/wiki | grep '\.md$' || true)
           if [ -z "$changed" ]; then echo "No wiki pages changed in this push."; exit 0; fi
+          held=""
           for f in $changed; do
-            if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/wiki/"; else rm -f "$RUNNER_TEMP/wiki/$(basename "$f")"; fi
+            w="$RUNNER_TEMP/wiki/$(basename "$f")"
+            # A page edited on the wiki website since docs/wiki last matched it is never overwritten:
+            # the wiki copy must equal the old docs/wiki copy (or already equal the new one).
+            if [ -f "$w" ]; then
+              if git cat-file -e "$BEFORE:$f" 2>/dev/null; then
+                old=$(git show "$BEFORE:$f" | sha1sum)
+              else
+                old=none
+              fi
+              now=$(sha1sum < "$w")
+              new=$( [ -f "$f" ] && sha1sum < "$f" || echo gone)
+              if [ "$now" != "$old" ] && [ "$now" != "$new" ]; then held="$held $(basename "$f")"; continue; fi
+            fi
+            if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/wiki/"; else rm -f "$w"; fi
           done
+          echo "held=$held" >> "$GITHUB_OUTPUT"
           cd "$RUNNER_TEMP/wiki"
           git add -A
-          if git diff --cached --quiet; then echo "Wiki already has these pages."; exit 0; fi
+          if git diff --cached --quiet; then echo "Nothing new to put on the wiki."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -q -m "Sync from docs/wiki at ${GITHUB_SHA::7}"
           git push -q
-          echo "Updated on the wiki:"; echo "$changed"
+          echo "Updated on the wiki:"; git show --stat --format= HEAD
 
       - uses: actions/setup-python@v5
         with:
@@ -98,3 +116,16 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Runs after the site is published, so a held-back page never stops the website from updating.
+  wiki-check:
+    needs: [build, deploy]
+    if: needs.build.outputs.held != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Wiki pages that were not overwritten
+        run: |
+          for p in ${{ needs.build.outputs.held }}; do
+            echo "::error title=Wiki page not overwritten::$p was edited on the wiki website after docs/wiki last matched it, so the docs/wiki version was NOT copied over it. Copy the wiki's version into docs/wiki/$p, redo your change there and push again."
+          done
+          exit 1

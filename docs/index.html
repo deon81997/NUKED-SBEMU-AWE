@@ -130,12 +130,9 @@
 <h2><img src="90s/star.gif" alt="*"> What's New <img src="90s/star.gif" alt="*"></h2>
 <img class="float-right" src="90s/vox-sec-tv.gif" width="130" alt="">
 <div class="news">
-<p><span class="new">NEW</span> <span class="date">11/29/2026: beta.134-awe.7.</span> <b>AWE32 music in a Windows 98 DOS box no longer goes mute after a pause.</b> When a DOS player went quiet for more than 10 s, the AWE32 MIDI Synth took the EMU8000 back and reset it, and every note after that was silent. Now Windows only takes the chip from an idle DOS box when a Windows program actually plays MIDI, keeps the DOS box's chip exactly as it was, and gives it back on the next DOS write.</p>
-<p><span class="new">NEW</span> <span class="date">11/29/2026: beta.134-awe.6.</span> <b>MIDPLAY with the AWE32 MIDI checked.</b> MIDPLAY with "MPU-401 also plays = AWE32 itself" (<code>/AWEMPU:GM|GS|MT32</code>) was tested in pure DOS on 86Box and QEMU with Creative's SYNTHGM/GS/MT.SBK: file explorer, skipping songs, 3D view and running SBEMU again up to 10 times all play. Older builds hung after a second SC55.BAT.</p>
-<p><span class="new">NEW</span> <span class="date">11/29/2026: beta.134-awe.5.</span> <b>The AWE32 page in SETTINGS is quick again.</b> It used to search ROMS for the AWE ROM on every key press: 0.76 s per key on a Pentium II 450. Now it looks once when the page opens: 5 ms per key.</p>
-<p><span class="new">NEW</span> <span class="date">11/29/2026: beta.134-awe.4.</span> <b>AWE32 settings like Creative's own tools.</b> Reverb and chorus type, reverb and chorus level 0-100, bass and treble -12 to +12 dB, in DOS SETTINGS and the Windows 98 settings window (<code>/AWEREV</code> <code>/AWECHO</code> <code>/AWER</code> <code>/AWEC</code> <code>/AWEBASS</code> <code>/AWETREB</code>).</p>
-<p><span class="new">NEW</span> <span class="date">11/29/2026: beta.134-awe.3.</span> <b>AWE32 MIDI: Creative's instruments and levels.</b> Our AWE32 MIDI player was compared with Creative's own driver register by register, through all 128 programs and 61 drum keys. With SYNTHGM.SBK every note now gets the same sample, filter and effect sends as Creative's.</p>
-<p>Older news and the main-line SC-55 news are in the <a href="https://github.com/deon81997/NUKED-SBEMU-AWE#-whats-new-">full README</a>.</p>
+<!-- news:start (made by build_guide.py from README.md) -->
+<!-- news:end -->
+<p>Every release ever: <a href="guide/Changelog.html">the Changelog</a> in the Guide.</p>
 </div>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-marine-walk.gif" alt=""> <img src="90s/ic-news.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-news.gif" alt=""> <img src="90s/fd-serpentipede.gif" alt=""></div>
@@ -155,23 +152,14 @@
 </ol>
 
 <h3><img src="90s/ic-sparkle.gif" width="20" alt="*"> Does it sound right?</h3>
-<p>I recorded Duke 3D and ROTT next to an emulated AWE64 and the music matches: same notes, same music/effects balance, the tone within about 1 dB up to 12 kHz. It costs about <b>9% of a Pentium II 450</b> while Duke 3D's music plays, with the EMU8000's reverb and chorus (<code>/AWEFX:0</code> = dry). The card starts like a real one after Creative's <code>AWEUTIL /S</code>, which the AWE32 drivers inside Duke 3D and Descent rely on. Not done yet: the top end is a little brighter than a real card.</p>
-
-<h3><img src="90s/ic-sparkle.gif" width="20" alt="*"> Options</h3>
-<table class="grid">
-<tr><th>Switch</th><th>What it does</th></tr>
-<tr><td><code>/AWE:620</code></td><td>Turn the EMU8000 on (or at 640, 660, 680)</td></tr>
-<tr><td><code>/AWERAM:512</code></td><td>Sample RAM in KB: 512 like an AWE32, 4096 like an AWE64 Gold, up to 28672</td></tr>
-<tr><td><code>/AWEROM:</code>file or folder</td><td>Where the AWE ROM is</td></tr>
-<tr><td><code>/AWEMPU:GM</code> (<code>GS</code>, <code>MT32</code>)</td><td>Play the MPU-401 on the EMU8000 like <code>AWEUTIL /EM:GM</code> on a real card, with your SYNTHGM/GS/MT.SBK. <code>/AWEMPU:0</code> = AWE32 only; by default the SC-55 keeps playing the MPU-401 next to the AWE32</td></tr>
-</table>
+<p>I recorded Duke 3D and ROTT next to an emulated AWE64 and the music matches: same notes, same balance, the tone within about 1 dB. It costs about <b>9% of a Pentium II 450</b> with the EMU8000's reverb and chorus on. Reverb, chorus, bass and treble can be set like in Creative's own tools, and <code>/AWEMPU:GM</code> plays the MPU-401 on the AWE32 too.</p>
 
 <h3><img src="90s/ic-sparkle.gif" width="20" alt="*"> The AWE32 MIDI Synth in Windows 98</h3>
-<p>Next to "NUKED SB-EMU", Windows programs (Media Player, MIDI sequencers, Windows games) get a second MIDI device, <b>"AWE32 MIDI Synth"</b>, played by the EMU8000 like Creative's own Windows driver: Creative's banks <code>SYNTHGM.SBK</code> / <code>SYNTHGS.SBK</code> / <code>SYNTHMT.SBK</code>, GM / GS / MT-32, and Creative's 8 reverb and 8 chorus types. No SBK? NUKED's own GM map over the AWE ROM plays instead. A DOS box that uses the AWE32 gets the chip, like on a real card. The <b>bank manager</b> (Settings &gt; AWE32) loads your own .SF2 / .SBK banks 1-127, shows a sample RAM gauge and tells you clearly when a bank doesn't fit.</p>
+<p>Windows programs get a second MIDI device, <b>"AWE32 MIDI Synth"</b>, played by the EMU8000 with Creative's own SBK banks, plus a bank manager for your own .SF2 / .SBK banks. A DOS box that uses the AWE32 gets the chip, like on a real card.</p>
 
 <div class="note"><b>Where do I get the SBK files?</b> They come with Creative's AWE32 / AWE64 / SB32 drivers (we can't include them): <a href="https://www.philscomputerlab.com/creative-labs-drivers.html">Phil's Computer Lab</a>, the <a href="https://www.vogonsdrivers.com/">VOGONS Driver Library</a>, or the <a href="https://archive.org/details/CreativeSoundBlaster32">Sound Blaster 32 PnP CD</a> on archive.org. Unpack, copy the folder under <code>C:\SC55</code>, then Settings &gt; AWE32 &gt; "Search for SBK files".</div>
 
-<p>All the details are in <a href="https://github.com/deon81997/NUKED-SBEMU-AWE#-awe32--awe64-wavetable-">the README</a> and the <a href="guide/Home.html">wiki</a>.</p>
+<p>Every switch, setting and number: <a href="guide/AWE32-and-AWE64.html"><b>AWE32 and AWE64</b></a> in the Guide.</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-trilobite.gif" alt=""> <img src="90s/ic-chip.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-chip.gif" alt=""> <img src="90s/vox-claude.gif" width="60" alt=""></div>
 </section>
@@ -198,16 +186,12 @@
 <tr><td><img src="90s/icon-mt32.gif" alt="synth module"> <b>Roland MT-32 / CM-32L</b> (Munt 2.8.6), or any <code>.SF2</code> SoundFont</td></tr>
 <tr><td><img src="90s/icon-disc.gif" alt="CD"> <b>Virtual CD drive M:</b> that works like a real disc: ISO, CUE/BIN, multi-disc, CD music played by the drive and mixed in</td></tr>
 <tr><td><img src="90s/icon-usbstick.gif" alt="USB stick"> <b>USB sticks as DOS drive letters</b>: FAT12/16/32 read and write, exFAT and NTFS read-only, on USB 1.1, 2.0 and USB 3 ports, plugged in any time</td></tr>
-<tr><td><img src="90s/icon-gamepad.gif" alt="gamepad"> <b>USB game pads</b> as gameport joysticks (up to two), plus a USB keyboard and mouse</td></tr>
-<tr><td><img src="90s/icon-joystick.gif" alt="joystick"> <b>The pad presses each game's own keys</b>: jump, fire, pogo, menu, for over 3500 DOS games, in DOS and Windows 98</td></tr>
+<tr><td><img src="90s/icon-gamepad.gif" alt="gamepad"> <b>USB game pads</b> as gameport joysticks that press each game's own keys, plus USB keyboards, mice and MIDI cables</td></tr>
 <tr><td><img src="90s/icon-win98.gif" alt="Windows 98 PC"> <b>Windows 98</b>: SB / OPL3 / MPU / AWE32 for DOS boxes, "NUKED SB-EMU" and "AWE32 MIDI Synth" MIDI devices, a joystick and game port for every game, a serial debug link</td></tr>
 <tr><td><img src="90s/icon-menu.gif" alt="menu screen"> <b>Menus for everything</b>: seven colour styles, 3D screens (menu, settings, CD images, GAMETEST, MIDI player), game profiles, tests</td></tr>
 <tr><td><img src="90s/icon-note.gif" alt="music note"> <b>MIDPLAY</b>: a full-screen MIDI player with playlist, search, a live SC-55 front panel and a 3D view; plays Doom .MUS, HMI .HMP and Miles .XMI straight from the game files</td></tr>
-<tr><td><img src="90s/icon-sc55.gif" alt="sound module"> <b>Your real synth over USB</b>: USB MIDI cables and keyboards play the MPU-401 music byte for byte; switch outputs any time, no restart</td></tr>
-<tr><td><img src="90s/icon-note.gif" alt="music note"> <b>Digital out</b>: S/PDIF on the Sound Blaster Audigy 1 / 2 / 2 ZS / 2 Value / 4 (<code>/SPDIF</code>)</td></tr>
-<tr><td><img src="90s/icon-bug.gif" alt="bug"> <b>One-key bug report</b>, start-up logs, a live load meter and a flight recorder for crash reports</td></tr>
 </table>
-<p id="chips">Sound comes out of the PCI chip in your PC: Intel / nVidia / SiS / VIA AC'97, Intel / AMD / nVidia HD Audio, Sound Blaster Live / Audigy and more. The full list is in the <a href="https://github.com/deon81997/NUKED-SBEMU-AWE#-supported-sound-chips-">README</a>.</p>
+<p id="chips">Sound comes out of the PCI chip in your PC: AC'97, HD Audio, Sound Blaster Live / Audigy (with S/PDIF) and more. The full list: <a href="guide/Sound-Cards.html">Sound Cards</a> in the Guide. Every feature in detail: <a href="guide/Home.html">the Guide</a>.</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-worm.gif" alt=""> <img src="90s/ic-chip.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-chip.gif" alt=""> <img src="90s/port220-small.gif" width="96" alt=""></div>
 </section>
@@ -216,14 +200,8 @@
 <section id="run">
 <h2><img src="90s/star.gif" alt="*"> Will it run on my PC? <img src="90s/star.gif" alt="*"></h2>
 <img class="float-right" src="90s/vox-pc.gif" width="130" alt="A voxel beige DOS PC">
-<p>Sound Blaster and FM run on anything with a Pentium. The AWE32 costs about 9% of a Pentium II 450. The SC-55 is the hungry one, because it emulates Roland's hardware clock by clock: it needs a CPU with CMOV (Pentium Pro / II or newer), and to play live roughly a Pentium III / Celeron at 1 GHz, a Pentium M at 900 MHz or an Athlon XP 1200+ (the mkII needs about twice that). <i>Settings &gt; Automatic setup</i> measures your PC and picks for you. Too slow? Pick a SoundFont or the AWE32 instead.</p>
-<table class="grid">
-<tr><th>You also need</th><th>Minimum</th><th>Nice to have</th></tr>
-<tr><td><b>Memory</b></td><td>32 MB (about 21 MB stay resident with the SC-55)</td><td>64 MB or more</td></tr>
-<tr><td><b>Sound</b></td><td>a PCI / onboard chip from the <a href="#chips">list</a></td><td>Intel AC'97 or HD Audio</td></tr>
-<tr><td><b>DOS</b></td><td>MS-DOS 6.22 / 7.x or FreeDOS, plain DOS</td><td>Windows 98 "Restart in MS-DOS mode"</td></tr>
-<tr><td><b>Disk</b></td><td>about 25 MB, more for disc images</td><td></td></tr>
-</table>
+<p>Sound Blaster and FM run on anything with a Pentium. The AWE32 costs about 9% of a Pentium II 450. The SC-55 is the hungry one, because it emulates Roland's hardware clock by clock: it needs a CPU with CMOV (Pentium Pro / II or newer), and to play live roughly a Pentium III / Celeron at 1 GHz, a Pentium M at 900 MHz or an Athlon XP 1200+. <i>Settings &gt; Automatic setup</i> measures your PC and picks for you. Too slow? Pick a SoundFont or the AWE32 instead.</p>
+<p>You also need 32 MB of memory (64 MB is nicer), a PCI or onboard chip from the <a href="#chips">list</a>, plain DOS (MS-DOS 6.22 / 7.x, FreeDOS or Windows 98's "Restart in MS-DOS mode") and about 25 MB of disk. Machines I've tried it on: <a href="guide/Tested-Hardware.html">Tested Hardware</a>.</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-potion.gif" alt=""> <img src="90s/ic-rocket.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-rocket.gif" alt=""> <img src="90s/mascot-flopsy.gif" alt=""></div>
 </section>
@@ -238,7 +216,7 @@
      SETUP             installs to C:\SC55
      CDINST            optional: virtual CD drive
   4. C:\SC55\MENU      and have fun.</pre>
-<p>In each game's setup pick <b>Sound Blaster Pro</b> (or <b>Sound Blaster 16</b> after setting <i>Type</i> to SB16 in SETTINGS), <b>General MIDI / Sound Canvas</b>, <b>MT-32</b> or <b>AWE32</b> with the values the menu shows in the top right corner: usually 220, IRQ 7, DMA 1, MIDI port 330, EMU port 620. Protected-mode games: <code>C:\SC55\SC55.BAT</code>, then the game. Real-mode games: <code>SC55JEM.BAT</code>. The <code>README.TXT</code> in the pack is the full manual.</p>
+<p>In each game's setup pick <b>Sound Blaster Pro</b> (or <b>Sound Blaster 16</b> after setting <i>Type</i> to SB16 in SETTINGS), <b>General MIDI / Sound Canvas</b>, <b>MT-32</b> or <b>AWE32</b> with the values the menu shows in the top right corner: usually 220, IRQ 7, DMA 1, MIDI port 330, EMU port 620. Step by step, with pictures: <a href="guide/Quick-Start.html">Quick Start</a>.</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-marine-walk.gif" alt=""> <img src="90s/ic-pad.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-pad.gif" alt=""> <img src="90s/port220-small.gif" width="96" alt=""></div>
 </section>
@@ -250,12 +228,9 @@
 <div class="gallery">
 <figure><img src="shots/menu-3d-panels.png" alt="3D menu, Panels look" loading="lazy"><figcaption>3D menu, <i>Panels</i>: no 3D card needed</figcaption></figure>
 <figure><img src="shots/menu-3d-carousel.png" alt="3D menu, Carousel look" loading="lazy"><figcaption><i>Carousel</i>: cards on a turning ring</figcaption></figure>
-<figure><img src="shots/menu-3d-module.png" alt="3D menu, Module look" loading="lazy"><figcaption><i>Module</i>: a sound module whose LCD is the menu</figcaption></figure>
 <figure><img src="shots/settings-3d.png" alt="SETTINGS in 3D" loading="lazy"><figcaption>SETTINGS: every page a tab</figcaption></figure>
-<figure><img src="shots/cd-images-3d.png" alt="CD images in 3D" loading="lazy"><figcaption>CD images: discs, folders, CD music</figcaption></figure>
 <figure><img src="shots/midplay-3d.png" alt="MIDPLAY 3D view" loading="lazy"><figcaption>MIDPLAY, live off the synth</figcaption></figure>
 <figure><img src="shots/midplay-panel.png" alt="MIDPLAY front panel" loading="lazy"><figcaption>MIDPLAY's SC-55 front panel</figcaption></figure>
-<figure><img src="shots/gametest-3d.png" alt="GAMETEST in 3D" loading="lazy"><figcaption>GAMETEST finds each game's best settings</figcaption></figure>
 <figure><img src="shots/pad-games.gif" alt="USB pad playing DOS games" loading="lazy"><figcaption>A USB pad pressing each game's own keys</figcaption></figure>
 </div>
 <p>More pictures in the <a href="https://github.com/deon81997/NUKED-SBEMU-AWE#-screenshots-">README</a>.</p>
@@ -271,15 +246,13 @@
   <div><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">&gt;&gt; CLICK HERE TO DOWNLOAD THE LATEST ZIP &lt;&lt;</a><br>
   <small>the DOS pack plus the Windows 98 part, ready to install. Source is in the repo (GPL-2.0-or-later)</small></div>
 </div>
-<p><b>Stuff you bring yourself</b> (the zip can't legally include these):</p>
-<table class="grid">
-<tr><th>What</th><th>For</th><th>Where to get it</th><th>Goes in</th></tr>
-<tr><td><b>Roland SC-55 / SC-55mkII ROMs</b> (or SC-55ST, SC-155, CM-300)</td><td>the SC-55</td><td>Dump them from a unit you own. Not needed with a SoundFont or the AWE32</td><td><code>FILES\ROMS</code></td></tr>
-<tr><td><b>Roland MT-32 / CM-32L ROMs</b></td><td>the MT-32 (optional)</td><td>Dump them from a unit you own; 86Box's <a href="https://github.com/86box/roms">ROM set</a> uses the same files</td><td><code>FILES\ROMS</code></td></tr>
-<tr><td><b>AWE32 sample ROM</b> (1 MB)</td><td>the AWE32 / AWE64 (optional)</td><td><a href="https://github.com/86box/roms">86Box/roms</a>, <code>sound/creative/awe32.raw</code>, used as it is</td><td><code>FILES\ROMS</code></td></tr>
-<tr><td><b>Creative's SBK banks</b> (<code>SYNTHGM.SBK</code>, <code>SYNTHGS.SBK</code>, <code>SYNTHMT.SBK</code>)</td><td>the "AWE32 MIDI Synth" and <code>/AWEMPU:GM</code> (optional)</td><td>Creative's AWE32 / AWE64 / SB32 drivers: <a href="https://www.philscomputerlab.com/creative-labs-drivers.html">Phil's Computer Lab</a>, <a href="https://www.vogonsdrivers.com/">VOGONS Driver Library</a></td><td>anywhere under <code>C:\SC55</code></td></tr>
-<tr><td><b>A SoundFont</b> (<code>.SF2</code>)</td><td>the SoundFont synth (optional)</td><td>Any General MIDI SoundFont; lots are free</td><td><code>C:\SC55\SF2</code></td></tr>
-</table>
+<p><b>Stuff you bring yourself</b> (the zip can't legally include these), all optional except the ROMs for the synth you pick:</p>
+<ul>
+<li><b>Roland SC-55 / MT-32 ROMs</b>, dumped from a unit you own, into <code>FILES\ROMS</code></li>
+<li><b>The AWE32 sample ROM</b> (1 MB, <code>sound/creative/awe32.raw</code> in <a href="https://github.com/86box/roms">86Box/roms</a>), into <code>FILES\ROMS</code></li>
+<li><b>Creative's SBK banks</b> for the "AWE32 MIDI Synth" (see the <a href="#awe32">AWE32 section</a>), anywhere under <code>C:\SC55</code></li>
+<li><b>A SoundFont</b> (.SF2), into <code>C:\SC55\SF2</code></li>
+</ul>
 <p>No games to test with? Ten free, legal shareware games are in the <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/tree/main/testgames">testgames folder</a> (not part of the zip, not under our GPL).</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 <div class="divider"><img src="90s/fd-marine-walk.gif" alt=""> <img src="90s/ic-pad.gif" alt=""> <img src="90s/bar.gif" width="320" alt=""> <img src="90s/ic-pad.gif" alt=""> <img src="90s/fd-potion.gif" alt=""></div>
@@ -313,7 +286,7 @@ make -j2          -&gt; output/</pre>
 <section id="thanks">
 <h2><img src="90s/star.gif" alt="*"> Thanks To My Friends <img src="90s/star.gif" alt="*"></h2>
 <img class="float-right" src="90s/vox-sec-heart.gif" width="130" alt="">
-<p>None of this would exist without these people. Thank you. <a href="https://github.com/crazii/SBEMU">SBEMU</a> (crazii and contributors), <a href="https://github.com/nukeykt/Nuked-SC55">Nuked-SC55</a> (nukeykt), <a href="https://mpxplay.sourceforge.net/">MPXPlay</a> sound-chip drivers (Attila Padar), <a href="https://github.com/munt/munt">Munt</a>, <a href="https://github.com/tgies/Nuked-OPL3-fast">Nuked-OPL3-fast</a>, <a href="https://github.com/Baron-von-Riedesel/HX">HDPMI / HX</a> and JEMM (Japheth / Baron von Riedesel), <a href="https://86box.net/">86Box</a>, <a href="https://www.qemu.org/">QEMU</a> and <a href="https://freedoom.github.io/">Freedoom</a> for the sprites. The whole thing is <b>GPL-2.0-or-later</b>; the full credits table is in the <a href="https://github.com/deon81997/NUKED-SBEMU-AWE#-thanks-to-my-friends-">README</a>.</p>
+<p>None of this would exist without <a href="https://github.com/crazii/SBEMU">SBEMU</a> (crazii and contributors), <a href="https://github.com/nukeykt/Nuked-SC55">Nuked-SC55</a> (nukeykt), Attila Padar's <a href="https://mpxplay.sourceforge.net/">MPXPlay</a> drivers, <a href="https://github.com/munt/munt">Munt</a>, HDPMI / JEMM (Japheth / Baron von Riedesel), <a href="https://86box.net/">86Box</a> and <a href="https://www.qemu.org/">QEMU</a>. Thank you. Everyone else: <a href="guide/Credits.html">Credits</a>. The whole thing is <b>GPL-2.0-or-later</b>.</p>
 <div class="top"><a href="#top"><img src="90s/btn-top.gif" width="88" alt="back to top"></a></div>
 </section>
 

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MENU and Settings ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; MENU and Settings</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/MENU-and-Settings">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html" class="here">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-menu.gif" alt="*"> <b><big>~ MENU and Settings ~</big></b></p>
+<p><i>One screen for everything</i></p>
+</div>
+<p>You can do everything from the DOS prompt, but you don't have to. MENU puts the whole pack on one screen, and
+SETTINGS keeps your choices so every launcher uses them.</p>
+<h2 id="menu">MENU</h2>
+<p><code>C:\SC55\MENU.BAT</code> shows the menus on the left (<strong>Sound, Settings, Tests, Games, CD-ROM, Files</strong>), their items on the
+right, and help for the highlighted item underneath. The top right corner shows whether SBEMU is loaded, the synth's
+CPU load (green under 50%, yellow under 80%, red above), the MIDI synth and the Sound Blaster settings your games
+should use.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Key</th>
+<th></th>
+<th>Key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Left/Right, Tab, PgUp/PgDn</td>
+<td>choose a menu</td>
+<td>F1</td>
+<td>help</td>
+</tr>
+<tr>
+<td>Up/Down, 1-6, Home/End, A-Z</td>
+<td>choose an item</td>
+<td>F2 (on a game)</td>
+<td>play with your saved settings</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>run it</td>
+<td>F3</td>
+<td>style: Groovy, Classic, Sunset, Ocean, Neon, Candy, Midnight</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>display mode</td>
+<td>F5</td>
+<td>MIDI player</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>animation on/off</td>
+<td>F7</td>
+<td>font: Terminus, Terminus bold, VGA</td>
+</tr>
+<tr>
+<td>F8</td>
+<td>the 3D menu</td>
+<td>Esc</td>
+<td>back to DOS</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>Nothing stays resident</strong>: MENU writes your choice to MENUGO.BAT and exits, MENU.BAT runs it from plain DOS, and
+  then shows the menu again. Your game gets all the memory.</li>
+<li><strong>Safe mode</strong>: hold <strong>Shift</strong> while MENU (or GAMETEST, SETTINGS or the CD images screen) starts, or
+  <code>SET SC55SAFE=1</code>, for plain 80x25 Classic. Use it if a display mode leaves you with an unreadable screen (or delete
+  <code>C:\SC55\THEME.CFG</code>).</li>
+<li><strong>Display modes</strong> (F4): 80x25 up to 80x60, VESA text (132x25 and friends), and 256-colour VESA graphics from 640x400
+  up. Press <strong>Y within 10 s</strong> to keep a new mode, otherwise it switches back.</li>
+<li><strong>The mouse</strong> works with a DOS mouse driver (or a USB mouse through SBEMU).</li>
+<li><strong>Games</strong>: Games &gt; Add / edit games keeps your list (<code>GAMES.CFG</code>): the program, its arguments, <strong>SBEMU options used
+  only for that game</strong> (such as <code>/VMT32:MT32</code>), and a CD image to mount on M: first. A diamond means GAMETEST found
+  the game's best settings; Play uses them, and F2 plays without them.</li>
+<li><strong>If MENU crashes</strong>, it writes <code>C:\SC55\CRASH.TXT</code>. Please send it with your report.</li>
+<li>"Not loaded" comes with the first error from SBLOG.TXT under the logo. "MPU ?" means SBEMU is loaded but its
+  MPU-401 doesn't answer MENU. "Unknown" means MENU can't tell (in a Windows DOS box).</li>
+</ul>
+<h2 id="the-3d-menu">The 3D menu</h2>
+<p>Press F8 (or Settings &gt; 3D menu) for the same menu drawn in 3D by the CPU; no 3D card needed. Inside it, <strong>F3</strong> picks
+Panels, Carousel or Module, <strong>F4</strong> the speed, the refresh rate (on VBE 3.0 cards) and any mode your card offers up to
+1600x1200 in 32-bit (keep it with Y within 10 s), <strong>F6</strong> the colours, and <strong>F7</strong> solid, vector or voxel. If a mode
+doesn't work it falls back to a smaller one, and then to text, by itself. SETTINGS, the CD images screen and GAMETEST
+open in 3D too while it's on. On a plain Pentium, the text menu is the better choice.</p>
+<p><strong>Fast video</strong> (WCSET, beta.121): on Pentium Pro and newer, MENU and MIDPLAY switch on write-combining for the VESA
+frame buffer while they run, so the pictures draw faster. See <a href="Tools.html">Tools</a>.</p>
+<h2 id="settings">SETTINGS</h2>
+<p><code>C:\SC55\SETTINGS.BAT</code> (or MENU &gt; Settings) has every option the pack uses. It saves them to <code>C:\SC55\SBOPTS.TXT</code>,
+which every launcher hands to SBEMU as <code>@SBOPTS.TXT</code>. <strong>Restart</strong> SBEMU (that is, the PC) after changing settings. The
+exception is the MIDI synth and output: SC55 switches those on an SBEMU that's already loaded.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Page</th>
+<th>What it sets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Main</strong></td>
+<td>the Sound Blaster port 220/240, IRQ 5/7/9, DMA 0/1/3, 16-bit DMA 5/6/7 and type; the MPU-401 port; the <strong>MIDI synth</strong> (SC-55, SoundFont, MT-32, CM-32L, USB MIDI device, AWE32 / AWE64); the sample rate</td>
+</tr>
+<tr>
+<td><strong>SC-55 options</strong></td>
+<td>ROM set, volume, reverb and chorus, note limit, speed control</td>
+</tr>
+<tr>
+<td><strong>SoundFont options</strong></td>
+<td>the file, voices, reverb level / room / damping, chorus level / speed / depth, the song's sends</td>
+</tr>
+<tr>
+<td><strong>Volume</strong></td>
+<td>master, sound effects, FM, MIDI, SC-55 gain, CD audio</td>
+</tr>
+<tr>
+<td><strong>Timing &amp; advanced</strong></td>
+<td>render-ahead, timer give-back, OPL on/off and its core, output jack, sample-rate fix, protected / real mode, card choice, MIDI out COM port</td>
+</tr>
+<tr>
+<td><strong>Joystick</strong></td>
+<td>USB pad, sticks, buttons, stick type, keys per game, dead zone, USB sticks</td>
+</tr>
+<tr>
+<td><strong>AWE32 options</strong> (Enter on the MIDI synth line while it says AWE32, or MENU &gt; Settings &gt; AWE32 options; since beta.130-awe.8)</td>
+<td>the AWE32 on/off and its port 620/640/660/680 (<code>/AWE</code>); sample RAM 512 KB (AWE32), 4 MB (AWE64 Gold), 8 MB up to 28 MB, or none (<code>/AWERAM</code>); the AWE ROM: "auto" finds it by content in ROMS then AWE and shows which file, or you pick a file or folder (<code>/AWEROM</code>); reverb and chorus (<code>/AWEFX</code>); "MPU-401 also plays" (<code>/AWEMPU</code>). A red line warns about a missing ROM, or more sample RAM than free XMS</td>
+</tr>
+</tbody>
+</table></div>
+<p>The keys: Up/Down to choose, Left/Right to change, Enter to open a list, sub-menu or file browser, <strong>S or F2</strong> to save,
+<strong>D</strong> for the defaults, <strong>T</strong> for the automatic setup, and Esc to go back. A red line warns about combinations that are
+too heavy for your CPU. The bottom of the screen shows exactly which options will be saved: only what differs from SBEMU's defaults. Options SETTINGS has no field for (typed by hand, or Windows 98 Settings' own) stay as they were.</p>
+<p><code>SETTINGS /PAGE:SC</code>, <code>/PAGE:SF</code>, <code>/PAGE:VOL</code>, <code>/PAGE:ADV</code> and <code>/PAGE:JOY</code> (and <code>/PAGE:AWE</code>) open a sub-menu
+directly.</p>
+<p><strong>The defaults:</strong> port 220, IRQ 7, DMA 1, 16-bit DMA 5, type 5 (SB Pro), MPU 330, ROM set auto, 22050 Hz, fast FM,
+render-ahead 50 ms, timer give-back on.</p>
+<h2 id="automatic-setup">Automatic setup</h2>
+<p>Press <strong>T</strong> in SETTINGS, run <code>SETTINGS /TUNE</code>, or choose MENU &gt; Settings &gt; Automatic setup (SBEMU must not be loaded).
+It plays a busy arrangement silently through each SC-55 ROM set, with and without reverb and chorus, and picks the
+best-sounding one that stays under <strong>half the CPU</strong>, in this order of preference: SC-55 with effects, mkII with
+effects, SC-55 without, mkII without. It chooses 32000 Hz if there's lots of room (under 35%) and 22050 Hz if not, and
+sets a note limit of 16 above 40%. You decide with Y or N whether to save. It takes a minute or so.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

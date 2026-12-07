@@ -1,0 +1,36 @@
+# Rebuilds the Guide pages on GitHub Pages (docs/guide/) whenever the wiki changes.
+name: Sync guide from wiki
+
+on:
+  gollum:            # any wiki page created or edited
+  workflow_dispatch: # or run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: guide-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki-src
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown
+      - run: python3 docs/build_guide.py wiki-src
+      - name: Commit if anything changed
+        run: |
+          git add docs/guide docs/index.html docs/site.css
+          if git diff --cached --quiet; then echo "Guide already up to date"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Guide: sync from wiki"
+          git push

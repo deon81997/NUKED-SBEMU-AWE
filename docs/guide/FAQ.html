@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FAQ ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; FAQ</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/FAQ">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html" class="here">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-trophy.gif" alt="*"> <b><big>~ FAQ ~</big></b></p>
+<p><i>The questions that come up most</i></p>
+</div>
+<p><strong>Do I need a real Roland SC-55?</strong>
+No. The SC-55 is emulated clock by clock (Nuked-SC55). You do need your own ROM dumps from the module, or you can use a
+SoundFont, which needs no ROMs at all. And if you <em>do</em> have a real synth, you can plug it into a USB MIDI cable and use
+that instead (<a href="Synths.html">Synths</a>).</p>
+<p><strong>Are the ROMs included?</strong>
+No, you bring your own dumps. They go in <code>C:\SC55\ROMS</code>, and they're found by content, so the file names don't matter.</p>
+<p><strong>Will it run on my PC?</strong>
+For the Sound Blaster, FM and USB: any Pentium with a supported PCI sound chip (<a href="Sound-Cards.html">Sound Cards</a>). For the SC-55: a
+Pentium Pro / II at the very least, and realistically around 1 GHz or more for the mk1. Settings &gt; Automatic setup
+gives you the real answer for your PC.</p>
+<p><strong>What about Windows 98?</strong>
+SBEMU itself runs in plain DOS, so use "Restart in MS-DOS mode" for it. <code>SETUP98.BAT</code> adds the Windows side
+(<code>README98.TXT</code> has the details):</p>
+<ul>
+<li>a Sound Blaster (1.5 to 16), OPL3 and MPU-401 for DOS boxes (<code>SC55W.VXD</code>), plus the AWE32 at 620h, played by
+  the same synths</li>
+<li>a <strong>"NUKED SB-EMU" MIDI device</strong> for Windows programs, and a second one, the <strong>AWE32 MIDI Synth</strong> (see <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>)</li>
+<li>a tray program with a settings window (tabs: Sound and MIDI, Joystick, Pad keys, AWE32 and Debug), with
+  its settings shared with DOS, and a MIDI output switch (synth or USB) in the tray menu, in Settings, or with
+  <code>SC55W /MOUT:SYNTH|USB|USB2|NEXT</code></li>
+<li><strong>joysticks</strong>: any pad Windows knows plays DOS games in DOS boxes, and <em>Set up...</em> adds a NUKED SB-EMU Game Port and
+  Joystick for Windows games too</li>
+<li><strong>pad keys</strong> per game in DOS boxes, and an unofficial Xbox 360 pad driver for Windows 98 (with English install
+  steps)</li>
+<li>the <strong>serial debug link</strong>, as in DOS: <code>SC55W /DBG:COM1[:level]</code> or Settings &gt; Debug. <code>SC55W.VXD</code> writes to COM1
+  itself, so the last lines reach <code>DBGLOG.PY</code> even if Windows hangs (they're marked W98). It also shows the EMU8000 ports (<code>awe=</code>), which DOS box has the chip, and the AWE32 MIDI Synth's bank loads</li>
+<li>about 0.25% CPU while idle on a Pentium II; <code>SC55W.EXE</code> picks its SSE2 build (<code>SC55WM</code>) or the Pentium II build
+  (<code>SC55W2</code>) by itself</li>
+<li>the command line: <code>C:\SC55\WIN98\SC55W.EXE</code> (start / status), <code>/SETTINGS</code>, <code>/EXIT</code>, <code>/VER</code>;
+  <code>FILES\WIN98\SC55W.EXE /INSTALL</code> is the same as SETUP98, and <code>/UNINSTALL</code> removes it</li>
+</ul>
+<p><strong>Protected-mode or real-mode game: which launcher?</strong>
+For DOS/4GW-style games, <code>SC55.BAT</code>. For real-mode games, <code>SC55JEM.BAT</code> with JEMMEX loaded by CONFIG.SYS (or QEMM with
+<code>SC55QMM.BAT</code>). See <a href="Quick-Start.html">Quick Start</a>.</p>
+<p><strong>How do I stop SBEMU?</strong>
+You can't unload it; restart the PC.</p>
+<p><strong>Does it change my CONFIG.SYS or AUTOEXEC.BAT?</strong>
+No. Only the optional <code>BOOTCFG.BAT</code> and <code>JEMMCFG.BAT</code> do, after making a backup, and <code>C:\RESET.BAT</code> puts the originals
+back exactly.</p>
+<p><strong>Which settings should my game use?</strong>
+Sound Blaster Pro (the default type; Sound Blaster 16 once SETTINGS has Type = SB16), port 220, IRQ 7, DMA 1 (16-bit
+DMA 5 with the SB16), and General MIDI / MPU-401 at 330. Or simply whatever MENU shows in its top right
+corner. For AWE32 games: AWE32, with the EMU port at 620.</p>
+<p><strong>MT-32 games?</strong>
+Use <code>/VMT32:MT32</code> for that game (MENU &gt; Games &gt; SBEMU options), with your MT-32 dumps in <code>C:\SC55\ROMS</code>.</p>
+<p><strong>Can I switch between the emulated synth and my real synth mid-game?</strong>
+Yes: press <strong>Ctrl+Alt+F11</strong>, or use <code>SBEMU /MOUT:...</code> (<a href="Synths.html">Synths</a>).</p>
+<p><strong>My laptop has no gameport.</strong>
+SBEMU answers on port 201h with a USB pad (<a href="USB.html">USB</a>).</p>
+<p><strong>CD music?</strong>
+Mount a .CUE + BIN in the CD images screen and it plays through your sound card (<a href="CD-Images.html">CD Images</a>).</p>
+<p><strong>Does it slow my games down?</strong>
+Every feature is measured on a Pentium II 450 before release, and anything that costs more than 1% is either off by
+default or behind a switch.</p>
+<p><strong>Something broke.</strong>
+MENU &gt; Files &gt; Make a bug report, then open an issue with <code>BUGREP.TXT</code> attached. See <a href="Troubleshooting.html">Troubleshooting</a>.</p>
+<p><strong>What's the AWE32 Edition?</strong>
+A separate line of NUKED SB-EMU (<a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED-SBEMU-AWE</a>) with an emulated
+EMU8000 (AWE32 / AWE64), kept in step with the main releases. See <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>.</p>
+<p><strong>Can the AWE32 and the SC-55 play at the same time?</strong>
+Yes, that's the default (<code>/AWEMPU:1</code>): AWE32 music on 620h, General MIDI on 330h.</p>
+<p><strong>Where do I get the AWE32 ROM?</strong>
+From 86Box's ROM set: <a href="https://github.com/86box/roms">86Box/roms</a>, file <code>sound/creative/awe32.raw</code>. Copy it into
+<code>C:\SC55\ROMS</code> as it is; there's no need to rename it. See <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

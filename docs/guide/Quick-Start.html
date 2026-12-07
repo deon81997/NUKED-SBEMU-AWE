@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quick Start ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Quick Start</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Quick-Start">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html" class="here">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-crate.gif" alt="*"> <b><big>~ Quick Start ~</big></b></p>
+<p><i>Installing in DOS: from zip to music in about five minutes</i></p>
+</div>
+<p>This page gets you from the zip to music in your first game. Nothing here changes your boot files; you can try
+it all and walk away again.</p>
+<h2 id="what-you-need">What you need</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th></th>
+<th>Minimum</th>
+<th>Nice to have</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>CPU</strong></td>
+<td>any Pentium for the Sound Blaster, FM and USB; a <strong>Pentium Pro / II</strong> for the SC-55 and MT-32 and AWE32</td>
+<td>a Pentium M / III at 1 GHz or more for the SC-55</td>
+</tr>
+<tr>
+<td><strong>Memory</strong></td>
+<td>32 MB (about 21 MB stay in use while the SC-55 runs)</td>
+<td>64 MB or more</td>
+</tr>
+<tr>
+<td><strong>Sound</strong></td>
+<td>a PCI or onboard chip from <a href="Sound-Cards.html">Sound Cards</a></td>
+<td>Intel AC'97 or HD Audio</td>
+</tr>
+<tr>
+<td><strong>DOS</strong></td>
+<td>MS-DOS 6.22 / 7.x or FreeDOS, in plain DOS</td>
+<td>Windows 98's "Restart in MS-DOS mode"</td>
+</tr>
+<tr>
+<td><strong>Disk</strong></td>
+<td>about 25 MB, plus room for disc images</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>The SC-55 is the hungry part. The emulator runs the real module's processor clock by clock, so a fast CPU helps.
+If yours struggles, a SoundFont plays the same music with a fraction of the work (<a href="Synths.html">Synths</a>).</p>
+<h2 id="install-it">Install it</h2>
+<pre><code class="language-text">  1. Unzip. Copy the NUKEDSB folder to the hard disk.
+  2. In DOS, inside that folder:   SETUP        (SETUP D = install to D:)
+  3. Optional, disc images:        CDINST       (CDINST D)
+  4. Your SC-55 ROM dumps go in C:\SC55\ROMS. File names don't matter: they're found by
+     what's inside. (Or put them in NUKEDSB\FILES\ROMS before step 2.)
+     No ROMs? Use a SoundFont instead (see Synths).
+     AWE32: awe32.raw from 86Box's ROM set goes there too (see AWE32 and AWE64).
+</code></pre>
+<p>SETUP and CDINST <strong>only copy files</strong>. They never touch CONFIG.SYS or AUTOEXEC.BAT, and nothing starts by itself
+afterwards. SETUP makes <code>C:\SC55</code> (SBEMU, the menu and the tools), <code>C:\HDPMI</code>, the CD-ROM drivers and the launchers.
+CDINST adds <code>C:\CDSET</code>, <code>C:\CDIMAGES</code> (with a small test disc) and <code>C:\MOUNT.BAT</code>.</p>
+<p>On Windows 98, also run <code>SETUP98.BAT</code> to get sound in DOS boxes and a Windows MIDI device; see <a href="Windows-98.html">Windows 98</a>.</p>
+<h2 id="first-boot">First boot</h2>
+<ol>
+<li>Restart in <strong>MS-DOS mode</strong> (Windows 98: Start &gt; Shut Down &gt; Restart in MS-DOS mode).</li>
+<li>Run <code>C:\SC55\MENU</code>. The first time, it offers an <strong>Automatic setup</strong>: it tries every ROM set you have on your
+   CPU and picks the best one that stays under half the CPU, so your games keep the other half.</li>
+<li>Run <code>C:\SC55\TEST.BAT</code> if you're curious. It boots the SC-55 from your ROMs and measures the speed; you want
+   <strong>1.5x real time</strong> or better.</li>
+<li>Run <code>C:\SC55\SC55.BAT</code> to start SBEMU, then <code>C:\SC55\MPUTEST.EXE</code> for a test tune.</li>
+<li>In each game's setup, pick <strong>Sound Blaster Pro</strong> and <strong>General MIDI / Sound Canvas</strong> (or <strong>MT-32</strong>), or <strong>AWE32</strong> with the EMU port at 620, with the
+   values MENU shows in its top right corner. That's usually <strong>220, IRQ 7, DMA 1 and MPU 330</strong>. Want a <strong>Sound
+   Blaster 16</strong> instead? Set <em>Type</em> to SB16 in SETTINGS, and use 16-bit DMA 5 in the game.</li>
+</ol>
+<blockquote>
+<p><img src="../90s/ic-sparkle.gif" alt="*"> Everything above is in MENU too: Sound, Settings, Tests, Games, CD-ROM and Files.</p>
+</blockquote>
+<h2 id="which-launcher">Which launcher?</h2>
+<p>DOS games come in a few flavours, and each needs SBEMU set up a little differently. Pick the launcher that matches
+the game:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Launcher</th>
+<th>For</th>
+<th>Needs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C:\SC55\SC55.BAT [options]</code></td>
+<td><strong>protected-mode games</strong> (DOS/4GW, DOS32A, DJGPP...), which is most games from 1993 on</td>
+<td>nothing extra: HDPMI is loaded for you, no memory manager</td>
+</tr>
+<tr>
+<td><code>C:\SC55\SC55JEM.BAT</code></td>
+<td><strong>real-mode games</strong> too</td>
+<td>JEMMEX loaded by CONFIG.SYS (JEMM 5.86 and QPIEMU are included; see <code>JEMMCFG.BAT</code> or <code>C:\SC55\DOSMODE\REALMODE.TXT</code>)</td>
+</tr>
+<tr>
+<td><code>C:\SC55\SC55QMM.BAT</code></td>
+<td>real-mode games with QEMM</td>
+<td>your own QEMM (not included)</td>
+</tr>
+<tr>
+<td><code>C:\SC55\SC55J16.BAT</code></td>
+<td>16-bit protected-mode games such as Jazz Jackrabbit</td>
+<td>JEMMEX from CONFIG.SYS, like SC55JEM</td>
+</tr>
+<tr>
+<td><code>C:\CDSET\HYBRID.BAT</code></td>
+<td>CD drive, SC-55 and CD music in one go</td>
+<td>CDINST</td>
+</tr>
+</tbody>
+</table></div>
+<p>Since beta.115, <code>SC55.BAT</code> and <code>SC55JEM.BAT</code> load the virtual CD driver themselves when CDINST was run, so CD music
+plays with them too. HYBRID is the older way and still works.</p>
+<p>Every launcher reads your saved settings from <code>C:\SC55\SBOPTS.TXT</code> and takes up to four extra options for this one
+run:</p>
+<pre><code class="language-text">  SC55 /VSCGAIN:150         a bit louder
+  SC55 /VSCSET:mk2-v1.01    the SC-55mkII ROM set
+  SC55 /VMT32:MT32          the MT-32 instead of the SC-55, this time only
+</code></pre>
+<p><strong>SBEMU stays loaded until you restart.</strong> Don't run two launchers in one session; restart to switch.
+Every start writes <code>C:\SC55\SBLOG.TXT</code> (what SBEMU printed) and <code>SBDETAIL.TXT</code> (every start-up step), which is the
+first place to look if something goes wrong.</p>
+<h2 id="uninstall">Uninstall</h2>
+<p><code>C:\SC55\UNINSTAL</code> lists what it found and asks before it removes anything. Press K to keep your ROMs, SoundFonts and
+settings in <code>C:\SC55SAVE</code>, or D to delete those too. <code>CLEANUP.BAT</code> only removes leftovers from older versions.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

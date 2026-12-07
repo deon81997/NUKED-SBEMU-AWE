@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIDPLAY ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; MIDPLAY</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/MIDPLAY">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html" class="here">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/jukebox.gif" alt="*"> <b><big>~ MIDPLAY ~</big></b></p>
+<p><i>The full-screen MIDI player, with a 3D jukebox</i></p>
+</div>
+<p>MIDPLAY plays your MIDI files through SBEMU's synth, and it's the nicest way to hear what your SC-55 can do. It also
+plays music straight out of many game files, and it shows the module's real front panel while it plays.</p>
+<p><code>C:\SC55\MIDPLAY.EXE [/B] [/D:dir] [/L] [/R1] [/H] [/S] [/GM | /N] [/P:port] [/USB] [file ...]</code>, or press F5 in MENU.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Switch</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><em>(none)</em></td>
+<td>play the MIDI files next to MIDPLAY.EXE (or carry on where you left off, if set in Options)</td>
+</tr>
+<tr>
+<td><code>file.mid</code>, <code>*.MID</code></td>
+<td>play a file, or a list of them</td>
+</tr>
+<tr>
+<td><code>/D:C:\MIDI</code></td>
+<td>every MIDI file in that folder</td>
+</tr>
+<tr>
+<td><code>/B</code></td>
+<td>open the file explorer</td>
+</tr>
+<tr>
+<td><code>/L</code></td>
+<td>repeat the list</td>
+</tr>
+<tr>
+<td><code>/R1</code></td>
+<td>repeat one song</td>
+</tr>
+<tr>
+<td><code>/H</code></td>
+<td>shuffle</td>
+</tr>
+<tr>
+<td><code>/S</code></td>
+<td>a plain one-line display</td>
+</tr>
+<tr>
+<td><code>/GM</code> / <code>/N</code></td>
+<td>send "GM System On" instead of a GS reset / send no reset</td>
+</tr>
+<tr>
+<td><code>/P:330</code></td>
+<td>MPU-401 port (hex)</td>
+</tr>
+<tr>
+<td><code>/USB</code></td>
+<td>play on a USB MIDI device directly, without SBEMU (use a PS/2 keyboard then)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="what-it-plays">What it plays</h2>
+<p>.MID / .MIDI / .SMF (format 0 and 1), .KAR and .RMI, plus game music straight from the game files: Doom <strong>.MUS</strong> (Doom,
+Heretic, Hexen, Strife), HMI <strong>.HMP</strong> (Descent and friends) and Miles <strong>.XMI</strong> (Ultima, Dune II, Lands of Lore; the
+first song). Playlists: .M3U, .M3U8 and .LST.</p>
+<h2 id="five-pages">Five pages</h2>
+<p><strong>Player, Playlist and Files</strong> (Tab / Shift+Tab move between them), <strong>F1</strong> for help and <strong>F2</strong> for options. The music
+keeps playing on every page.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Player key</th>
+<th></th>
+<th>Player key</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Space</td>
+<td>pause</td>
+<td><code>&lt;</code> <code>&gt;</code> / N, P</td>
+<td>previous / next song</td>
+</tr>
+<tr>
+<td>Left/Right, PgUp/PgDn</td>
+<td>seek 10 / 60 s</td>
+<td>Home</td>
+<td>restart the song</td>
+</tr>
+<tr>
+<td>Up/Down, M, O, U</td>
+<td>channel, mute, solo, all on</td>
+<td><code>[</code> <code>]</code>, Backspace</td>
+<td>speed -5% / +5%, back to 100%</td>
+</tr>
+<tr>
+<td><code>{</code> <code>}</code>, <code>\</code></td>
+<td>transpose, back to the written key</td>
+<td>A</td>
+<td>A-B loop</td>
+</tr>
+<tr>
+<td>Z</td>
+<td>sleep timer</td>
+<td>F / Ctrl+F</td>
+<td>search the playlist</td>
+</tr>
+<tr>
+<td>R / L</td>
+<td>repeat</td>
+<td>H</td>
+<td>shuffle (all / this folder)</td>
+</tr>
+<tr>
+<td>S</td>
+<td>view: channel table &gt; SC-55 panel &gt; 3D</td>
+<td>V</td>
+<td>3D look: solid &gt; vector &gt; voxel</td>
+</tr>
+<tr>
+<td>C</td>
+<td>3D colours (11 themes)</td>
+<td>J</td>
+<td>3D player: module, boombox, jukebox, turntable</td>
+</tr>
+<tr>
+<td>B</td>
+<td>file explorer</td>
+<td>Q / Esc</td>
+<td>quit</td>
+</tr>
+</tbody>
+</table></div>
+<p>With SBEMU loaded, the <strong>SC-55 front panel</strong> is the emulated module's real display (or, with the MT-32, its
+20-character LCD).</p>
+<p>On the playlist page: Enter plays, Del removes, Ctrl+Up/Down moves a song, F5 sorts, Ctrl+S / Ctrl+O save and open an
+.M3U, and Ins adds. On the files page: Ins marks a file, Ctrl+A adds the folder and Ctrl+P plays it.</p>
+<h2 id="options-f2-saved-in-midplaycfg">Options (F2, saved in MIDPLAY.CFG)</h2>
+<p>The view, repeat, shuffle, which reset to send before each song (GS, GM or none), speed, a pause between songs, what to
+play at start, the screen mode, style and font, the <strong>3D screen mode</strong> (any mode your card offers), the <strong>3D refresh
+rate</strong> (VBE 3.0) and the MPU-401 port (Auto finds SBEMU's; pick another port for a real MPU-401).</p>
+<h2 id="good-to-know">Good to know</h2>
+<ul>
+<li>Big screen modes that don't fit in memory fall back to a smaller one, and a black screen switches back after 10 s.</li>
+<li>In a Windows 98 DOS box, the 3D view uses VGA 320x200 and MIDPLAY gives idle time back to Windows.</li>
+<li>If MIDPLAY crashes it writes <code>CRASH.TXT</code> next to MIDPLAY.EXE. Please send it.</li>
+<li>Shuffle is a real random order (every song once per round), kept in MIDPLAY.SHF.</li>
+</ul>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

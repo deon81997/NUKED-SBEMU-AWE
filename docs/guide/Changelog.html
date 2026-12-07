@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Changelog ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Changelog</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Changelog">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html" class="here">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-scroll.gif" alt="*"> <b><big>~ Changelog ~</big></b></p>
+<p><i>Every release, one line each</i></p>
+</div>
+<p>Newest first. Each version links to its GitHub release (zip + notes); the full story is in the README's "What's New" and the release notes.</p>
+<h2 id="awe32--awe64-line-this-repo">AWE32 / AWE64 line (this repo)</h2>
+<p>Each AWE release is a main-line release (the number before <code>-awe</code>) plus the AWE32 / AWE64 work. Main-line releases are listed on the <a href="https://deon81997.github.io/NUKED-SBEMU/guide/Changelog.html">NUKED-SBEMU changelog</a>.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Release</th>
+<th>Date</th>
+<th>What's new</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.8-usb">beta.131-awe.8</a></td>
+<td>2026-11-21</td>
+<td>No more blue screen (0E in SC55W.VXD) or noise bursts at Descent's menu in a Windows 98 DOS box: the VxD reads a game's sound buffer only through an address it has proven.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.7-usb">beta.131-awe.7</a></td>
+<td>2026-11-21</td>
+<td>The AWE32 sounds like the real cards' recordings: clearer top, no grit at 22 kHz.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.6-usb">beta.131-awe.6</a></td>
+<td>2026-11-20</td>
+<td>The AWE32 MIDI Synth pans like a real AWE32: centre is centre.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.5-usb">beta.131-awe.5</a></td>
+<td>2026-11-20</td>
+<td>The AWE32 MIDI Synth's GM bank is the real General MIDI one, and no SBK loses its last sound.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.4-usb">beta.131-awe.4</a></td>
+<td>2026-11-20</td>
+<td>Duke 3D and Descent play all their AWE32 notes in a Windows 98 DOS box too (EMU8000 read-backs as in DOS).</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.3-usb">beta.131-awe.3</a></td>
+<td>2026-11-20</td>
+<td>Descent no longer freezes Windows 98 when its music changes (MPU-401 with real-card timing in DOS boxes); the driver that has port 388 is named.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.2-usb">beta.131-awe.2</a></td>
+<td>2026-11-20</td>
+<td>Duke 3D and Descent play all their AWE32 notes.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.131-awe.1-usb">beta.131-awe.1</a></td>
+<td>2026-11-18</td>
+<td>Speakers and S/PDIF at the same time on the Audigy - AWE line too.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.10-usb">beta.130-awe.10</a></td>
+<td>2026-11-17</td>
+<td>The Windows 98 debug link costs nothing, even when it is on - EMU8000 ports too.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.9-usb">beta.130-awe.9</a></td>
+<td>2026-11-17</td>
+<td>Watch Windows 98 and the AWE32 live over a serial cable.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.8-usb">beta.130-awe.8</a></td>
+<td>2026-11-17</td>
+<td>Every AWE32 setting in SETTINGS.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.7-usb">beta.130-awe.7</a></td>
+<td>2026-11-16</td>
+<td>Your own SoundFonts on the AWE32 MIDI Synth.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.6-usb">beta.130-awe.6</a></td>
+<td>2026-11-16</td>
+<td>General MIDI on the AWE32 in DOS.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.5-usb">beta.130-awe.5</a></td>
+<td>2026-11-16</td>
+<td>The AWE32 MIDI Synth comes to Windows 98.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.4-usb">beta.130-awe.4</a></td>
+<td>2026-11-16</td>
+<td>The AWE32 gets its reverb and chorus.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.3-usb">beta.130-awe.3</a></td>
+<td>2026-11-16</td>
+<td>The AWE32 comes to Windows 98.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.2-usb">beta.130-awe.2</a></td>
+<td>2026-11-16</td>
+<td>Windows 98 catches up in the AWE32 edition too.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.130-awe.1-usb">beta.130-awe.1</a></td>
+<td>2026-11-16</td>
+<td>No stuck keys and no loud blast in the AWE32 edition.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.127-awe.1-usb">beta.127-awe.1</a></td>
+<td>2026-11-15</td>
+<td>The serial debug link comes to the AWE32 edition.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.126-awe.1-usb">beta.126-awe.1</a></td>
+<td>2026-11-15</td>
+<td>The AWE32 line catches up again.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.121-awe.2-usb">beta.121-awe.2</a></td>
+<td>2026-11-14</td>
+<td>AWE32 and SC-55 together.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.121-awe.1-usb">beta.121-awe.1</a></td>
+<td>2026-11-14</td>
+<td>The AWE32 line catches up.</td>
+</tr>
+<tr>
+<td><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.119-awe.2-usb">beta.119-awe.2</a></td>
+<td>2026-11-14</td>
+<td>Sound Blaster AWE32 / AWE64 wavetable.</td>
+</tr>
+</tbody>
+</table></div>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

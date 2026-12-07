@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AWE32 and AWE64 ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; AWE32 and AWE64</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/AWE32-and-AWE64">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html" class="here">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-mt32.gif" alt="*"> <b><big>~ AWE32 and AWE64 ~</big></b></p>
+<p><i>The big long card with the EMU8000, inside your PC</i></p>
+</div>
+<p>In the mid-90s the Sound Blaster AWE32 was the card to have if you wanted wavetable music without buying a separate
+MIDI module. Plenty of games have an <strong>"AWE32" music option</strong> that talks to its EMU8000 chip directly: Duke Nukem 3D,
+Rise of the Triad, Doom and Heretic with an AWE driver, and many more from 1994 to 1997.</p>
+<p>With <code>/AWE</code>, SBEMU becomes a <strong>Sound Blaster 16 with an EMU8000 at port 620h</strong>, just like a real AWE32 or AWE64, on
+any PCI chip from <a href="Sound-Cards.html">Sound Cards</a>.</p>
+<h2 id="turning-it-on">Turning it on</h2>
+<ol>
+<li>Copy a dump of the AWE32's <strong>1 MB sound ROM</strong> into <code>C:\SC55\ROMS</code> (or <code>C:\SC55\AWE</code>). It's found by content, so the
+   name doesn't matter. It isn't included, just like the SC-55 ROMs. Without it the ROM instruments are silent, but
+   games that load their own samples (SBK banks) still play.</li>
+<li>Go to <strong>SETTINGS &gt; MIDI synth</strong> and choose <strong>"AWE32 / AWE64 wavetable (EMU8000)"</strong>. The line under it, <strong>"MPU-401
+   also plays"</strong>, decides what plays General MIDI at port 330: the SC-55 (the default), a SoundFont, the MT-32,
+   CM-32L, a USB MIDI device, or nothing (AWE32 only).
+   Press <strong>Enter</strong> on the AWE32 line to open <strong>AWE32 options</strong> (also in MENU &gt; Settings &gt; AWE32 options, or
+   <code>SETTINGS /PAGE:AWE</code>, since beta.130-awe.8). There you can set the port, the sample RAM (512 KB for an AWE32, 4 MB
+   for an AWE64 Gold, up to 28 MB), the AWE ROM ("auto" shows the file it found; you can also pick a file or folder),
+   reverb and chorus, and "MPU-401 also plays". A red line warns you if the ROM is missing or the sample RAM is more
+   than the free memory. Save.
+   For just one game: MENU &gt; Games &gt; SBEMU options <code>/AWE:620</code>.</li>
+<li>In the game's setup, choose <strong>AWE32</strong> (and Sound Blaster 16 for the sound effects), EMU port <strong>620</strong>. The BLASTER
+   line gets <code>E620</code>, and the Sound Blaster type becomes 16.</li>
+</ol>
+<h2 id="getting-the-awe-rom">Getting the AWE ROM</h2>
+<p>The 1 MB EMU8000 sample ROM is in <strong>86Box's ROM set</strong>: <a href="https://github.com/86box/roms">86Box/roms</a>, file
+<code>sound/creative/awe32.raw</code>. Copy it into <code>C:\SC55\ROMS</code> (or into <code>FILES\ROMS</code> before running SETUP) <strong>as it is</strong>.
+SBEMU takes any 1 MB (or 1 MB + 2 bytes) file with the EMU8000 ROM's signature inside, whatever it's called, and
+handles that file's AWE-DUMP layout by itself. <code>AWE32.RAW</code> is already a valid DOS 8.3 name, so there's nothing to
+rename.</p>
+<p>SBEMU's start line tells you which file it took (<code>AWE32 EMU8000 emulation at address 620, 512 KB RAM, ROM:
+ROMS\awe32.raw</code>), or says "not found".</p>
+<h2 id="the-awe-switches">The AWE switches</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Option</th>
+<th>Values</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/AWE:port</code></td>
+<td>620, 640, 660, 680; 0 = off</td>
+<td>0</td>
+<td>the EMU8000 at this port; the SB type becomes 16, and E620 (or similar) goes into BLASTER</td>
+</tr>
+<tr>
+<td><code>/AWERAM:kb</code></td>
+<td>0-28672</td>
+<td>512</td>
+<td>sample RAM: an AWE32 has 512, an AWE64 Gold 4096</td>
+</tr>
+<tr>
+<td><code>/AWEROM:path</code></td>
+<td>a 1 MB ROM dump, or a folder</td>
+<td>ROMS, then AWE</td>
+<td>where the EMU8000 ROM is; a folder is searched by content</td>
+</tr>
+<tr>
+<td><code>/AWEMPU:1\|GM\|GS\|MT32\|0</code></td>
+<td>1 / GM / GS / MT32 / 0</td>
+<td>1</td>
+<td>1 = the MPU-401 keeps its own synth (SC-55, SoundFont, MT-32, USB MIDI), like an AWE32 with a Sound Canvas on its MIDI port. GM/GS/MT32 = the MPU-401 plays on the EMU8000 (like AWEUTIL /EM). 0 = AWE only, the MPU-401 stays silent</td>
+</tr>
+<tr>
+<td><code>/AWEFX:1\|0</code></td>
+<td>1 / 0</td>
+<td>1</td>
+<td>the EMU8000's reverb and chorus (since awe.4); 0 = dry, and a little less CPU</td>
+</tr>
+</tbody>
+</table></div>
+<p>All the AWE settings take effect the next time SBEMU loads, so restart after changing them.</p>
+<h2 id="awe32-and-sound-canvas-together">AWE32 and Sound Canvas together</h2>
+<p>With <code>/AWEMPU:1</code> (the default) you get both at once: AWE32 games use the EMU8000 at 620h, while General MIDI games,
+MIDPLAY and MENU's tests use the SC-55 (or whatever "MPU-401 also plays" says) at 330h.</p>
+<p><code>/AWEMPU:0</code> is the old AWE-only setup. The MPU-401 plays nothing, MENU shows <strong>"AWE32 (no MPU)"</strong>, and MIDPLAY tells
+you so instead of playing in silence.</p>
+<p><strong>General MIDI on the AWE32 itself</strong> (since beta.130-awe.6): <code>/AWEMPU:GM</code> (or <code>GS</code>, <code>MT32</code>; in SETTINGS, "MPU-401
+also plays" &gt; "AWE32 itself") plays everything sent to the MPU-401 on the EMU8000, like <code>AWEUTIL /EM:GM</code> on a real
+AWE32. It uses Creative's <code>SYNTHGM.SBK</code> / <code>SYNTHGS.SBK</code> / <code>SYNTHMT.SBK</code> from your drivers in <code>C:\SC55\ROMS</code> (found by
+content); without them, NUKED's own GM map over the AWE ROM plays instead. Creative's <code>AWEUTIL /EM</code> itself doesn't
+work under SBEMU, because it needs the real card's NMI, so use <code>/AWEMPU</code> instead. A game's own AWE32 driver always wins:
+the MPU-401 music stops while the game uses the chip, and comes back with the next MIDI notes once the game has left
+the AWE32 alone for 3 seconds.</p>
+<p>The MIDI output switch (MENU "MIDI to", <code>/MOUT</code>, Ctrl+Alt+F11) only moves the MPU-401 at 330h; the AWE32 stays on its
+own ports and keeps playing. Both follow the game's SB16 mixer (MIDI and master) and <code>/VMIDIVOL</code>.</p>
+<h2 id="in-windows-98-dos-boxes">In Windows 98 DOS boxes</h2>
+<p>Since <strong>beta.130-awe.3</strong> the AWE32 works in Windows 98 too. DOS games in a DOS box, windowed or full screen, get the
+EMU8000 at 620h, played by the <strong>same engine</strong> as DOS SBEMU and mixed into the DOS box's sound.</p>
+<ol>
+<li>Put the AWE ROM (<code>awe32.raw</code>) into <code>C:\SC55\ROMS</code>, as for DOS.</li>
+<li>Tray icon &gt; <strong>Settings &gt; AWE32</strong>: tick it, pick the port (620/640/660/680) and the sample RAM (512 KB = AWE32,
+   up to 28 MB), and Save. Or run <code>C:\SC55\WIN98\SC55W.EXE /AWE:620</code> (also <code>/AWERAM:kb</code>, <code>/AWEMPU:0|1</code>,
+   <code>/AWEROM:path</code>: the same switches and the same SBOPTS.TXT as DOS).</li>
+<li>The Sound Blaster becomes type 16, and the BLASTER line in AUTOEXEC.BAT gets <code>E620</code> (DOS boxes see it after a
+   restart). The MPU-401 keeps the SC-55 unless you set <code>/AWEMPU:0</code>.</li>
+</ol>
+<p>How it works: <code>SC55W.VXD</code> traps the 12 EMU8000 ports and answers every read <strong>straight away</strong> from its own copy of
+the registers. It holds the sample RAM (uploads go straight into it: 512 KB in about 0.3 s on a Pentium II 450) and
+counts the chip's sample clock itself. The writes go on to SC55W.EXE, which plays them in time, like the Sound Blaster
+and FM. (We also tried pausing the DOS box until SC55W.EXE answered each read. That was 4-32 times slower, so it isn't
+used.) Settings &gt; AWE32 shows the ROM it found and the port counters, and SC55W.LOG gets an "AWE32:" line every 10 s
+while it plays.</p>
+<h2 id="the-awe32-midi-synth-in-windows-98">The AWE32 MIDI Synth in Windows 98</h2>
+<p>Since <strong>beta.130-awe.5</strong>, Windows programs get a second MIDI device next to "NUKED SB-EMU": the <strong>"AWE32 MIDI
+Synth"</strong>, played by the EMU8000 just like Creative's own AWE32 Windows driver. Media Player, MIDI sequencers and Windows
+games can pick it like any other MIDI device (Control Panel &gt; Multimedia &gt; MIDI, or the program's own MIDI setting).</p>
+<ul>
+<li><strong>Creative's banks:</strong> <code>SYNTHGM.SBK</code>, <code>SYNTHGS.SBK</code> and <code>SYNTHMT.SBK</code> from your AWE32 / AWE64 drivers. Put them (or
+  the whole unpacked driver folder) <strong>anywhere under <code>C:\SC55</code></strong>: they're found by what's inside, whatever they're
+  called, and copied to <code>ROMS</code>. Settings &gt; AWE32 &gt; <strong>Search for SBK files</strong> looks again.</li>
+<li><strong>Bank GM / GS / MT-32</strong>, like <code>AWEUTIL /EM:GM|GS|MT32</code>, plus <strong>Reverb</strong> (Room 1-3, Hall 1-2, Plate, Delay,
+  Panning Delay) and <strong>Chorus</strong> (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay FB), like Creative's AWE
+  Control: tray icon &gt; Settings &gt; AWE32. Saved in <code>SC55W.INI [AWE32 MIDI]</code>.</li>
+<li><strong>No SBK files?</strong> NUKED's own GM map over the AWE ROM plays instead. It's an approximation, and Settings tells you so.</li>
+<li><strong>Volume</strong> follows Windows (Volume Control and each program's music slider, via <code>midiOutSetVolume</code>).</li>
+<li><strong>DOS boxes come first:</strong> a DOS game that uses the AWE32 gets the chip, just like on a real card. The MIDI device
+  plays again as soon as that DOS box closes, or 10 s after it stopped using the EMU8000.</li>
+<li>It needs the AWE ROM (<code>awe32.raw</code>) in <code>C:\SC55\ROMS</code>, and shares its sample RAM setting with the DOS boxes' AWE32.</li>
+<li><strong>Bank manager</strong> (since <strong>beta.130-awe.7</strong>, no Creative tools needed): Settings &gt; AWE32 lists <strong>bank 0</strong> (the GM /
+  GS / MT-32 bank) and <strong>your own .SF2 / .SBK files as banks 1-127</strong> ("Add / replace bank..."). Songs pick a bank with
+  <strong>bank select</strong> (CC0, or CC32 with CC0 = 0); an empty bank plays bank 0. "Replace one preset..." puts a single
+  preset from any SoundFont in place of one bank/program or drum kit. A <strong>sample RAM gauge</strong> shows what the banks use,
+  and a bank that doesn't fit is refused with a clear message (<code>/AWERAM</code> sets the size). Everything is kept in
+  <code>SC55W.INI [AWE32 MIDI]</code> (<code>Bank1=</code>, <code>Preset0_0=</code>) and loaded again at start.</li>
+<li><strong>The DOS boxes' MPU-401 on the AWE32</strong> (awe.7): Settings &gt; AWE32 &gt; "MPU-401 plays on" chooses the first tab's
+  synth (<code>/AWEMPU:1</code>), the AWE32 MIDI Synth with its GM / GS / MT-32 bank (<code>/AWEMPU:GM|GS|MT32</code>, the same names as in
+  DOS), or nothing (<code>/AWEMPU:0</code>). A DOS game that drives the EMU8000 itself still gets a clean chip, and the banks
+  come back afterwards.</li>
+</ul>
+<h3 id="where-do-i-get-the-sbk-files">Where do I get the SBK files?</h3>
+<p>They come with Creative's AWE32 / AWE64 / Sound Blaster 32 drivers, which we can't include. Try
+<a href="https://www.philscomputerlab.com/creative-labs-drivers.html">Phil's Computer Lab: Creative drivers</a>, the
+<a href="https://www.vogonsdrivers.com/">VOGONS Driver Library</a>, or the
+<a href="https://archive.org/details/CreativeSoundBlaster32">Sound Blaster 32 PnP CD</a> on archive.org. Unpack the driver set,
+copy it under <code>C:\SC55</code>, and press <strong>Search for SBK files</strong>.</p>
+<h2 id="how-much-cpu">How much CPU?</h2>
+<ul>
+<li>It needs a <strong>Pentium Pro / Pentium II or newer</strong>, like the SC-55.</li>
+<li>About <strong>2-3% of a Pentium II 400</strong> while Duke 3D's music plays. With reverb and chorus (awe.4) it's <strong>4% of a
+  Pentium II 450</strong>, or 2% with <code>/AWEFX:0</code>.</li>
+<li>Windows 98 DOS boxes: nothing while the AWE32 is silent; 16 voices playing take about 5% of a Pentium II 450.</li>
+<li>Windows 98 AWE32 MIDI Synth: a busy song (30 voices, reverb and chorus) takes about 18% of a Pentium II 450 (SC55W's
+  Status says about 24%), and nothing when silent. A song from your own SF2 bank (awe.7) costs about the same, 19%.</li>
+<li>With the SC-55 on the MPU-401 as well, the SC-55 is the heavy part: size your CPU for that (<a href="Synths.html">Synths</a>), or let
+  "MPU-401 also plays" use a SoundFont.</li>
+</ul>
+<h2 id="how-it-sounds">How it sounds</h2>
+<p>Duke 3D and Rise of the Triad were recorded side by side with an emulated AWE64: the same notes, the same balance
+between music and effects, and the tone within about 1 dB up to 12 kHz. It was tested with HIMEM only, with JEMM, and
+with a USB pad plugged in.</p>
+<p><strong>Reverb and chorus</strong> (since beta.130-awe.4): all 8 reverb types (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay) and
+all 8 chorus types (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay + FB), set up by the game or AWEUTIL the
+same way Creative's drivers do, with each voice's own send levels. The design follows 86Box's EMU8000 (GPL, credited)
+in integer code; every type matches 86Box within 40-54 dB, and Duke 3D's music gets the same reverb tail as 86Box's
+AWE64. Turn it off with <code>/AWEFX:0</code> (in Windows 98: Settings &gt; AWE32).</p>
+<p><strong>Tone like the real cards</strong> (since beta.131-awe.7): checked against recordings of a real AWE32 and AWE64 Gold
+(Karl's Retro Channel, Duke 3D and Descent through their own AWE32 drivers, lined up note for note). The output gets
+the cards' presence (+2.75 dB around 3.6 kHz, where the emulation was 2-3 dB low on every clip), and at the default
+<code>/K:22050</code> the top octave is filtered out before the rate is halved, so cymbals no longer turn to grit. The 12 card
+models (CT2760 to CT4330) sound the same within 1 dB, so there is no per-model setting. About 1% more CPU on a
+Pentium II 450 while AWE32 music plays.</p>
+<p><strong>Not done yet:</strong> Duke 3D sounds wider on the real cards (Descent matches; maybe their Duke version).</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

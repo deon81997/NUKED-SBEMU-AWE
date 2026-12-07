@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tools ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Tools</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Tools">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html" class="here">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-bug.gif" alt="*"> <b><big>~ Tools ~</big></b></p>
+<p><i>The test bench in C:\SC55</i></p>
+</div>
+<p>The pack comes with a whole workbench of small tools for checking, measuring and reporting. Every EXE answers
+<code>NAME /VER</code> with the pack version, and most of them are in MENU &gt; Tests and MENU &gt; Files too.</p>
+<h2 id="sbdiag-why-is-the-music-slow">SBDIAG: why is the music slow?</h2>
+<p>SBEMU can measure itself while a game runs. SBDIAG switches that on and reads the results back. It never touches the
+timer or the sound card, so it doesn't change what it's measuring.</p>
+<pre><code class="language-text">  SC55                 start SBEMU as usual
+  SBDIAG START         start measuring
+  (play the game for a minute or two with music, then quit it)
+  SBDIAG               the report, on screen and in C:\SC55\SBDIAG.TXT
+</code></pre>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Command</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>SBDIAG START</code> / <code>STOP</code></td>
+<td>start / stop measuring</td>
+</tr>
+<tr>
+<td><code>SBDIAG</code></td>
+<td>the report: lost timer ticks, how long the sound interrupt holds up the timer, synth load, port traps and dropped MIDI, most important first</td>
+</tr>
+<tr>
+<td><code>SBDIAG USB</code></td>
+<td>the USB MIDI device: port, state, counters, last error</td>
+</tr>
+<tr>
+<td><code>SBDIAG MIDICAP [file]</code></td>
+<td>what <code>/MIDICAP:1</code> recorded (the game's MPU bytes and the USB MIDI packets)</td>
+</tr>
+<tr>
+<td><code>SBDIAG WC</code></td>
+<td>video write-combining (<code>/VWC</code>): on, off or unavailable, and why</td>
+</tr>
+<tr>
+<td><code>SBDIAG KEYS [CLEAR]</code></td>
+<td>every key SBEMU typed (USB keyboard, pads, repeats) and why</td>
+</tr>
+<tr>
+<td><code>SBDIAG SOAK [min]</code></td>
+<td>an idle test (default 30 min): with nothing touched, no key may be typed (KEYSOAK.TXT)</td>
+</tr>
+<tr>
+<td><code>SBDIAG SPDIF [0\|1\|ONLY]</code></td>
+<td>Audigy S/PDIF: show it or switch it</td>
+</tr>
+<tr>
+<td><code>SBDIAG TONE [s]</code></td>
+<td>a 1 kHz test tone: left, right, then both</td>
+</tr>
+<tr>
+<td><code>SBDIAG DBG [DUMP\|HANG\|LEVEL n\|LOG text]</code></td>
+<td>the serial debug link (<code>/DBG</code>)</td>
+</tr>
+<tr>
+<td><code>SBDIAG FLUSH</code></td>
+<td>write the flight recorder to SBTRACE.TXT now</td>
+</tr>
+<tr>
+<td><code>SBDIAG DOCTOR</code></td>
+<td>the "what's probably going wrong" summary that BUGREP puts at the top</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="gametest-your-games-tested-for-you">GAMETEST: your games, tested for you</h2>
+<p>GAMETEST runs your games with SBDIAG and collects the music clock for each test: green is 99-100%, yellow 95-99%,
+red anything below.</p>
+<pre><code class="language-text">  SC55
+  GAMETEST          pick the games, the test length and SBEMU options, then Run
+  GAMETEST /RUN     run the ticked tests straight away
+</code></pre>
+<ul>
+<li>Doom-engine and Apogee / Build games (Duke 3D) get their sound setup matched to SBEMU automatically (the original
+  is kept as <code>&lt;name&gt;.GTB</code>).</li>
+<li>Doom and Doom II play <code>-playdemo demo1</code>; Duke 3D plays its demos and SBEMU types the quit keys. Each game can have
+  its own start and quit keys, S and Q (<code>W2</code> = wait 2 s, ESC, ENTER, F1-F12, A-Z...).</li>
+<li>"Test ALL options" tries every combination of render-ahead, timer give-back, reverb and speed control. The best
+  settings per game go into GTBEST.CFG, and MENU's Play uses them.</li>
+<li>The results go to GAMETEST.TXT and GTFULL.TXT. If a game locks up: restart, run SC55 and GAMETEST, and it offers to
+  carry on where it stopped.</li>
+</ul>
+<h2 id="joytest">JOYTEST</h2>
+<p>Shows what a DOS game sees on port 201h: four axes in microseconds and four buttons. <strong>G</strong> switches to the GrIP view,
+and Esc or Q quits. <code>JOYTEST /GRIP</code> starts in it, and <code>JOYTEST /LOG:n FILE</code> writes n readings 0.2 s apart. It works
+with a real gameport too.</p>
+<h2 id="usbtest">USBTEST</h2>
+<p>Finds USB pads, keyboards, mice, sticks and MIDI devices <strong>the same way SBEMU does</strong>, and shows every step. Run it
+<strong>without SBEMU</strong> loaded (it won't start otherwise).</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>USBTEST</code></td>
+<td>the controllers and ports, then everything live; Esc quits</td>
+</tr>
+<tr>
+<td><code>USBTEST FILE</code></td>
+<td>the same, also written to FILE (send it to me)</td>
+</tr>
+<tr>
+<td><code>USBTEST FILE /T:n</code></td>
+<td>stops by itself after n seconds</td>
+</tr>
+<tr>
+<td><code>USBTEST /PAD:GAME.EXE</code></td>
+<td>the pad layout SBEMU would use for that program, and the key each button types</td>
+</tr>
+<tr>
+<td>N / M / S</td>
+<td>the MIDI test note again / the MIDI descriptors / the disk info again</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="wcset-fast-video">WCSET: fast video</h2>
+<p>Switches on write-combining for the VESA frame buffer (on Pentium Pro / II / III / M, Athlon and newer), so graphics
+reach the card faster.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>WCSET [LIST]</code></td>
+<td>the CPU, the MTRRs, the frame buffer and the current setting</td>
+</tr>
+<tr>
+<td><code>WCSET ON</code></td>
+<td>on now (until the next reboot), and the setting becomes ON</td>
+</tr>
+<tr>
+<td><code>WCSET OFF</code></td>
+<td>removes WCSET's MTRR, and the setting becomes OFF</td>
+</tr>
+<tr>
+<td><code>WCSET AUTO</code></td>
+<td>the default: MENU and MIDPLAY switch it on while they run</td>
+</tr>
+<tr>
+<td><code>WCSET /BENCH</code></td>
+<td>frame buffer speed in MB/s with WC off and on (WCBENCH.TXT)</td>
+</tr>
+<tr>
+<td><code>WCSET /ASK</code></td>
+<td>LIST, then asks (Settings &gt; Fast video)</td>
+</tr>
+</tbody>
+</table></div>
+<p>It works with HIMEM only and with JEMM, and refuses under EMM386 / QEMM and in Windows. <code>SET WCSET=OFF</code> overrides it.
+For <strong>games</strong>, use <code>SC55 /VWC:1</code> (see the <a href="Switch-Reference.html">Switch Reference</a>).</p>
+<h2 id="bugrep-making-a-bug-report">BUGREP: making a bug report</h2>
+<p>MENU &gt; Files &gt; Make a bug report, or <code>C:\SC55\BUGREP</code>. It writes <code>C:\SC55\BUGREP.TXT</code>: a plain-words guess at the
+likely problem at the top (SBDIAG DOCTOR), then every program's version, CONFIG.SYS, AUTOEXEC.BAT, MSDOS.SYS, the
+environment, MEM /C, your settings, SBLOG.TXT, SBDETAIL.TXT, SBTRACE.TXT, test results and file lists (ROMs by name
+only). Nothing is changed or sent anywhere. Run SC55 once first.</p>
+<h2 id="p5test-hunting-a-freeze">P5TEST: hunting a freeze</h2>
+<p>Run <code>P5TEST N</code> instead of SC55.BAT, do whatever froze before, then reboot after a freeze and run the next number. The
+last run's logs are saved first, as <code>P5T&lt;N&gt;.LOG</code>.</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th style="text-align: center;">N</th>
+<th>Start-up</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center;">1</td>
+<td>SC55 as shipped (card watchdog auto, CD music on)</td>
+</tr>
+<tr>
+<td style="text-align: center;">2</td>
+<td>card watchdog forced on (<code>/CARDWD:1</code>), CD music on</td>
+</tr>
+<tr>
+<td style="text-align: center;">3</td>
+<td>card watchdog forced on, uCDD and CD music off</td>
+</tr>
+<tr>
+<td style="text-align: center;">4</td>
+<td>card watchdog off, uCDD and CD music off</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="more-tools">More tools</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Tool</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MPUTEST [/P:330] [/L] [/USB]</code></td>
+<td>a test tune through SBEMU (<code>/L</code> loops it); <code>/USB</code> = MENU's USB MIDI test</td>
+</tr>
+<tr>
+<td><code>TEST.BAT [options]</code></td>
+<td>SC-55 boot and speed test, writes SC55LOG.TXT</td>
+</tr>
+<tr>
+<td><code>SC55WAV rom-folder [out.wav] [/S:set] [/R:rate] [/G:pct] [/B:sec] [/V] [/N]</code></td>
+<td>renders the SC-55 to a WAV file, no sound card needed; <code>SC55LOG</code> does the same and writes SC55LOG.TXT</td>
+</tr>
+<tr>
+<td><code>CPUMHZ [/LOAD]</code></td>
+<td>the real CPU clock, live (SpeedStep in DOS)</td>
+</tr>
+<tr>
+<td><code>TIMETEST</code></td>
+<td>timer test</td>
+</tr>
+<tr>
+<td><code>KMTEST</code></td>
+<td>keyboard / mouse test</td>
+</tr>
+<tr>
+<td><code>PADCONV</code></td>
+<td>turns keyb2joypad.cpp (<code>C:\SC55\PADMAP</code>) into <code>PADMAP.TXT</code> by hand (SBEMU does it at its next start anyway)</td>
+</tr>
+<tr>
+<td><code>SBEMU16</code></td>
+<td>SBEMU for 16-bit protected-mode games, with HDPMI16I (<code>SC55J16.BAT</code>)</td>
+</tr>
+<tr>
+<td><code>USBDRV</code></td>
+<td>the USB drive letters</td>
+</tr>
+<tr>
+<td><code>SC55RUN.BAT</code></td>
+<td>the part every launcher shares (SC55, SC55JEM, SC55J16, SC55QMM and HYBRID call it); not meant to be run by hand</td>
+</tr>
+<tr>
+<td><code>SC55OLD.BAT</code></td>
+<td>for comparison tests only: runs <code>SBEMU25.EXE</code>, the old SBEMU beta.25, kept on purpose</td>
+</tr>
+<tr>
+<td><code>CDCHK.COM</code></td>
+<td>a 13-byte helper the batch files use to ask "is MSCDEX / SHSUCDX loaded?"</td>
+</tr>
+<tr>
+<td><code>DBGLOG.PY</code></td>
+<td>runs on a second PC and shows the serial debug link's log, with DOS and Windows 98 lines marked DOS / W98 (<code>DBGLOG.TXT</code> describes the cables)</td>
+</tr>
+</tbody>
+</table></div>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

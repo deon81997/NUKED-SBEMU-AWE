@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Switch Reference ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; Switch Reference</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/Switch-Reference">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html" class="here">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-scroll.gif" alt="*"> <b><big>~ Switch Reference ~</big></b></p>
+<p><i>Every SBEMU option, one table</i></p>
+</div>
+<p><code>SC55.BAT</code> runs <code>SBEMU.EXE /VMPU /VSCROM:ROMS @SBOPTS.TXT</code> plus up to four options you type after it (<code>@file</code> = more options from that file; SETTINGS writes SBOPTS.TXT). By hand: <code>C:\HDPMI\HDPMI32I.EXE -r -x</code>, then <code>SBEMU.EXE ...</code> in <code>C:\SC55</code>. <code>SBEMU /?</code> shows the built-in help. Options marked <strong>live</strong> switch an SBEMU that is already loaded; everything else needs a restart.
+In batch files use <code>:</code> instead of <code>,</code> inside a value (<code>SC55 /DBG:COM1:2</code>).</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Group</th>
+<th>Option</th>
+<th>Values</th>
+<th>Default</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/A</code></td>
+<td>220, 240</td>
+<td>220</td>
+<td>base port</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/I</code></td>
+<td>5, 7, 9</td>
+<td>7</td>
+<td>IRQ</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/D</code></td>
+<td>0, 1, 3</td>
+<td>1</td>
+<td>8-bit DMA</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/H</code></td>
+<td>5, 6, 7</td>
+<td>5</td>
+<td>16-bit DMA</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/T</code></td>
+<td>1-6</td>
+<td>5</td>
+<td>type: 1-3 SB, 4-5 SB Pro, 6 SB16</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/OPL</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>OPL3 (FM) emulation</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/FMCORE</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>0 fast DOSBox OPL, 1 accurate Nuked OPL3 (heavier; sleeps after 2 s of silence)</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
+<td><code>/FIXTC</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>fix the time constant to 11 / 22 / 44 kHz</td>
+</tr>
+<tr>
+<td>Output</td>
+<td><code>/K</code></td>
+<td>rate</td>
+<td>22050</td>
+<td>internal sample rate (SETTINGS: 22050, 32000, 44100, 48000)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td><code>/O</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>0 headphone, 1 speaker (Intel HDA) or S/PDIF (Xonar DG)</td>
+</tr>
+<tr>
+<td>Output</td>
+<td><code>/SPDIF</code></td>
+<td>0, 1, ONLY</td>
+<td>1</td>
+<td>Audigy S/PDIF: 0 analog only, 1 analog + S/PDIF, ONLY S/PDIF; always 48 kHz; <strong>live</strong></td>
+</tr>
+<tr>
+<td>Output</td>
+<td><code>/SPDIFINV</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>Audigy jack's analog/digital switch the other way round</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><code>/VOL</code></td>
+<td>0-100</td>
+<td>80</td>
+<td>master volume</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><code>/VSBVOL</code></td>
+<td>0-100</td>
+<td>100</td>
+<td>digital Sound Blaster effects, on top of the game's mixer</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><code>/VOPLVOL</code></td>
+<td>0-100</td>
+<td>100</td>
+<td>FM music</td>
+</tr>
+<tr>
+<td>Volume</td>
+<td><code>/VMIDIVOL</code></td>
+<td>0-400</td>
+<td>100</td>
+<td>General MIDI music (SC-55: multiplies /VSCGAIN; SoundFont: master)</td>
+</tr>
+<tr>
+<td>DOS modes</td>
+<td><code>/PM</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>protected-mode support (HDPMI32I)</td>
+</tr>
+<tr>
+<td>DOS modes</td>
+<td><code>/RM</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>real-mode support (needs QEMM or JEMM + QPIEMU: SC55JEM / SC55QMM)</td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/P</code></td>
+<td>port</td>
+<td>330</td>
+<td>MPU-401 UART port</td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/MCOM</code></td>
+<td>1-4, address, 9</td>
+<td>9</td>
+<td>MIDI out to a COM port instead (9 = hardware MPU only)</td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/MUSB</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>MIDI to a class-compliant USB MIDI device (needs <code>/JOY:1</code>)</td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/MOUT</code></td>
+<td>SYNTH, USB, USB1, USB2, NEXT</td>
+<td>-</td>
+<td>MIDI output now or at start; <strong>live</strong></td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/MIDICAP</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>record the game's MPU bytes + USB MIDI packets for <code>SBDIAG MIDICAP</code></td>
+</tr>
+<tr>
+<td>MPU-401</td>
+<td><code>/MDBG</code></td>
+<td>0, 1, 2</td>
+<td>0</td>
+<td>MPU-401 debugging</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VMPU</code></td>
+<td>1, 0</td>
+<td>on with the launchers</td>
+<td>virtual MPU-401 played by the SC-55; also switched on by /VSCROM, /VSCSET, /VSF</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCROM</code></td>
+<td>folder</td>
+<td>ROMS</td>
+<td>ROM folder (found by content)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCSET</code></td>
+<td>auto or a set name</td>
+<td>auto</td>
+<td>ROM set (e.g. mk1-v1.21, mk2-v1.01; <code>SBEMU /?</code> lists them)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCGAIN</code></td>
+<td>0-1600</td>
+<td>100</td>
+<td>output gain (100 = unity)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCVOICES</code></td>
+<td>0, 4-24</td>
+<td>0</td>
+<td>note limit (0 = off); oldest note released first</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCFX</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>reverb / chorus engine (0 = dry, lighter)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCLPF</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>low-pass before rate conversion (no whistles; ~4%)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCAUTO</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>automatic speed control (sheds effects, caps music at 60% on very slow PCs)</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VSCAHEAD</code></td>
+<td>ms</td>
+<td>50</td>
+<td>render ahead (0 = inside each interrupt); also SoundFont</td>
+</tr>
+<tr>
+<td>SC-55</td>
+<td><code>/VTIMER</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>give the game back timer ticks missed while SBEMU rendered</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSF</code></td>
+<td>file.sf2</td>
+<td>-</td>
+<td>play the MPU-401 with this SoundFont (8.3 path)</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFVOICES</code></td>
+<td>8-128</td>
+<td>64</td>
+<td>most voices at once</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFREV</code></td>
+<td>0-100</td>
+<td>0</td>
+<td>reverb level</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFROOM</code></td>
+<td>0-100</td>
+<td>60</td>
+<td>reverb room size</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFDAMP</code></td>
+<td>0-100</td>
+<td>50</td>
+<td>reverb damping</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFCHO</code></td>
+<td>0-100</td>
+<td>0</td>
+<td>chorus level</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFCRATE</code></td>
+<td>1-30</td>
+<td>8</td>
+<td>chorus speed in tenths of Hz</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFCDEPTH</code></td>
+<td>0-100</td>
+<td>50</td>
+<td>chorus depth</td>
+</tr>
+<tr>
+<td>SoundFont</td>
+<td><code>/VSFSEND</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>follow the song's CC91 / CC93 sends</td>
+</tr>
+<tr>
+<td>MT-32</td>
+<td><code>/VMT32</code></td>
+<td>AUTO, MT32, CM32L</td>
+<td>-</td>
+<td>play the MPU-401 with Munt instead of the SC-55</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWE</code></td>
+<td>620, 640, 660, 680, 0</td>
+<td>0</td>
+<td>EMU8000 at this port; SB type 16, E620 in BLASTER</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWERAM</code></td>
+<td>0-28672</td>
+<td>512</td>
+<td>sample RAM in KB (AWE32 512, AWE64 Gold 4096)</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWEROM</code></td>
+<td>file or folder</td>
+<td>ROMS, then AWE</td>
+<td>1 MB EMU8000 ROM dump, or a folder searched by content</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWEMPU</code></td>
+<td>0, 1, GM, GS, MT32</td>
+<td>1</td>
+<td>1 = the MPU-401 keeps its synth next to the AWE32; GM/GS/MT32 = the MPU-401 plays on the EMU8000 with your SYNTHGM/GS/MT.SBK (beta.130-awe.6, replaces AWEUTIL /EM); 0 = AWE only</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWEFX</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>the EMU8000's reverb and chorus (awe.4); 0 = dry</td>
+</tr>
+<tr>
+<td>CD</td>
+<td><code>/VCDA</code></td>
+<td>0-400</td>
+<td>0 (the launchers pass 100)</td>
+<td>CD music from uCDD images, gain in % (0 = off)</td>
+</tr>
+<tr>
+<td>Card</td>
+<td><code>/CARDWD</code></td>
+<td>0, 1, 2</td>
+<td>2</td>
+<td>sound card interrupt watchdog (2 = auto: only on the ES1371)</td>
+</tr>
+<tr>
+<td>Video</td>
+<td><code>/VWC</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>write-combining for the VESA frame buffer while SBEMU is loaded (HIMEM or JEMM; not EMM386 / QEMM / Windows); <strong>live</strong></td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/USB</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>0 = touch no USB controller at all</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/USBSKIP</code></td>
+<td>VID:DID or bus:dev.fn, joined with +</td>
+<td>-</td>
+<td>leave these USB controllers alone</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOY</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>USB pads as the joystick at 201h, plus USB keyboards / mice</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYMODE</code></td>
+<td>0-4</td>
+<td>0</td>
+<td>0 standard, 1 CH Flightstick Pro, 2 Thrustmaster FCS, 3 Gravis GrIP, 4 none (real gameport)</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYAX</code></td>
+<td>4 of LX LY RX RY LT RT TR - (~ inverts)</td>
+<td>LX,LY,RX,RY</td>
+<td>pad -&gt; gameport axes</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYBT</code></td>
+<td>4 of A B X Y LB RB LT RT ST BK LS RS GD DU DD DL DR -</td>
+<td>A,B,X,Y</td>
+<td>pad -&gt; gameport buttons 1-4</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYKEY</code></td>
+<td>button:scancode,...</td>
+<td>ST:1C,BK:01</td>
+<td>pad buttons typed as keys (set-1 hex, E0xx extended)</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYDZ</code></td>
+<td>0-90</td>
+<td>10</td>
+<td>stick dead zone in %</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/JOYBIOS</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>answer INT 15h AH=84h joystick calls from the pad</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/PADKEYS</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>per-game key layouts (PADMAP.TXT / PADUSER.TXT)</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/PADLOG</code></td>
+<td>-</td>
+<td>-</td>
+<td>with SBEMU loaded: show the layout picked for the last programs</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/USBKB</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>USB keyboard through the keyboard controller</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/USBMS</code></td>
+<td>0, 1, 2</td>
+<td>1</td>
+<td>USB mouse: 1 auto, 2 always, 0 off</td>
+</tr>
+<tr>
+<td>USB</td>
+<td><code>/USBDISK</code></td>
+<td>0, 1</td>
+<td>0</td>
+<td>USB sticks / card readers as DOS drive letters (experimental)</td>
+</tr>
+<tr>
+<td>Debug</td>
+<td><code>/DBG</code></td>
+<td>COM1 or COM2[,baud][,level]; 0</td>
+<td>0</td>
+<td>serial debug link: level 1 events + errors + stats/s, 2 + per-frame port/DMA/IRQ, 3 + port capture on Ctrl+Alt+F10</td>
+</tr>
+<tr>
+<td>Keyboard</td>
+<td><code>/KEYTRAP</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>hotkeys (Ctrl+Alt+F10/F11/F12) seen through a port 60h trap, so SBEMU never takes a key from the game; 0 = old way (SBEMU reads port 60h itself)</td>
+</tr>
+<tr>
+<td>One-off</td>
+<td><code>/SCL</code></td>
+<td>-</td>
+<td>-</td>
+<td>list sound cards</td>
+</tr>
+<tr>
+<td>One-off</td>
+<td><code>/SC</code> <code>/SCFM</code> <code>/SCMPU</code></td>
+<td>n</td>
+<td>0</td>
+<td>use card n of /SCL (all, FM only, MPU only)</td>
+</tr>
+<tr>
+<td>One-off</td>
+<td><code>/COML</code></td>
+<td>-</td>
+<td>-</td>
+<td>list COM ports</td>
+</tr>
+<tr>
+<td>One-off</td>
+<td><code>/R</code></td>
+<td>-</td>
+<td>-</td>
+<td>reset the sound card driver</td>
+</tr>
+<tr>
+<td>One-off</td>
+<td><code>/?</code></td>
+<td>-</td>
+<td>-</td>
+<td>help</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Hotkeys while SBEMU runs:</strong> Ctrl+Alt+F12 SC-55 / MT-32 display, Ctrl+Alt+F11 next MIDI output, Ctrl+Alt+F10 debug capture (<code>/DBG</code> level 3).
+<strong>Environment:</strong> <code>SET SBEMUTRACE=OFF|path</code> (flight recorder), <code>SET SBEMUDETAIL=OFF</code> (SBDETAIL.TXT), <code>SET SC55SAFE=1</code> (menu safe mode), <code>SET USBSKIP=...</code> (USBTEST, MIDPLAY /USB), <code>SET WCSET=OFF</code>, <code>SET SBNOCDA=1</code> (SC55 without uCDD / CD music).</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

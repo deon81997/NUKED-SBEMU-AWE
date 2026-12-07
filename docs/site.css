@@ -169,9 +169,12 @@ footer h3 { margin-bottom: 4px; }
 .guide-toc { columns: 3 190px; list-style: none; padding: 0; margin: 10px 0; }
 .guide-toc li { break-inside: avoid; margin: 4px 0; }
 .guide-toc li::before { content: "\2605  "; color: #ff66ff; }
+.newsitem { margin: 12px 0; }
+.newsitem .date { color: #ffcc66; font-weight: bold; }
 .guide-footer { border-top: 2px dashed #ff00cc; margin-top: 24px; padding-top: 10px; }
 @media (max-width: 760px) {
   .guide-cols { flex-direction: column; align-items: stretch; }
   .guide-body { width: 100%; }
   .guide-nav { position: static; max-height: none; width: auto; flex: none; align-self: stretch; }
 }
+section > h2 img[src$="star.gif"], .wiki h1 img[src$="star.gif"] { width: 40px; }

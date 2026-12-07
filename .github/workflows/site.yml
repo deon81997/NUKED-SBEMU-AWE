@@ -1,0 +1,100 @@
+# Builds and publishes the GitHub Pages site (docs/) on every change, so it never goes stale:
+#   - the homepage "What's New" comes from the newest README news,
+#   - the Guide (docs/guide/) comes from the wiki,
+#   - docs/90s/ticker.gif is remade from the README news when docs/90s/ticker_news.py exists.
+# Nothing is committed to the repo: the finished site goes straight to Pages
+# (Settings > Pages > Source: GitHub Actions).
+#
+# The wiki pages are also kept in docs/wiki/. When a push changes files there, those pages are
+# copied to the wiki first. Edits made on the wiki website are copied back into docs/wiki/
+# where the repository rules let the Actions bot push; where they don't, the site still uses them.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  gollum:            # a wiki page was created or edited
+  workflow_dispatch: # run it by hand from the Actions tab
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the wiki
+        run: git clone -q "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.wiki.git" "$RUNNER_TEMP/wiki"
+
+      - name: Copy changed docs/wiki pages to the wiki
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] \
+             || ! git fetch -q --depth=1 origin "$BEFORE"; then
+            echo "No earlier commit to compare with; leaving the wiki as it is."; exit 0
+          fi
+          changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- docs/wiki | grep '\.md$' || true)
+          if [ -z "$changed" ]; then echo "No wiki pages changed in this push."; exit 0; fi
+          for f in $changed; do
+            if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/wiki/"; else rm -f "$RUNNER_TEMP/wiki/$(basename "$f")"; fi
+          done
+          cd "$RUNNER_TEMP/wiki"
+          git add -A
+          if git diff --cached --quiet; then echo "Wiki already has these pages."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "Sync from docs/wiki at ${GITHUB_SHA::7}"
+          git push -q
+          echo "Updated on the wiki:"; echo "$changed"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          pip install -q markdown pillow
+          sudo apt-get install -y -q fonts-dejavu-core > /dev/null
+
+      - name: Build the Guide and the homepage news
+        run: python3 docs/build_guide.py "$RUNNER_TEMP/wiki"
+
+      - name: Remake the news ticker
+        if: github.event.repository.name == 'framelog'
+        run: python3 docs/90s/ticker_news.py
+
+      - name: Copy wiki website edits back into docs/wiki
+        if: github.event_name == 'gollum'
+        continue-on-error: true   # NUKED-SBEMU's rules don't let the bot push; the site is still built from the wiki
+        run: |
+          cp "$RUNNER_TEMP"/wiki/*.md docs/wiki/
+          git add docs/wiki docs/guide
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "docs/wiki: copy of the wiki edits"
+          git push -q
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

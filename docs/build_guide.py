@@ -331,6 +331,8 @@ GUIDE_CSS = """
 .guide-toc { columns: 3 190px; list-style: none; padding: 0; margin: 10px 0; }
 .guide-toc li { break-inside: avoid; margin: 4px 0; }
 .guide-toc li::before { content: "\\2605  "; color: #ff66ff; }
+.newsitem { margin: 12px 0; }
+.newsitem .date { color: #ffcc66; font-weight: bold; }
 .guide-footer { border-top: 2px dashed #ff00cc; margin-top: 24px; padding-top: 10px; }
 @media (max-width: 760px) {
   .guide-cols { flex-direction: column; align-items: stretch; }
@@ -338,6 +340,78 @@ GUIDE_CSS = """
   .guide-nav { position: static; max-height: none; width: auto; flex: none; align-self: stretch; }
 }
 """
+
+
+NEWS_START = "<!-- news:start (made by build_guide.py from README.md) -->"
+NEWS_END = "<!-- news:end -->"
+
+
+def gif_width(path):
+    """Width of a GIF from its header (no Pillow needed)."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(10)
+        return int.from_bytes(head[6:8], "little") if head[:3] == b"GIF" else None
+    except OSError:
+        return None
+
+
+def readme_news(repo, count=5):
+    """The newest entries of the README's "What's New" section, as HTML for the homepage."""
+    path = os.path.join(REPO_ROOT, "README.md")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    m = re.search(r"^## .*What's (?:NEW|New).*$", text, re.M)
+    if not m:
+        return None
+    sec = text[m.end():]
+    nxt = re.search(r"^## |<details>", sec, re.M)
+    sec = sec[:nxt.start()] if nxt else sec
+    md = markdown.Markdown(extensions=["sane_lists"])
+    out = []
+    pat = r"\*\*([0-9/]+): ([^*]+?)\.\*\*\s*\*\*(.+?)\*\*(.*?)(?=<picture><img[^>]*new\.gif|\Z)"
+    for e in re.finditer(pat, sec, re.S):
+        date, ver, head, body = (x.strip() for x in e.groups())
+        body = re.sub(r"<picture>.*?</picture>", "", body, flags=re.S).strip()
+        # Keep the first few sentences; the full notes are one click away.
+        if len(body) > 420:
+            cut = body[:420]
+            end = max(cut.rfind(". "), cut.rfind(": "))
+            body = (cut[:end + 1] if end > 120 else cut.rsplit(" ", 1)[0]) + " &hellip;"
+        def fix(t):
+            t = re.sub(r"\]\((?!https?:|#)([^)\s]+)\)",
+                       lambda m_: "](https://github.com/%s/%s/blob/main/%s)" % (OWNER, repo, m_.group(1).lstrip("./")), t)
+            t = re.sub(r'src="(?!https?:)docs/', 'src="', t)
+            t = re.sub(r"\]\(#", "](https://github.com/%s/%s#" % (OWNER, repo), t)
+            return md.reset().convert(t).replace("<p>", "").replace("</p>", "")
+        out.append(
+            '<p class="newsitem"><span class="new">NEW</span> <span class="date">%s: %s.</span> <b>%s</b> %s</p>'
+            % (html.escape(date), html.escape(ver), fix(head), fix(body)))
+        if len(out) >= count:
+            break
+    if not out:
+        return None
+    return "\n".join(out)
+
+
+def update_homepage_news(repo):
+    index = os.path.join(HERE, "index.html")
+    if not os.path.exists(index):
+        return 0
+    with open(index, encoding="utf-8") as f:
+        page = f.read()
+    if NEWS_START not in page:
+        return 0
+    news = readme_news(repo)
+    if not news:
+        return 0
+    page = re.sub(re.escape(NEWS_START) + ".*?" + re.escape(NEWS_END),
+                  lambda m: NEWS_START + "\n<div class=\"news\">\n" + news + "\n</div>\n" + NEWS_END, page, flags=re.S)
+    with open(index, "w", encoding="utf-8") as f:
+        f.write(page)
+    return news.count('class="newsitem"')
 
 
 def main():
@@ -355,7 +429,13 @@ def main():
         have = have[:have.index(marker)].rstrip() + "\n"
     with open(css, "w", encoding="utf-8") as f:
         f.write(have + GUIDE_CSS)
-    print("%s: wrote %d guide pages to %s" % (repo, len(pages), OUT))
+    n = update_homepage_news(repo)
+    star = gif_width(os.path.join(HERE, "90s", "star.gif"))
+    if star:
+        with open(css, "a", encoding="utf-8") as f:
+            f.write("section > h2 img[src$=\"star.gif\"], .wiki h1 img[src$=\"star.gif\"] { width: %dpx; }\n"
+                    % min(star, 40))
+    print("%s: wrote %d guide pages to %s, %d news entries on the homepage" % (repo, len(pages), OUT, n))
 
 
 if __name__ == "__main__":

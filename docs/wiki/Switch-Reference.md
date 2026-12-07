@@ -17,6 +17,7 @@ In batch files use `:` instead of `,` inside a value (`SC55 /DBG:COM1:2`).
 | Sound Blaster | `/H` | 5, 6, 7 | 5 | 16-bit DMA |
 | Sound Blaster | `/T` | 1-6 | 5 | type: 1-3 SB, 4-5 SB Pro, 6 SB16 |
 | Sound Blaster | `/OPL` | 0, 1 | 1 | OPL3 (FM) emulation |
+| Sound Blaster | `/PCS` | 0, 1 | 1 | PC speaker emulation: beeps and tunes from ports 42h, 43h, 61h played through the sound card; 0 = off (since beta.134-awe.1) |
 | Sound Blaster | `/FMCORE` | 0, 1 | 0 | 0 fast DOSBox OPL, 1 accurate Nuked OPL3 (heavier; sleeps after 2 s of silence) |
 | Sound Blaster | `/FIXTC` | 0, 1 | 1 | fix the time constant to 11 / 22 / 44 kHz |
 | Output | `/K` | rate | 22050 | internal sample rate (SETTINGS: 22050, 32000, 44100, 48000) |
@@ -60,6 +61,10 @@ In batch files use `:` instead of `,` inside a value (`SC55 /DBG:COM1:2`).
 | AWE32 | `/AWEROM` | file or folder | ROMS, then AWE | 1 MB EMU8000 ROM dump, or a folder searched by content |
 | AWE32 | `/AWEMPU` | 0, 1, GM, GS, MT32 | 1 | 1 = the MPU-401 keeps its synth next to the AWE32; GM/GS/MT32 = the MPU-401 plays on the EMU8000 with your SYNTHGM/GS/MT.SBK (beta.130-awe.6, replaces AWEUTIL /EM); 0 = AWE only |
 | AWE32 | `/AWEFX` | 0, 1 | 1 | the EMU8000's reverb and chorus (awe.4); 0 = dry |
+| AWE32 | `/AWEREV` | 0-7 | 4 | reverb type the chip starts with (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay; 4 = Hall 2); beta.134-awe.4 |
+| AWE32 | `/AWECHO` | 0-7 | 2 | chorus type (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay FB; 2 = Chorus 3) |
+| AWE32 | `/AWER`, `/AWEC` | 0-100 | 100 | reverb / chorus level, like AWEUTIL `/R:nnn` `/C:nnn` |
+| AWE32 | `/AWEBASS`, `/AWETREB` | -12 to 12 | 0 | bass / treble in dB, like AWE Control; 0 = flat, no CPU |
 | CD | `/VCDA` | 0-400 | 0 (the launchers pass 100) | CD music from uCDD images, gain in % (0 = off) |
 | Card | `/CARDWD` | 0, 1, 2 | 2 | sound card interrupt watchdog (2 = auto: only on the ES1371) |
 | Video | `/VWC` | 0, 1 | 0 | write-combining for the VESA frame buffer while SBEMU is loaded (HIMEM or JEMM; not EMM386 / QEMM / Windows); **live** |

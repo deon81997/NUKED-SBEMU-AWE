@@ -76,7 +76,7 @@ and **General MIDI / Sound Canvas / MPU-401 at 330** (or MT-32 / AdLib).
 ## Settings
 
 The settings window has the tabs **Sound and MIDI**, **Joystick**, **Pad keys**, **AWE32** and **Debug**
-(the serial debug link, since beta.130-w98.9; stored as `SC55W.INI [Debug] Link=`). Ctrl+Tab moves to the next
+(the serial debug link, since beta.130-w98.9; stored as `SC55W.INI [Debug] Link=`). The **AWE32** tab also has Creative's AWE Control settings (reverb and chorus type and level, bass and treble) and "Clear all user banks" since beta.134-awe.4. Ctrl+Tab moves to the next
 one. "Sound and MIDI" has the same options as DOS SETTINGS and writes the same `SBOPTS.TXT`
 ([[Switch Reference]]), so DOS and Windows always agree. The line at the bottom shows exactly what will be saved.
 Changes apply at once, in DOS boxes too.

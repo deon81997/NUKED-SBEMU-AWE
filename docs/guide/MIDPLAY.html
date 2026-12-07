@@ -56,6 +56,10 @@
 </div>
 <p>MIDPLAY plays your MIDI files through SBEMU's synth, and it's the nicest way to hear what your SC-55 can do. It also
 plays music straight out of many game files, and it shows the module's real front panel while it plays.</p>
+<p><strong>On the AWE32</strong> (this edition): with "MPU-401 also plays" set to "AWE32 itself" (<code>/AWEMPU:GM|GS|MT32</code>), MIDPLAY plays
+on the EMU8000 with Creative's SYNTHGM/GS/MT.SBK. It says "Synth: the AWE32 itself" when it starts, tells you when a
+game still holds the AWE32 chip, and on a failure prints SBEMU's own status line for the bug report. Checked in
+beta.134-awe.6; older builds could hang after a second SC55.BAT. See <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>.</p>
 <p><code>C:\SC55\MIDPLAY.EXE [/B] [/D:dir] [/L] [/R1] [/H] [/S] [/GM | /N] [/P:port] [/USB] [file ...]</code>, or press F5 in MENU.</p>
 <div class="tablewrap"><table class="grid">
 <thead>

@@ -68,6 +68,8 @@ General MIDI synth. Put the MT-32 (or CM-32L / LAPC-I) dumps next to the SC-55 o
 SETTINGS > MIDI synth > "MT-32 emulation" or "CM-32L emulation", or use `/VMT32:MT32` for just one game. In the game,
 pick **Roland MT-32** (or LAPC-I / CM-32L) at port 330.
 
+It runs on **Munt libmt32emu 2.8.6** (since beta.134-awe.1, in DOS and the Windows 98 part), which works out pitch, volume and filter only when they change: on a Pentium II 450 a busy song needs 44% of real time instead of 49%, with the same sound.
+
 `AUTO` uses the MT-32 if its ROMs are there, and the CM-32L if not. `/VSCGAIN` and `/VMIDIVOL` set its volume too. Its
 20-character LCD shows up in MIDPLAY and in the Ctrl+Alt+F12 overlay.
 

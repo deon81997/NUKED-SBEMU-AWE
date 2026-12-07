@@ -111,6 +111,13 @@ In batch files use <code>:</code> instead of <code>,</code> inside a value (<cod
 </tr>
 <tr>
 <td>Sound Blaster</td>
+<td><code>/PCS</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>PC speaker emulation: beeps and tunes from ports 42h, 43h, 61h played through the sound card; 0 = off (since beta.134-awe.1)</td>
+</tr>
+<tr>
+<td>Sound Blaster</td>
 <td><code>/FMCORE</code></td>
 <td>0, 1</td>
 <td>0</td>
@@ -409,6 +416,34 @@ In batch files use <code>:</code> instead of <code>,</code> inside a value (<cod
 <td>0, 1</td>
 <td>1</td>
 <td>the EMU8000's reverb and chorus (awe.4); 0 = dry</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWEREV</code></td>
+<td>0-7</td>
+<td>4</td>
+<td>reverb type the chip starts with (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay; 4 = Hall 2); beta.134-awe.4</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWECHO</code></td>
+<td>0-7</td>
+<td>2</td>
+<td>chorus type (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay FB; 2 = Chorus 3)</td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWER</code>, <code>/AWEC</code></td>
+<td>0-100</td>
+<td>100</td>
+<td>reverb / chorus level, like AWEUTIL <code>/R:nnn</code> <code>/C:nnn</code></td>
+</tr>
+<tr>
+<td>AWE32</td>
+<td><code>/AWEBASS</code>, <code>/AWETREB</code></td>
+<td>-12 to 12</td>
+<td>0</td>
+<td>bass / treble in dB, like AWE Control; 0 = flat, no CPU</td>
 </tr>
 <tr>
 <td>CD</td>

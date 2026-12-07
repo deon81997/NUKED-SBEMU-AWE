@@ -44,6 +44,10 @@ are `C:\SC55\WIN98\SC55W.LOG` and `VERSIONS.TXT` (`SC55W.EXE /VER`), and DOS `BU
 | Everything runs at ~90-95% speed | look at the "AC97 clock check" line, and run `CPUMHZ` (SpeedStep: plug in AC power and set the BIOS to maximum performance). Or try 48000 Hz |
 | Stuttering, or the PC is too slow | `TEST.BAT` below 1.5x means the CPU is too slow for that ROM set. See whether `TEST.BAT /NOFX` (and so `/VSCFX:0`) helps, or use a SoundFont (`/VSFVOICES:32`) |
 | AWE32 music silent, and SBEMU says the AWE ROM was "not found" | put `awe32.raw` from [86Box/roms](https://github.com/86box/roms) (`sound/creative/awe32.raw`) into `C:\SC55\ROMS` and start SC55 again; see [[AWE32 and AWE64]] |
+| AWE32 music in a Windows 98 DOS box goes silent after a pause (between songs, paused player) | fixed in beta.134-awe.7: Windows only takes the EMU8000 from an idle DOS box when a Windows program plays MIDI, and gives it back untouched. Update |
+| Loud static after about half a minute of Descent (AWE32 music + Sound Blaster effects) in a Windows 98 DOS box | fixed in beta.134-awe.2 (SC55W.VXD reloaded the DMA buffer start one byte too late). Update |
+| AWE32 music about 10 dB quieter in Duke 3D than with older builds | that's the real card's level: since beta.134-awe.1 the AWE32 goes through the SB16 mixer like on a real AWE32. Turn Music volume up in the game |
+| MIDPLAY hangs on the AWE32 (`/AWEMPU:GM`) after running SC55.BAT a second time | fixed in beta.134-awe.6. Update |
 | Faint whistles at 11 or 22 kHz | `/VSCLPF:1` (the default since beta.109) |
 | Stuck notes with a note limit | fixed long ago (beta.24): `/VSCVOICES` now releases the oldest note with a proper Note Off |
 | Wrong notes on a real SC-55 through a USB cable | fixed in beta.122 (pacing at the cable's 31250 baud, plus the MPU busy bit). Update; if it still happens, `SC55 /MIDICAP:1` and `SBDIAG MIDICAP` make a report |
@@ -53,6 +57,7 @@ are `C:\SC55\WIN98\SC55W.LOG` and `VERSIONS.TXT` (`SC55W.EXE /VER`), and DOS `BU
 
 | What you see | What to do |
 |---|---|
+| Blue screen "exception 0E ... VxD SC55W" (or noise bursts) at Descent's menu in a Windows 98 DOS box | fixed in beta.131-awe.8: SC55W.VXD checks every sound buffer before it reads it. Update |
 | Freezes with SATA **Enhanced** mode (ASUS P5PE-VM, ICH5) | fixed in beta.120 (the Audigy driver was taking the disk's shared IRQ). If you still get the yellow "shares IRQ" warning and a freeze, set SATA/IDE to **Compatible** in the BIOS |
 | Freezes after SC55 on beta.115-118 (P5PE-VM with an Audigy) | fixed in beta.119: the card watchdog only runs on the ES1371 now. `/CARDWD:0` turns it off completely. To narrow it down, try `P5TEST 1` to `4` |
 | Freezes with a USB MIDI device (M-Audio Uno) | since beta.114, a device that stops taking MIDI is dropped. The last `[midi]` line in USBTEST.TXT, SBDETAIL.TXT or SBTRACE.TXT names the step |

@@ -25,8 +25,10 @@ any PCI chip from [[Sound Cards]].
    Press **Enter** on the AWE32 line to open **AWE32 options** (also in MENU > Settings > AWE32 options, or
    `SETTINGS /PAGE:AWE`, since beta.130-awe.8). There you can set the port, the sample RAM (512 KB for an AWE32, 4 MB
    for an AWE64 Gold, up to 28 MB), the AWE ROM ("auto" shows the file it found; you can also pick a file or folder),
-   reverb and chorus, and "MPU-401 also plays". A red line warns you if the ROM is missing or the sample RAM is more
-   than the free memory. Save.
+   reverb and chorus (type, level, and bass / treble like Creative's AWE Control, since beta.134-awe.4), and "MPU-401
+   also plays". A red line warns you if the ROM is missing or the sample RAM is more
+   than the free memory. Save. (Since beta.134-awe.5 the page opens and moves quickly, in 3D too: it looks for the ROM
+   once, not on every key.)
    For just one game: MENU > Games > SBEMU options `/AWE:620`.
 3. In the game's setup, choose **AWE32** (and Sound Blaster 16 for the sound effects), EMU port **620**. The BLASTER
    line gets `E620`, and the Sound Blaster type becomes 16.
@@ -51,8 +53,31 @@ ROMS\awe32.raw`), or says "not found".
 | `/AWEROM:path` | a 1 MB ROM dump, or a folder | ROMS, then AWE | where the EMU8000 ROM is; a folder is searched by content |
 | `/AWEMPU:1\|GM\|GS\|MT32\|0` | 1 / GM / GS / MT32 / 0 | 1 | 1 = the MPU-401 keeps its own synth (SC-55, SoundFont, MT-32, USB MIDI), like an AWE32 with a Sound Canvas on its MIDI port. GM/GS/MT32 = the MPU-401 plays on the EMU8000 (like AWEUTIL /EM). 0 = AWE only, the MPU-401 stays silent |
 | `/AWEFX:1\|0` | 1 / 0 | 1 | the EMU8000's reverb and chorus (since awe.4); 0 = dry, and a little less CPU |
+| `/AWEREV:0-7` | 0-7 | 4 (Hall 2) | the reverb type the chip starts with: Room 1, Room 2, Room 3, Hall 1, Hall 2, Plate, Delay, Panning Delay (since beta.134-awe.4) |
+| `/AWECHO:0-7` | 0-7 | 2 (Chorus 3) | the chorus type: Chorus 1-4, Feedback Chorus, Flanger, Short Delay, Short Delay (FB) |
+| `/AWER:n` | 0-100 | 100 | reverb level, like AWEUTIL `/R:nnn`; 0 = none |
+| `/AWEC:n` | 0-100 | 100 | chorus level, like AWEUTIL `/C:nnn` |
+| `/AWEBASS:n` / `/AWETREB:n` | -12 to +12 dB | 0 | bass and treble, like AWE Control; 0 = flat and costs no CPU |
 
-All the AWE settings take effect the next time SBEMU loads, so restart after changing them.
+`/AWEFX` and the AWE Control switches (`/AWEREV` `/AWECHO` `/AWER` `/AWEC` `/AWEBASS` `/AWETREB`) change at once when
+you run SBEMU again while it's loaded, like running AWEUTIL again. Everything else (port, sample RAM, ROM, `/AWEMPU`)
+takes effect the next time SBEMU loads, so restart after changing those.
+
+## AWE Control and AWEUTIL, the NUKED way
+
+On a real card you set the effects with Creative's **AWE Control** (Windows: Effect tab, Bass / Treble) and
+**AWEUTIL** `/R:nnn /C:nnn` (DOS). Since **beta.134-awe.4** the same knobs are in SETTINGS > AWE32 options > "Effects
+and tone" (DOS) and tray icon > Settings > AWE32 (Windows 98), with the switches above in both:
+
+- **Reverb type** (Room 1 ... Panning Delay) and **chorus type** (Chorus 1 ... Short Delay). These are what the chip
+  starts with, like `AWEUTIL /S`: a game whose own driver programs the effects, or a GS song (SysEx), still changes
+  them, as on the card.
+- **Reverb and chorus level** 0-100. They scale what you hear of the reverb and chorus; the music's own amounts (CC91 /
+  CC93, a game's sends) stay.
+- **Bass and treble** -12 to +12 dB.
+
+Not here: QSound (Creative's own code, not documented), AWEUTIL's Ctrl/Alt +/- hot keys (they would take keys from
+games; run SBEMU again instead), WaveFx (.WAV as an instrument) and the virtual keyboard page.
 
 ## AWE32 and Sound Canvas together
 
@@ -65,13 +90,31 @@ you so instead of playing in silence.
 **General MIDI on the AWE32 itself** (since beta.130-awe.6): `/AWEMPU:GM` (or `GS`, `MT32`; in SETTINGS, "MPU-401
 also plays" > "AWE32 itself") plays everything sent to the MPU-401 on the EMU8000, like `AWEUTIL /EM:GM` on a real
 AWE32. It uses Creative's `SYNTHGM.SBK` / `SYNTHGS.SBK` / `SYNTHMT.SBK` from your drivers in `C:\SC55\ROMS` (found by
-content); without them, NUKED's own GM map over the AWE ROM plays instead. Creative's `AWEUTIL /EM` itself doesn't
+content, and since beta.134-awe.3 also in `C:\SC55` itself when `ROMS` only has the Special Effects bank of the same name);
+without them, NUKED's own GM map over the AWE ROM plays instead. Creative's `AWEUTIL /EM` itself doesn't
 work under SBEMU, because it needs the real card's NMI, so use `/AWEMPU` instead. A game's own AWE32 driver always wins:
 the MPU-401 music stops while the game uses the chip, and comes back with the next MIDI notes once the game has left
 the AWE32 alone for 3 seconds.
 
+Since **beta.134-awe.3** every note plays the same sample, filter and effect sends as Creative's own driver: we put
+our player next to Creative's, register by register, with Duke 3D's AWE32 library playing all 128 programs, 61 drum keys
+and the controllers. The reverb send now matches Creative's (28 + CC91; ours was about 2-3 dB too dry), slow sounds
+(French horn, pads) no longer get an extra dark filter, and a slot with two zones plays one layer (Bird Tweet had a
+second, low sound). NUKED's own GM map (no SBK) plays each sound as loud as Creative's GM bank. Running SBEMU again with
+`/AWEMPU:GM` no longer leaves the MPU-401 silent (beta.134-awe.4).
+
+**MIDPLAY** plays on the AWE32 too (checked in beta.134-awe.6 in pure DOS on 86Box and QEMU with Creative's
+SYNTHGM/GS/MT.SBK: start, file explorer, skipping songs, 3D view, SBEMU run again up to 10 times). It says "Synth: the
+AWE32 itself" when it starts, tells you when a game still holds the AWE32 chip, and on a failure prints SBEMU's own
+status line for the bug report. beta.134-awe.3 and older could hang after a second SC55.BAT.
+
 The MIDI output switch (MENU "MIDI to", `/MOUT`, Ctrl+Alt+F11) only moves the MPU-401 at 330h; the AWE32 stays on its
 own ports and keeps playing. Both follow the game's SB16 mixer (MIDI and master) and `/VMIDIVOL`.
+
+**Volume like a real AWE32** (since beta.134-awe.1): the AWE32 music goes through the SB16 mixer with the real card's
+2 dB steps. With Duke 3D's default Music volume (200) the music is about 10 dB quieter than in older builds, as on the
+real card. Turn Music volume up in the game if you liked it louder. On a PC without an FPU the AWE32 is off, along with
+the other synths.
 
 ## In Windows 98 DOS boxes
 
@@ -92,6 +135,10 @@ and FM. (We also tried pausing the DOS box until SC55W.EXE answered each read. T
 used.) Settings > AWE32 shows the ROM it found and the port counters, and SC55W.LOG gets an "AWE32:" line every 10 s
 while it plays.
 
+Fixed along the way: no more blue screen (exception 0E in SC55W.VXD) at Descent's menu (beta.131-awe.8), and no more
+loud static after about half a minute of Descent with AWE32 music and Sound Blaster effects (beta.134-awe.2: the VxD
+reloaded the DMA buffer start one byte too late).
+
 ## The AWE32 MIDI Synth in Windows 98
 
 Since **beta.130-awe.5**, Windows programs get a second MIDI device next to "NUKED SB-EMU": the **"AWE32 MIDI
@@ -105,9 +152,14 @@ games can pick it like any other MIDI device (Control Panel > Multimedia > MIDI,
   Panning Delay) and **Chorus** (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay FB), like Creative's AWE
   Control: tray icon > Settings > AWE32. Saved in `SC55W.INI [AWE32 MIDI]`.
 - **No SBK files?** NUKED's own GM map over the AWE ROM plays instead. It's an approximation, and Settings tells you so.
+- **Reverb and chorus level, bass and treble** too (beta.134-awe.4), and **"Clear all user banks"**.
 - **Volume** follows Windows (Volume Control and each program's music slider, via `midiOutSetVolume`).
 - **DOS boxes come first:** a DOS game that uses the AWE32 gets the chip, just like on a real card. The MIDI device
-  plays again as soon as that DOS box closes, or 10 s after it stopped using the EMU8000.
+  plays again as soon as that DOS box closes. Since **beta.134-awe.7** Windows only takes the chip from an idle DOS box
+  when a Windows program actually plays MIDI, keeps the DOS box's chip exactly as it was, and gives it back on the next
+  DOS write. Before, a DOS player that went quiet for more than 10 s (between songs, paused) lost its voices and every
+  note after that was silent.
+- **Same instruments as Creative's driver** with SYNTHGM.SBK (beta.134-awe.3, see above).
 - It needs the AWE ROM (`awe32.raw`) in `C:\SC55\ROMS`, and shares its sample RAM setting with the DOS boxes' AWE32.
 - **Bank manager** (since **beta.130-awe.7**, no Creative tools needed): Settings > AWE32 lists **bank 0** (the GM /
   GS / MT-32 bank) and **your own .SF2 / .SBK files as banks 1-127** ("Add / replace bank..."). Songs pick a bank with
@@ -131,8 +183,9 @@ copy it under `C:\SC55`, and press **Search for SBK files**.
 ## How much CPU?
 
 - It needs a **Pentium Pro / Pentium II or newer**, like the SC-55.
-- About **2-3% of a Pentium II 400** while Duke 3D's music plays. With reverb and chorus (awe.4) it's **4% of a
-  Pentium II 450**, or 2% with `/AWEFX:0`.
+- About **10% of a Pentium II 450** while Duke 3D's music plays, with all of its notes (since awe.2) and reverb and
+  chorus (awe.4); `/AWEFX:0` saves a little. Bass and treble cost nothing while they're at 0 dB.
+- General MIDI on the AWE32 itself (`/AWEMPU:GM`): about 14% of a Pentium II 450 (86Box) for a busy song.
 - Windows 98 DOS boxes: nothing while the AWE32 is silent; 16 voices playing take about 5% of a Pentium II 450.
 - Windows 98 AWE32 MIDI Synth: a busy song (30 voices, reverb and chorus) takes about 18% of a Pentium II 450 (SC55W's
   Status says about 24%), and nothing when silent. A song from your own SF2 bank (awe.7) costs about the same, 19%.
@@ -144,6 +197,10 @@ copy it under `C:\SC55`, and press **Search for SBK files**.
 Duke 3D and Rise of the Triad were recorded side by side with an emulated AWE64: the same notes, the same balance
 between music and effects, and the tone within about 1 dB up to 12 kHz. It was tested with HIMEM only, with JEMM, and
 with a USB pad plugged in.
+
+The emulated card starts like a real one after Creative's `AWEUTIL /S` (free voices marked free, reverb Hall 2, chorus
+Chorus 3; since beta.131-awe.2). The AWE32 drivers inside Duke 3D, Descent and other games built on Creative's AWE32 kit
+rely on that: before, they found only 1-2 free voices and cut their own notes off.
 
 **Reverb and chorus** (since beta.130-awe.4): all 8 reverb types (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay) and
 all 8 chorus types (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay + FB), set up by the game or AWEUTIL the

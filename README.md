@@ -474,7 +474,7 @@ next to an emulated AWE64 and the music matches (same notes, same music/effects 
 It's tested with HIMEM only (my usual DOS 7.1 boot) and with JEMM, with a USB pad plugged in too.
 It costs about **9% of a Pentium II 450** while Duke 3D's music plays (all of its notes since awe.2), with the EMU8000's
 reverb and chorus (since awe.4, `/AWEFX:0` = dry). The emulated card starts like a real one after Creative's `AWEUTIL /S`
-(free voices, reverb Hall 2, chorus Chorus 3), which the AWE32 drivers inside Duke 3D and Descent rely on (awe.2). Not done yet: the top end is a little brighter than a real card.
+(free voices, reverb Hall 2, chorus Chorus 3), which the AWE32 drivers inside Duke 3D and Descent rely on (awe.2). Not done yet: Duke 3D sounds wider on the real cards (Descent matches).
 
 <picture><img src="docs/90s/ic-sparkle.gif" width="20" alt="*"></picture> **Options:** `/AWE:620` (or 640, 660, 680),
 `/AWERAM:512` (sample RAM in KB: 512 like an AWE32, 4096 like an AWE64 Gold, up to 28672), `/AWEROM:file or folder`.

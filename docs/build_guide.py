@@ -263,6 +263,7 @@ TEMPLATE = """<!DOCTYPE html>
 <title>{title} ~ {site} Guide</title>
 <link rel="icon" href="../90s/{mascot}">
 <link rel="stylesheet" href="../site.css">
+<script src="../bg.js" defer></script>
 </head>
 <body>
 <!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->

@@ -1,7 +1,7 @@
 /* ~*~ Animated backgrounds for the 90s homepages ~*~
    A little "Background:" picker sits in the bottom-left corner. The choice is remembered in this
    browser, separately for each site. Defaults: FRAMELOG the Windows 95 "Starfield" warp, the two
-   NUKED SB-EMU sites the falling 0s and 1s. Visitors who asked their computer for less motion get
+   NUKED SB-EMU sites the green falling 0s and 1s. Visitors who asked their computer for less motion get
    the plain stars unless they pick something else. Same file in NUKED-SBEMU, NUKED-SBEMU-AWE and
    framelog: docs/bg.js, with the tiles docs/90s/bg-glitter.gif and docs/90s/bg-eq.gif. */
 (function () {
@@ -18,7 +18,7 @@
   ];
   // Each site starts on its own background and remembers its own choice.
   var SITE = (location.pathname.split('/')[1] || '').toLowerCase();
-  var DEFAULTS = { 'nuked-sbemu': 'bin', 'nuked-sbemu-awe': 'bin', 'framelog': 'warp' };
+  var DEFAULTS = { 'nuked-sbemu': 'bing', 'nuked-sbemu-awe': 'bing', 'framelog': 'warp' };
   var DEFAULT = DEFAULTS[SITE] || 'warp', KEY = 'bg90s:' + SITE;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var base = (document.currentScript && document.currentScript.src || '').replace(/bg\.js(\?.*)?$/, '');

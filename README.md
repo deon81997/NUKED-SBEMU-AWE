@@ -637,6 +637,33 @@ something breaks please [sign my guestbook](#-sign-my-guestbook-) and tell me!
 
 <div align="center"><picture><img src="docs/90s/fd-worm.gif" alt=""></picture> <picture><img src="docs/90s/ic-chip.gif" alt=""></picture> <picture><img src="docs/90s/bar.gif" width="380" alt=""></picture> <picture><img src="docs/90s/ic-chip.gif" alt=""></picture> <picture><img src="docs/90s/port220-small.gif" width="96" alt=""></picture></div>
 
+## <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture> How It Works <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture>
+<picture><img src="docs/90s/ic-chip.gif" align="right" alt=""></picture>
+
+Ever wondered what happens between your game and your speakers? Your game thinks it's talking to a real Sound
+Blaster. SBEMU answers on the same ports, hands the music to the real synth engines (the SC-55 runs Roland's own
+firmware from your ROMs), mixes everything and sends it out through the PCI sound chip that's really in your PC.
+
+<div align="center"><picture><img src="docs/diagrams/how-overview.svg" width="760" alt="The two projects: upstream projects feed NUKED SB-EMU; the AWE32 edition is the whole pack plus an EMU8000"></picture></div>
+
+<div align="center"><picture><img src="docs/diagrams/how-dos-path.svg" width="760" alt="From the game to your speakers: port traps, SBEMU's virtual sound card, the synth engines, the mixer and your PCI chip"></picture></div>
+
+<details>
+<summary><b>More diagrams: what SC55.BAT starts, how the upstream code is built in, the Windows 98 side</b></summary>
+
+<div align="center"><picture><img src="docs/diagrams/how-boot.svg" width="760" alt="What happens when you type SC55"></picture></div>
+
+<div align="center"><picture><img src="docs/diagrams/how-linking.svg" width="760" alt="How the upstream projects are built into SBEMU.EXE"></picture></div>
+
+<div align="center"><picture><img src="docs/diagrams/how-win98.svg" width="760" alt="The Windows 98 side: SC55W.VXD, SC55MIDI.DRV and SC55W.EXE"></picture></div>
+</details>
+
+<picture><img src="docs/90s/ok.gif" width="20" alt=""></picture> Which game setting goes to which part, a word list and where every file lives: [**How It Works** in the wiki](https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/How-It-Works).
+
+<div align="right"><a href="#top"><img src="docs/90s/btn-top.gif" width="88" alt="back to top"></a></div>
+
+<div align="center"><picture><img src="docs/90s/ic-chip.gif" alt=""></picture> <picture><img src="docs/90s/bar.gif" width="380" alt=""></picture> <picture><img src="docs/90s/ic-chip.gif" alt=""></picture></div>
+
 ## <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture> Will it run on my PC? <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture>
 <picture><img src="docs/90s/vox-pc.gif" align="right" width="130" alt="A voxel beige DOS PC"></picture>
 

@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="490" viewBox="0 0 760 490" font-family="Tahoma, Verdana, 'DejaVu Sans', Arial, sans-serif" role="img" aria-label="Each upstream project is kept as a vendored copy, joined by a small glue file to a front end inside SBEMU.EXE: Nuked-SC55 via sc55synth.cpp to vmpu_sc55.c, Munt via an exp2f shim to vmpu_mt32.cpp, Nuked-OPL3-fast via opl3emu.cpp to the OPL3 traps, TinySoundFont tsf.h to vmpu.c, and in the AWE edition emu8k.c via awemidi.c to vawe.c.">
+<title>Each upstream project is kept as a vendored copy, joined by a small glue file to a front end inside SBEMU.EXE: Nuked-SC55 via sc55synth.cpp to vmpu_sc55.c, Munt via an exp2f shim to vmpu_mt32.cpp, Nuked-OPL3-fast via opl3emu.cpp to the OPL3 traps, TinySoundFont tsf.h to vmpu.c, and in the AWE edition emu8k.c via awemidi.c to vawe.c.</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#000"/></marker><marker id="m" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c00080"/></marker></defs>
+<rect x="0" y="0" width="760" height="490" fill="#c0c0c0"/>
+<path d="M1 489V1H759" fill="none" stroke="#fff" stroke-width="2"/>
+<path d="M1 489H759V1" fill="none" stroke="#404040" stroke-width="2"/>
+<rect x="4" y="4" width="752" height="24" fill="#000080"/>
+<text x="12" y="21" fill="#fff" font-size="14" font-weight="bold">HOW-IT-WORKS.EXE - How the upstream code is built in</text>
+<rect x="690" y="7" width="18" height="18" fill="#c0c0c0" stroke="#404040"/><text x="699" y="21" font-size="12" font-weight="bold" text-anchor="middle">_</text>
+<rect x="712" y="7" width="18" height="18" fill="#c0c0c0" stroke="#404040"/><text x="721" y="21" font-size="12" font-weight="bold" text-anchor="middle">□</text>
+<rect x="734" y="7" width="18" height="18" fill="#c0c0c0" stroke="#404040"/><text x="743" y="21" font-size="12" font-weight="bold" text-anchor="middle">x</text>
+<rect x="520" y="40" width="220" height="384" fill="#d4d0c8" stroke="#000080" stroke-width="2"/>
+<rect x="520" y="40" width="220" height="20" fill="#000080"/>
+<text x="528" y="55" font-size="13" font-weight="bold" fill="#fff">SBEMU.EXE (DJGPP, LTO)</text>
+<rect x="20" y="70" width="210" height="56" fill="#ffffcc" stroke="#806000" stroke-width="1.5"/>
+<path d="M22 124H228V72" fill="none" stroke="#808080"/>
+<text x="125.0" y="95.0" font-size="14" font-weight="bold" text-anchor="middle">upstream/Nuked-SC55</text>
+<text x="125.0" y="112.0" font-size="12" fill="#303030" text-anchor="middle">J.C. Moyer's backend fork</text>
+<rect x="270" y="70" width="210" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M272 124H478V72" fill="none" stroke="#808080"/>
+<text x="375.0" y="95.0" font-size="14" font-weight="bold" text-anchor="middle">sc55synth.cpp</text>
+<text x="375.0" y="112.0" font-size="12" fill="#303030" text-anchor="middle">C API, ROM finder, PGO</text>
+<rect x="530" y="70" width="200" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M532 124H728V72" fill="none" stroke="#808080"/>
+<text x="630.0" y="95.0" font-size="14" font-weight="bold" text-anchor="middle">vmpu_sc55.c</text>
+<text x="630.0" y="112.0" font-size="12" fill="#303030" text-anchor="middle">MPU-401 front end</text>
+<path d="M230 98 L268 98" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 98 L528 98" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="140" width="210" height="56" fill="#ffffcc" stroke="#806000" stroke-width="1.5"/>
+<path d="M22 194H228V142" fill="none" stroke="#808080"/>
+<text x="125.0" y="165.0" font-size="14" font-weight="bold" text-anchor="middle">third_party/mt32emu</text>
+<text x="125.0" y="182.0" font-size="12" fill="#303030" text-anchor="middle">Munt 2.8.6</text>
+<rect x="270" y="140" width="210" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M272 194H478V142" fill="none" stroke="#808080"/>
+<text x="375.0" y="165.0" font-size="14" font-weight="bold" text-anchor="middle">exp2f shim</text>
+<text x="375.0" y="182.0" font-size="12" fill="#303030" text-anchor="middle">DJGPP has no exp2f</text>
+<rect x="530" y="140" width="200" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M532 194H728V142" fill="none" stroke="#808080"/>
+<text x="630.0" y="165.0" font-size="14" font-weight="bold" text-anchor="middle">vmpu_mt32.cpp</text>
+<text x="630.0" y="182.0" font-size="12" fill="#303030" text-anchor="middle">MPU-401 front end</text>
+<path d="M230 168 L268 168" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 168 L528 168" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="210" width="210" height="56" fill="#ffffcc" stroke="#806000" stroke-width="1.5"/>
+<path d="M22 264H228V212" fill="none" stroke="#808080"/>
+<text x="125.0" y="235.0" font-size="14" font-weight="bold" text-anchor="middle">nuked-opl3-fast</text>
+<text x="125.0" y="252.0" font-size="12" fill="#303030" text-anchor="middle">cycle-accurate FM</text>
+<rect x="270" y="210" width="210" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M272 264H478V212" fill="none" stroke="#808080"/>
+<text x="375.0" y="235.0" font-size="14" font-weight="bold" text-anchor="middle">opl3emu.cpp</text>
+<text x="375.0" y="252.0" font-size="12" fill="#303030" text-anchor="middle">Nuked or DOSBox core</text>
+<rect x="530" y="210" width="200" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M532 264H728V212" fill="none" stroke="#808080"/>
+<text x="630.0" y="235.0" font-size="14" font-weight="bold" text-anchor="middle">OPL3 port traps</text>
+<text x="630.0" y="252.0" font-size="12" fill="#303030" text-anchor="middle">port 388</text>
+<path d="M230 238 L268 238" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 238 L528 238" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="280" width="210" height="56" fill="#ffffcc" stroke="#806000" stroke-width="1.5"/>
+<path d="M22 334H228V282" fill="none" stroke="#808080"/>
+<text x="125.0" y="305.0" font-size="14" font-weight="bold" text-anchor="middle">tsf.h</text>
+<text x="125.0" y="322.0" font-size="12" fill="#303030" text-anchor="middle">TinySoundFont, one header</text>
+<rect x="270" y="280" width="210" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M272 334H478V282" fill="none" stroke="#808080"/>
+<text x="375.0" y="305.0" font-size="14" font-weight="bold" text-anchor="middle">(no glue)</text>
+<text x="375.0" y="322.0" font-size="12" fill="#303030" text-anchor="middle">called directly</text>
+<rect x="530" y="280" width="200" height="56" fill="#ffffff" stroke="#000080" stroke-width="1.5"/>
+<path d="M532 334H728V282" fill="none" stroke="#808080"/>
+<text x="630.0" y="305.0" font-size="14" font-weight="bold" text-anchor="middle">vmpu.c</text>
+<text x="630.0" y="322.0" font-size="12" fill="#303030" text-anchor="middle">.SF2 synth (/VSF)</text>
+<path d="M230 308 L268 308" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M480 308 L528 308" fill="none" stroke="#000" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="20" y="350" width="210" height="56" fill="#ffe0f0" stroke="#c00080" stroke-width="1.5" stroke-dasharray="6 3"/>
+<path d="M22 404H228V352" fill="none" stroke="#808080"/>
+<text x="125.0" y="375.0" font-size="14" font-weight="bold" text-anchor="middle">awe/synth/emu8k.c</text>
+<text x="125.0" y="392.0" font-size="12" fill="#303030" text-anchor="middle">EMU8000 core</text>
+<rect x="270" y="350" width="210" height="56" fill="#ffe0f0" stroke="#c00080" stroke-width="1.5" stroke-dasharray="6 3"/>
+<path d="M272 404H478V352" fill="none" stroke="#808080"/>
+<text x="375.0" y="375.0" font-size="14" font-weight="bold" text-anchor="middle">awemidi.c</text>
+<text x="375.0" y="392.0" font-size="12" fill="#303030" text-anchor="middle">GM/GS banks, /AWEMPU</text>
+<rect x="530" y="350" width="200" height="56" fill="#ffe0f0" stroke="#c00080" stroke-width="1.5" stroke-dasharray="6 3"/>
+<path d="M532 404H728V352" fill="none" stroke="#808080"/>
+<text x="630.0" y="375.0" font-size="14" font-weight="bold" text-anchor="middle">vawe.c</text>
+<text x="630.0" y="392.0" font-size="12" fill="#303030" text-anchor="middle">port 620 front end</text>
+<path d="M230 378 L268 378" fill="none" stroke="#c00080" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#m)"/>
+<path d="M480 378 L528 378" fill="none" stroke="#c00080" stroke-width="1.5" stroke-dasharray="5 3" marker-end="url(#m)"/>
+<text x="380" y="446" font-size="12" fill="#000" text-anchor="middle">+ the mpxplay au_cards drivers are compiled in too; HDPMI32i and uCDD ship next to SBEMU.EXE</text>
+<rect x="16" y="464" width="16" height="12" fill="#ffffff" stroke="#000080"/>
+<text x="38" y="475" font-size="12" fill="#000" text-anchor="start">this project</text>
+<rect x="154" y="464" width="16" height="12" fill="#ffffcc" stroke="#806000"/>
+<text x="176" y="475" font-size="12" fill="#000" text-anchor="start">upstream project</text>
+<rect x="324" y="464" width="16" height="12" fill="#ffe0f0" stroke="#c00080" stroke-dasharray="4 2"/>
+<text x="346" y="475" font-size="12" fill="#000" text-anchor="start">AWE32 edition only</text>
+</svg>

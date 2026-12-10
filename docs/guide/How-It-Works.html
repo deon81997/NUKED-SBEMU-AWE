@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How It Works ~ NUKED SB-EMU AWE32 Edition Guide</title>
+<link rel="icon" href="../90s/port220-small.gif">
+<link rel="stylesheet" href="../site.css">
+<script src="../bg.js" defer></script>
+</head>
+<body>
+<!-- Made by docs/build_guide.py from the GitHub wiki. Edit the wiki, then run the script again. -->
+<div class="page guide">
+  <div class="guide-top">
+    <a href="../index.html" class="guide-home"><img src="../90s/port220-small.gif" width="40" alt=""> <b>NUKED SB-EMU AWE32 Edition</b></a>
+    <span class="guide-crumbs"><a href="../index.html">Homepage</a> &raquo; <a href="Home.html">Guide</a> &raquo; How It Works</span>
+    <span class="guide-links"><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/latest">Latest download</a> &middot; <a href="https://github.com/deon81997/NUKED-SBEMU-AWE/wiki/How-It-Works">This page on GitHub</a></span>
+  </div>
+  <div class="guide-cols">
+    <nav class="guide-nav">
+      <details open class="guide-menu"><summary><b>~ Guide menu ~</b></summary>
+<div align="center">
+<p><img src="../90s/port220-small.gif" width="80" alt="Port 220"><br><b>~ NUKED SB-EMU AWE32 Edition ~</b></p>
+</div>
+<ul>
+<li><a href="Home.html">Home</a></li>
+<li><a href="Quick-Start.html">Install in DOS (Quick Start)</a></li>
+<li><a href="Windows-98.html">Windows 98</a></li>
+<li><a href="Sound-Cards.html">Sound Cards</a></li>
+<li><a href="Synths.html">Synths</a></li>
+<li><a href="How-It-Works.html" class="here">How It Works</a></li>
+<li><a href="AWE32-and-AWE64.html">AWE32 and AWE64</a></li>
+<li><a href="USB.html">USB</a></li>
+<li><a href="CD-Images.html">CD Images</a></li>
+<li><a href="MENU-and-Settings.html">MENU and Settings</a></li>
+<li><a href="MIDPLAY.html">MIDPLAY</a></li>
+<li><a href="Tools.html">Tools</a></li>
+<li><a href="Switch-Reference.html">Switch Reference</a></li>
+<li><a href="Troubleshooting.html">Troubleshooting</a></li>
+<li><a href="Tested-Hardware.html">Tested Hardware</a></li>
+<li><a href="FAQ.html">FAQ</a></li>
+<li><a href="Changelog.html">Changelog</a></li>
+<li><a href="Credits.html">Credits</a></li>
+</ul>
+<p><strong>The other line:</strong></p>
+<ul>
+<li><a href="https://deon81997.github.io/NUKED-SBEMU/guide/Home.html">Main line (SC-55 / MT-32 / GM)</a></li>
+</ul>
+<div align="center">
+<p><a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases"><img src="../90s/btn-download.gif" alt="Download"></a></p>
+</div>
+      </details>
+    </nav>
+    <main class="guide-body wiki">
+<div align="center">
+<p><img src="../90s/icon-tower.gif" alt="*"> <b><big>~ How It Works ~</big></b></p>
+<p><i>What's inside the box, and how the pieces fit together</i></p>
+</div>
+<p>Curious what actually happens between your game and your speakers? This page opens the case. It's not needed for
+playing games (the <a href="Quick-Start.html">Quick Start</a> is), but it helps a lot when you pick sound settings in a game's setup, read a
+log, or just want to know why the SC-55 needs a faster CPU than the Sound Blaster.</p>
+<h2 id="the-big-picture">The big picture</h2>
+<div align="center">
+<p><a href="../diagrams/how-overview.svg"><img src="../diagrams/how-overview.svg" width="760" alt="The two projects: upstream projects feed NUKED SB-EMU; the AWE32 edition is the whole pack plus an EMU8000"></a></p>
+</div>
+<ul>
+<li><strong>NUKED SB-EMU</strong> takes crazii's <a href="https://github.com/crazii/SBEMU">SBEMU</a> (a pretend Sound Blaster 16 + OPL3 for
+  PCI sound chips in plain DOS) and puts real synths behind its MPU-401: the Roland SC-55 (Nuked-SC55, running the
+  module's own firmware from your ROMs), the MT-32 (Munt) or a SoundFont. Then come the extras: a CD drive, USB, the
+  Windows 98 side and the menus.</li>
+<li><strong>The AWE32 edition</strong> (<a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED-SBEMU-AWE</a>) is the whole main line
+  plus an emulated <strong>EMU8000</strong>, the wavetable chip of the Sound Blaster AWE32 / AWE64. Everything on the main line's pages works here too.</li>
+<li><strong>Fixes go both ways.</strong> A bug found on one line is fixed on the other too (for example the Descent static in a
+  Windows 98 DOS box was fixed in beta.134-awe.2 and ported as beta.134-w98.1).</li>
+</ul>
+<h2 id="what-happens-when-you-type-sc55">What happens when you type SC55</h2>
+<div align="center">
+<p><a href="../diagrams/how-boot.svg"><img src="../diagrams/how-boot.svg" width="760" alt="SC55.BAT loads HDPMI32i, then SBEMU.EXE with your SBOPTS.TXT; SBEMU finds the ROMs, boots the firmware, stays resident; then you start the game"></a></p>
+</div>
+<ul>
+<li><strong>Nothing starts by itself.</strong> SETUP only copies files; you start the emulation with <code>SC55.BAT</code> (or from MENU, or a
+  game profile). SBEMU then stays in memory (a TSR) until you restart the PC.</li>
+<li><strong>HDPMI32i comes first</strong> because SBEMU catches the game's sound-port writes from protected mode. That's why
+  <code>SC55.BAT</code> covers protected-mode games (DOS4GW, DOS32A, DJGPP...). Real-mode games need a memory manager that can
+  trap ports too: <code>SC55JEM.BAT</code> (JEMMEX + QPIEMU) or QEMM.</li>
+<li><strong>Your settings are one file.</strong> SETTINGS writes <code>C:\SC55\SBOPTS.TXT</code>; every launcher passes it to SBEMU as
+  <code>@SBOPTS.TXT</code>. Typing <code>SC55 /option</code> adds an option just for this run.</li>
+<li><strong>ROMs are found by what's inside them,</strong> never by file name. That goes for the SC-55, MT-32 / CM-32L and AWE32
+  ROMs.</li>
+</ul>
+<h2 id="from-the-game-to-your-speakers">From the game to your speakers</h2>
+<div align="center">
+<p><a href="../diagrams/how-dos-path.svg"><img src="../diagrams/how-dos-path.svg" width="760" alt="Game port writes are trapped, land on SBEMU's virtual DSP, OPL3, MPU-401 and EMU8000, go through the synth engines, the mixer and the mpxplay PCI driver"></a></p>
+</div>
+<p>A DOS game thinks it's talking to a real sound card on the ISA bus. SBEMU answers on the same ports, turns what the
+game writes into sound, mixes it all and sends it to the PCI chip that's really in your PC. So the <strong>game's own
+setup</strong> decides which part of SBEMU plays what:</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>In the game's setup, pick...</th>
+<th>Played by</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sound Blaster / SB Pro / SB16 (digital sound)</td>
+<td>the SB DSP + DMA</td>
+<td>port 220, IRQ 7, DMA 1, 16-bit DMA 5; <code>BLASTER</code> is set for you</td>
+</tr>
+<tr>
+<td>AdLib / Sound Blaster FM music</td>
+<td>OPL3 FM (Nuked-OPL3 or DOSBox's core)</td>
+<td>port 388</td>
+</tr>
+<tr>
+<td>General MIDI, Roland Sound Canvas, SC-55</td>
+<td>MPU-401 -&gt; the SC-55 (or your SoundFont)</td>
+<td>port 330; the best "music" choice in most mid-90s games</td>
+</tr>
+<tr>
+<td>Roland MT-32 / LAPC-I</td>
+<td>MPU-401 -&gt; Munt</td>
+<td>start with <code>/VMT32:AUTO</code> (or pick it in SETTINGS)</td>
+</tr>
+<tr>
+<td>AWE32 / AWE64 music</td>
+<td>the EMU8000 at port 620</td>
+<td>see <a href="AWE32-and-AWE64.html">AWE32 and AWE64</a>; Sound Blaster 16 for the effects</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Why the SC-55 needs a fast CPU:</strong> Nuked-SC55 doesn't play samples like a SoundFont does. It runs the SC-55's own
+processor and sound chip, cycle by cycle, at their native 64 kHz (66 kHz on the mkII). That's why it sounds like the
+real box, and why it needs a Pentium Pro / Pentium II or newer. To keep games smooth, SBEMU renders the music a bit
+ahead of time (50 ms by default, <code>/VSCAHEAD</code>), and a low-pass filter keeps it clean at any output rate.
+<code>TEST.BAT</code> measures your CPU; see <a href="Synths.html">Synths</a> for the lighter options.</p>
+<h2 id="how-the-outside-projects-are-built-in">How the outside projects are built in</h2>
+<div align="center">
+<p><a href="../diagrams/how-linking.svg"><img src="../diagrams/how-linking.svg" width="760" alt="Each upstream project is vendored, joined by a small glue file to a front end inside SBEMU.EXE"></a></p>
+</div>
+<p>Every outside project is kept in the source tree as a copy of its upstream code. A small glue file joins it to
+the part of SBEMU that the game talks to, and everything is compiled into one <code>SBEMU.EXE</code> (DJGPP, link-time
+optimised):</p>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Project</th>
+<th>Where in the source</th>
+<th>Joined by</th>
+<th>Talks to the game through</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/nukeykt/Nuked-SC55">Nuked-SC55</a> (<a href="https://github.com/jcmoyer/Nuked-SC55">J.C. Moyer's backend fork</a>)</td>
+<td><code>sc55-pack/upstream/Nuked-SC55</code></td>
+<td><code>sc55/sc55synth.cpp</code> (C API, ROM finder) + <code>sc55/shim</code> (what DJGPP lacks)</td>
+<td><code>sbemu/vmpu_sc55.c</code> (MPU-401)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/munt/munt">Munt</a> 2.8.6</td>
+<td><code>sc55-pack/third_party/mt32emu</code></td>
+<td><code>third_party/mt32emu_exp2f.h</code> (DJGPP has no <code>exp2f</code>)</td>
+<td><code>sbemu/vmpu_mt32.cpp</code> (MPU-401)</td>
+</tr>
+<tr>
+<td><a href="https://github.com/tgies/Nuked-OPL3-fast">Nuked-OPL3-fast</a></td>
+<td><code>sc55-pack/third_party/nuked-opl3-fast</code></td>
+<td><code>sbemu/opl3emu.cpp</code> (or DOSBox's <code>dbopl</code>)</td>
+<td>the OPL3 ports</td>
+</tr>
+<tr>
+<td><a href="https://github.com/schellingb/TinySoundFont">TinySoundFont</a></td>
+<td><code>sbemu/tsf.h</code> (one header)</td>
+<td>called directly</td>
+<td><code>sbemu/vmpu.c</code> (<code>/VSF</code>)</td>
+</tr>
+<tr>
+<td>MPXPlay drivers (Attila Padar)</td>
+<td><code>sc55-pack/mpxplay/au_cards</code></td>
+<td>SBEMU's own card layer</td>
+<td>your PCI sound chip</td>
+</tr>
+<tr>
+<td>EMU8000 (our own, checked against 86Box's)</td>
+<td><code>sc55-pack/awe/synth</code> (<code>emu8k.c</code>)</td>
+<td><code>awemidi.c</code> (banks, <code>/AWEMPU</code>)</td>
+<td><code>sbemu/vawe.c</code> (port 620)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Want to build it yourself or send a fix? The source is all in the repo; <code>sc55-pack/README.md</code> has the build steps.</p>
+<h2 id="the-windows-98-side">The Windows 98 side</h2>
+<div align="center">
+<p><a href="../diagrams/how-win98.svg"><img src="../diagrams/how-win98.svg" width="760" alt="SC55W.VXD traps ports in DOS boxes, SC55MIDI.DRV feeds Windows MIDI to it, SC55W.EXE plays both with the same synths"></a></p>
+</div>
+<p>Windows 98 doesn't let a DOS program own the sound chip, so the work is split. <strong>SC55W.VXD</strong> (a driver that runs
+inside Windows itself) catches what DOS-box games write to the sound ports. <strong>SC55MIDI.DRV</strong> is the "NUKED SB-EMU"
+MIDI device that Windows programs see. Both hand their data to <strong>SC55W.EXE</strong> through shared memory, and SC55W.EXE
+plays it with the very same SC-55, MT-32, SoundFont and OPL3 engines the DOS version uses. That's why SC55W.EXE has
+to be running (it can start with Windows) before the MIDI device makes a sound. More on the <a href="Windows-98.html">Windows 98</a> page.</p>
+<h2 id="words-youll-meet">Words you'll meet</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Word</th>
+<th>What it means here</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Port, IRQ, DMA</strong></td>
+<td>the three addresses a DOS game uses to find a Sound Blaster: 220, 7 and 1 by default</td>
+</tr>
+<tr>
+<td><strong>DSP</strong></td>
+<td>the Sound Blaster part that plays digital sound (speech, effects)</td>
+</tr>
+<tr>
+<td><strong>OPL3</strong></td>
+<td>the Yamaha FM chip on Sound Blaster cards (AdLib music)</td>
+</tr>
+<tr>
+<td><strong>MPU-401</strong></td>
+<td>the MIDI port at 330 where games send General MIDI / MT-32 music</td>
+</tr>
+<tr>
+<td><strong>ROM dump</strong></td>
+<td>a copy of a real module's chips (SC-55, MT-32, AWE32); not included, bring your own</td>
+</tr>
+<tr>
+<td><strong>Port trapping</strong></td>
+<td>catching a game's reads and writes to a port so SBEMU can answer instead of hardware</td>
+</tr>
+<tr>
+<td><strong>DOS extender / DPMI host</strong></td>
+<td>HDPMI32i: runs protected-mode programs, and traps ports for SBEMU</td>
+</tr>
+<tr>
+<td><strong>TSR</strong></td>
+<td>a program that stays in memory after it starts (SBEMU does)</td>
+</tr>
+<tr>
+<td><strong>VxD</strong></td>
+<td>a Windows 98 driver that runs inside Windows itself (SC55W.VXD)</td>
+</tr>
+<tr>
+<td><strong>Render-ahead</strong></td>
+<td>synth music made a little early, so a busy game doesn't make it stutter</td>
+</tr>
+<tr>
+<td><strong>EMU8000</strong></td>
+<td>the AWE32 / AWE64's wavetable chip, at port 620</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-things-live">Where things live</h2>
+<div class="tablewrap"><table class="grid">
+<thead>
+<tr>
+<th>Folder / file</th>
+<th>What's in it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>C:\SC55</code></td>
+<td>SBEMU.EXE, MENU, SETTINGS, the tools and the launchers (<code>SC55.BAT</code>, <code>SC55JEM.BAT</code>...)</td>
+</tr>
+<tr>
+<td><code>C:\SC55\ROMS</code></td>
+<td>your ROM dumps (any names)</td>
+</tr>
+<tr>
+<td><code>C:\SC55\SF2</code></td>
+<td>your SoundFonts</td>
+</tr>
+<tr>
+<td><code>C:\SC55\SBOPTS.TXT</code></td>
+<td>your saved settings, one line of SBEMU options</td>
+</tr>
+<tr>
+<td><code>C:\HDPMI</code></td>
+<td>HDPMI32I.EXE</td>
+</tr>
+<tr>
+<td><code>C:\SC55\CDDRV</code>, <code>C:\CDSET</code>, <code>C:\CDIMAGES</code></td>
+<td>CD-ROM drivers, the virtual CD drive and your disc images (see <a href="CD-Images.html">CD Images</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The pack's <code>README.TXT</code> is the full manual for all of it.</p>
+      <div class="top"><a href="#"><img src="../90s/btn-top.gif" width="88" alt="back to top"></a></div>
+    </main>
+  </div>
+  <footer class="guide-footer">
+<div align="center">
+<p><img src="../90s/bar.gif" alt="----"></p>
+<p><img src="../90s/btn-sb16.gif" alt="SB16"> <img src="../90s/btn-sc55.gif" alt="SC-55"> <img src="../90s/btn-dos.gif" alt="DOS"> <img src="../90s/btn-800.gif" alt="800x600"> <img src="../90s/btn-gpl.gif" alt="GPL"> <img src="../90s/btn-notepad.gif" alt="made with Notepad"></p>
+<p><sub><a href="https://github.com/deon81997/NUKED-SBEMU-AWE">NUKED SB-EMU AWE32 Edition</a> · built on <b>SBEMU</b>, <b>Nuked-SC55</b> and friends; everything new written by <b>Claude</b> (Anthropic), ideas, direction and hardware testing by me · bring your own ROMs</sub></p>
+</div>
+  </footer>
+</div>
+<script>
+// Phones: start with the guide menu folded so the page text comes first.
+if (window.matchMedia && matchMedia("(max-width: 760px)").matches) {
+  var m = document.querySelector(".guide-menu"); if (m) m.open = false;
+}
+</script>
+</body>
+</html>

@@ -108,11 +108,16 @@ class Converter:
             return "../90s/" + fname if fname in self.local_art else m.group(0)
         text = re.sub(r"https://raw\.githubusercontent\.com/%s/([\w.-]+)/main/docs/90s/([\w.-]+)" % OWNER,
                       art, text)
+        # the How It Works diagrams (docs/diagrams/*.svg) -> our own copy
+        diagrams = os.path.join(HERE, "diagrams")
+        local_dg = set(os.listdir(diagrams)) if os.path.isdir(diagrams) else set()
+        text = re.sub(r"https://raw\.githubusercontent\.com/%s/([\w.-]+)/main/docs/diagrams/([\w.-]+)" % OWNER,
+                      lambda m: "../diagrams/" + m.group(2) if m.group(2) in local_dg else m.group(0), text)
 
         # Relative links into the repo (README.md, docs/…, sc55-pack/…) -> GitHub
         def rel(m):
             url = m.group(2)
-            if re.match(r"^(https?:|mailto:|#|\.\./90s/|[\w.-]+\.html)", url):
+            if re.match(r"^(https?:|mailto:|#|\.\./90s/|\.\./diagrams/|[\w.-]+\.html)", url):
                 return m.group(0)
             return "%s(https://github.com/%s/%s/blob/main/%s)" % (m.group(1), OWNER, self.repo, url.lstrip("./"))
         text = re.sub(r"(\]\s?)\(([^)\s]+)\)", rel, text)

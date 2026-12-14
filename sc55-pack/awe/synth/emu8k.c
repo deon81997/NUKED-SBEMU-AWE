@@ -461,160 +461,89 @@ static void lfo_reset(voice_t *v)
     v->lfo2_delay = (v->lfo2val & 0x8000) ? 0 : (int32_t) ((0x8000 - (v->lfo2val & 0x7FFF)) << 5);
 }
 
-/* ---- reverb and chorus (structure and scaling as 86Box's snd_emu8k.c) ---- */
-#define REV_STEP  242                       /* delay unit, samples */
+/* ---- reverb and chorus ----
+ * Measured on a real AWE32 (86Box's snd_emu8k.c "AWE32Emu" fit, 86Box master 2026-12, from the card's line out:
+ * ticks, noise bursts, held tones; GPL-2.0-or-later) and checked here against KITR's AWE32 + AWE64 Gold recordings of
+ * Duke 3D and Descent (testrig/awe/revfit.py, handoff/pending/awe-reverb.md). Integer only (fx_reg runs in the port
+ * trap; fx_run in the render).
+ * Reverb: the chip has no preset register - Creative's drivers write one of 8 sets of 28 INIT words (awefx.h); the set
+ * is recognised (>= 24 of 28 words) and selects a stereo room: 17 early-reflection taps (the right channel 0.3-1 ms
+ * earlier) + 8 low-passed feedback combs and 4 allpasses per channel (right lines 23 samples longer: a decorrelated,
+ * wide tail), fitted per preset (decay 1.5-1.9 s, flat 200 Hz - 4 kHz, only the top damped). Delay / Panning Delay are
+ * echo trains (117 / 236 ms). Chorus: one delay line, triangle LFO at HWCF5 * 44100 / 2^24 Hz swinging +-(INIT4 ch 3
+ * low byte) samples around INIT3 ch 0Ch, the right tap HWCF4 / 256 samples earlier, feedback from the left tap. */
 #define CHO_SIZE  16384                     /* chorus delay line, samples (power of 2) */
+#define ECHO_SIZE 16384
+#define ER_SIZE   4096
 #define FX_HOLD   (44100 * 4)               /* keep running this long after the last send (tails) */
-typedef struct { int32_t *b; int size, pos; int32_t fs, gain, fb, d1, d2; } comb_t;   /* Q12 coefficients */
-#define REV_SH 0   /* sends as they are, clamped to +-2^18 so the Q12 products stay in 32 bits (>> 3 cost 10 dB of tail) */
+#define RV_CLAMP  131071                    /* reverb input clamp, 4x full scale: Q12 products stay in 32 bits */
+typedef struct { int32_t *b; int len, pos; int32_t st; } rvline_t;
+/* per preset (Room 1-3, Hall 1-2, Plate): comb feedback (0.7 + 0.28 size) and damping Q12, output gain Q8, early
+ * reflections gain (folded into er_w, Q10); 86Box emu8k_rv_room / emu8k_rv_er_gain */
+static const int16_t rv_fb[6] = { 3570, 3536, 3609, 3661, 3638, 3663 };
+static const int16_t rv_damp[6] = { 184, 328, 123, 369, 246, 410 };
+static const int16_t rv_og[6] = { 89, 150, 159, 217, 253, 233 };
+static const int32_t rv_comb[8] = { 1116, 1188, 1277, 1356, 1422, 1491, 1557, 1617 };
+static const int32_t rv_ap[4] = { 556, 441, 341, 225 };
+static const int16_t rv_er_tap[2][17] = {
+    { 57, 250, 327, 432, 596, 702, 778, 1030, 1135, 1388, 1493, 1570, 1646, 1927, 2003, 2197, 2273 },
+    { 44, 220, 309, 397, 573, 662, 750, 1014, 1102, 1367, 1455, 1544, 1632, 1896, 1984, 2161, 2249 } };
+static const float rv_er_w[17] = { 0.4528f, 0.3256f, 0.3362f, 0.1924f, 0.1673f, 0.4171f, 0.1225f, 0.2145f, 0.3240f,
+    0.1304f, 0.1673f, 0.1871f, 0.1265f, 0.1897f, 0.1049f, 0.0949f, 0.0837f };
+static const float rv_er_gain[6] = { 0.639f, 0.417f, 0.409f, 0.408f, 0.324f, 0.435f };
+static int16_t rv_er_q[6][17];              /* rv_er_w * rv_er_gain, Q10 (fx_new: not in the port trap) */
+/* echo presets 6 (Delay) / 7 (Panning Delay): period, first echo L/R (samples), feedback Q12, gain L/R Q12 */
+static const int32_t rv_echo[2][6] = { { 5149, 5060, 4906, 1769, 3871, 3871 }, { 10408, 5094, 10187, 1282, 3748, 2032 } };
+
 typedef struct fx_t {
-    comb_t  refl[6], tail[2], diff[4], damper;  /* diff: tail L = 0,1  tail R = 2,3 */
-    int32_t out_mix, link_amp, in_amp;           /* 0..255 */
-    int     link_type;                           /* 1 = panned (0x8474 in INIT1 ch 7) */
-    int32_t cfb, central, depth;                 /* chorus: feedback 0..255, delay, LFO depth (samples) */
-    int32_t right16;                             /* right channel extra delay, 16.16 samples */
+    rvline_t comb[2][8], ap[2][4];
+    int32_t  er[ER_SIZE], er_pos;
+    int32_t  ex[ECHO_SIZE], ez[ECHO_SIZE], e_pos;
+    int      preset, dirty;                      /* 0-7, -1 = none yet; INIT words changed */
+    int32_t  cfb, central, depth;                /* chorus: feedback 0..255, delay, LFO depth (samples) */
+    int32_t  right16;                            /* right channel extra delay, 16.16 samples */
     uint32_t lfo, lfo_inc;                       /* phase, 2^32 = one period */
-    int     w;
-    int32_t cl[CHO_SIZE], cr[CHO_SIZE];
-    int32_t mem[];                               /* comb/tail/diffuser lines */
+    int      w;
+    int32_t  cl[CHO_SIZE], cr[CHO_SIZE];
+    int32_t  mem[];                              /* comb/allpass lines */
 } fx_t;
 
-static inline int32_t mulq(int32_t a, int32_t b) { return (a * b) >> 12; }
-/* Q12 of n/d, = floor(n/d * 4096 + 0.5) for every register value, integer only: fx_reg() runs in the EMU8000 port
- * trap, where floating point would change the game's FPU state (MUXED beta.133 /PCS fix, upstream 488ab82) */
-static int32_t qdiv(unsigned n, unsigned d) { return (int32_t) ((n * 8192u + d) / (2u * d)); }
-
-/* The delay elements run over a whole block each, in at most two runs without a wrap check (every line is longer
- * than a block); same arithmetic as per sample. d1 + d2 = 1, so the damped sum stays in 32 bits. */
-static void comb_blk(comb_t *c, const int32_t *in, int32_t *acc, int n)
-{
-    int32_t fs = c->fs;
-    const int32_t g = c->gain, fb = c->fb, d1 = c->d1, d2 = c->d2;
-    while (n > 0) {
-        int k = c->size - c->pos, i;
-        int32_t *p = c->b + c->pos;
-        if (k > n) k = n;
-        for (i = 0; i < k; i++) {
-            int32_t out = p[i];
-            fs = (out * d2 + fs * d1) >> 12;                 /* low-pass in the loop */
-            p[i] = in[i] - mulq(fs, fb);
-            acc[i] += mulq(out, g);
-        }
-        c->pos += k; if (c->pos >= c->size) c->pos = 0;
-        in += k; acc += k; n -= k;
-    }
-    c->fs = fs;
-}
-
-static void diff_blk(comb_t *c, int32_t *x, int n)     /* in place */
-{
-    const int32_t fb = c->fb;
-    while (n > 0) {
-        int k = c->size - c->pos, i;
-        int32_t *p = c->b + c->pos;
-        if (k > n) k = n;
-        for (i = 0; i < k; i++) {
-            int32_t bo = p[i], bi = mulq(bo, fb) - x[i];
-            p[i] = bi;
-            x[i] = bo - mulq(bi, fb);
-        }
-        c->pos += k; if (c->pos >= c->size) c->pos = 0;
-        x += k; n -= k;
-    }
-}
-
-/* tail: plain delay of (in + early reflections), two diffusers, added at link_amp */
-static void tail_blk(comb_t *t, comb_t *d, const int32_t *in, int32_t *acc, int32_t amp, int n)
-{
-    int32_t x[BLOCK], *b = t->b;
-    int pos = t->pos, size = t->size, i;
-    for (i = 0; i < n; i++) {
-        x[i] = b[pos];
-        b[pos] = in[i] + acc[i];
-        if (++pos >= size) pos = 0;
-    }
-    t->pos = pos;
-    diff_blk(&d[0], x, n);
-    diff_blk(&d[1], x, n);
-    for (i = 0; i < n; i++) acc[i] += (x[i] * amp) >> 8;
-}
+/* x * c >> 12 rounded toward zero: a decaying loop reaches exact 0 (truncation leaves a DC limit cycle on silence) */
+static inline int32_t mulz(int32_t x, int32_t c) { int32_t p = x * c; return (p + ((p >> 31) & 4095)) >> 12; }
 
 static void fx_reset(fx_t *f)
 {
-    static const int rs[6] = { 2, 4, 8, 13, 19, 26 };   /* reflection lengths x REV_STEP (6th: room size) */
     int32_t *m = f->mem;
-    int i;
-    for (i = 0; i < 6; i++) { f->refl[i].b = m; m += 34 * REV_STEP; f->refl[i].size = rs[i] * REV_STEP; }
-    for (i = 0; i < 2; i++) { f->tail[i].b = m; m += 34 * REV_STEP; f->tail[i].size = 27 * REV_STEP; }
-    for (i = 0; i < 4; i++) {
-        f->diff[i].b = m; m += 8 * REV_STEP + 55;
-        f->diff[i].size = (i & 1) ? 4 * REV_STEP + 55 : 8 * REV_STEP + 55;   /* 86Box allpass[1], [2] */
-        f->diff[i].fb = 1 << 11;   /* 0.5 until INIT1 ch 5 */
+    int c, i;
+    for (c = 0; c < 2; c++) {
+        for (i = 0; i < 8; i++) { f->comb[c][i].b = m; f->comb[c][i].len = rv_comb[i] + 23 * c; m += f->comb[c][i].len; }
+        for (i = 0; i < 4; i++) { f->ap[c][i].b = m; f->ap[c][i].len = rv_ap[i] + 23 * c; m += f->ap[c][i].len; }
     }
+    f->preset = -1; f->dirty = 1;
 }
-#define FX_MEM ((6 * 34 + 2 * 34) * REV_STEP + 4 * (8 * REV_STEP + 55))
+#define FX_MEM (2 * (11024 + 1563) + 23 * 24)
 
 static fx_t *fx_new(void)
 {
     fx_t *f = (fx_t *) calloc(1, sizeof(fx_t) + FX_MEM * sizeof(int32_t));
+    int p, t;
+    for (p = 0; p < 6; p++)
+        for (t = 0; t < 17; t++) rv_er_q[p][t] = (int16_t) floor(rv_er_w[t] * rv_er_gain[p] * 1024.0f + 0.5f);
     if (f) fx_reset(f);
     return f;
 }
 
-/* INIT1-4 (effect registers per "channel" index) and HWCF4/5 writes, as 86Box: ignored while INIT1[0]
- * is 03FFh (the first two passes of the init sequence) */
+/* INIT1-4 writes (effect registers per "channel" index): ignored while INIT1[0] is 03FFh (the first two passes of the
+ * init sequence). Reverb: only marks the program for fx_decode (render side). */
 static void fx_reg(int reg, int ch, uint16_t w)
 {
     fx_t *f = E.fx;
-    int i, mult;
     if (!f || E.init1[0] == 0x03FF) return;
-    switch (reg) {
-    case EMU8K_INIT1:
-        switch (ch) {
-        case 0x03: f->out_mix = w & 0xFF; break;
-        case 0x05: for (i = 0; i < 4; i++) f->diff[i].fb = qdiv(w & 0xFF, 255); break;
-        case 0x07: f->link_type = w == 0x8474; break;
-        case 0x0F: f->refl[0].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x17: f->refl[1].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x1F: f->refl[2].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x09: f->refl[0].fb = qdiv(w & 15, 15); break;
-        case 0x11: f->refl[1].fb = qdiv(w & 15, 15); break;
-        case 0x19: f->refl[2].fb = qdiv(w & 15, 15); break;
-        }
-        return;
-    case EMU8K_INIT2:
-        switch (ch) {
-        case 0x14:
-            mult = ((w >> 8) & 15) + 18;
-            f->refl[5].size = mult * REV_STEP; f->refl[5].pos = 0;
-            f->tail[0].size = (mult + 1) * REV_STEP; f->tail[0].pos = 0;
-            if (!f->link_type) { f->tail[1].size = (mult + 1) * REV_STEP; f->tail[1].pos = 0; }
-            break;
-        case 0x16:
-            if (f->link_type) { f->tail[1].size = (((w >> 8) & 15) + 19) * REV_STEP; f->tail[1].pos = 0; }
-            break;
-        case 0x07: f->refl[3].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x0F: f->refl[4].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x17: f->refl[5].gain = qdiv((w >> 4) & 15, 15); break;
-        case 0x1D:
-            for (i = 0; i < 6; i++) { f->refl[i].d1 = qdiv(w & 0xFF, 255); f->refl[i].d2 = qdiv(0xFF - (w & 0xFF), 255); f->refl[i].fs = 0; }
-            f->damper.d1 = f->refl[0].d1; f->damper.d2 = f->refl[0].d2; f->damper.fs = 0;
-            break;
-        case 0x01: f->refl[3].fb = qdiv(w & 15, 15); break;
-        case 0x09: f->refl[4].fb = qdiv(w & 15, 15); break;
-        case 0x11: f->refl[5].fb = qdiv(w & 15, 15); break;
-        }
-        return;
-    case EMU8K_INIT3:
+    f->dirty = 1;
+    if (reg == EMU8K_INIT3) {
         if (ch == 0x09) f->cfb = w & 0xFF;
         else if (ch == 0x0C) f->central = w & 0x1FFF;
-        else if (ch == 0x01) f->in_amp = w & 0xFF;
-        return;
-    case EMU8K_INIT4:
-        if (ch == 0x03) f->depth = ((w & 0xFF) * f->central) >> 8;
-        else if (ch == 0x1F) f->link_amp = w & 0xFF;
-        return;
-    }
+    } else if (reg == EMU8K_INIT4 && ch == 0x03) f->depth = ((w & 0xFF) * f->central) >> 8;
 }
 
 static void fx_hwcf(void)
@@ -623,6 +552,25 @@ static void fx_hwcf(void)
     if (!f || E.init1[0] == 0x03FF) return;
     f->right16 = (int32_t) ((E.hwcf4 & 0x1FFFFF) << 8);                      /* 1/256 sample units */
     f->lfo_inc = (uint32_t) (((uint64_t) E.hwcf5 << 32) / 44100000u);   /* milli-Hz; integer (port trap: no FPU use) */
+}
+
+/* which of Creative's 8 programs the INIT words hold (>= 24 of 28 words; else the last one stays) */
+static void fx_decode(fx_t *f)
+{
+    static const uint16_t *arr[5];
+    int p, i, best = -1, hits_best = 0;
+    arr[1] = E.init1; arr[2] = E.init2; arr[3] = E.init3; arr[4] = E.init4;
+    f->dirty = 0;
+    for (p = 0; p < 8; p++) {
+        int hits = 0;
+        for (i = 0; i < 28; i++) hits += arr[reverb_cmd[i][0]][reverb_cmd[i][1]] == reverb_parm[p][i];
+        if (hits > hits_best) { hits_best = hits; best = p; }
+    }
+    if (hits_best < 24) { if (f->preset < 0) best = 4; else return; }   /* Hall 2, the drivers' default */
+    if (best != f->preset) {
+        if ((best >= 6) != (f->preset >= 6) || best >= 6) { memset(f->ex, 0, sizeof f->ex); memset(f->ez, 0, sizeof f->ez); f->e_pos = 0; }
+        f->preset = best;
+    }
 }
 
 static inline int32_t cho_tap(const int32_t *b, int32_t p16)
@@ -638,37 +586,76 @@ static int32_t lfo_off(fx_t *f, uint32_t ph)           /* chorus LFO offset, 16.
     return (s0 + (int32_t) (((int64_t) (s1 - s0) * ((ph >> 4) & 0xFFFF)) >> 16)) * f->depth * 2;
 }
 
+/* one channel of a room: 8 damped combs (Q12 feedback, input scaled by 1 - fb: DC gain 1) and 4 allpasses (0.5) */
+static void room_blk(fx_t *f, int c, const int32_t *in, int32_t *out, int n)
+{
+    const int32_t fb = rv_fb[f->preset], d = rv_damp[f->preset];
+    int32_t acc[BLOCK], i, k;
+    memset(acc, 0, sizeof(int32_t) * n);
+    for (k = 0; k < 8; k++) {
+        rvline_t *l = &f->comb[c][k];
+        int32_t *b = l->b, pos = l->pos, len = l->len, st = l->st;
+        for (i = 0; i < n; i++) {
+            int32_t o = b[pos];
+            st = o + mulz(st - o, d);                       /* one-pole low-pass in the loop */
+            b[pos] = in[i] + mulz(st, fb);
+            acc[i] += o;
+            if (++pos >= len) pos = 0;
+        }
+        l->pos = pos; l->st = st;
+    }
+    for (i = 0; i < n; i++) acc[i] /= 8;
+    for (k = 0; k < 4; k++) {
+        rvline_t *l = &f->ap[c][k];
+        int32_t *b = l->b, pos = l->pos, len = l->len;
+        for (i = 0; i < n; i++) {
+            int32_t bo = b[pos];
+            b[pos] = acc[i] + bo / 2;
+            acc[i] = bo - acc[i];
+            if (++pos >= len) pos = 0;
+        }
+        l->pos = pos;
+    }
+    memcpy(out, acc, sizeof(int32_t) * n);
+}
+
 /* rv / cv: mono reverb and chorus sends for n (<= BLOCK) samples; the wet signal is added to mix */
 static void fx_run(fx_t *f, const int32_t *rv, const int32_t *cv, int32_t *mix, int n, int do_rev, int do_cho)
 {
-    int32_t in[BLOCK], in2[BLOCK], a[BLOCK], b[BLOCK], fs = f->damper.fs, o0, o1, step, base0;
-    const int32_t d1 = f->damper.d1, d2 = f->damper.d2, amp = f->in_amp, om = (f->out_mix * s_rev_q) >> 8;
-    int i, w;
+    int32_t in[BLOCK], sc[BLOCK], o[BLOCK], o0, o1, step, base0;
+    int i, w, c, t;
+    if (f->dirty) fx_decode(f);
     if (!do_rev) goto chorus;
-    /* reverb: input low-pass, 6 early reflections (combs), two tails (delay + 2 diffusers) */
-    for (i = 0; i < n; i++) {
-        int32_t x = rv[i] >> REV_SH;
-        x = x > 262143 ? 262143 : x < -262144 ? -262144 : x;   /* 8x full scale: the Q12 products fit */
-        fs = (x * d2 + fs * d1) >> 12;
-        in[i] = fs;
-        in2[i] = (fs * amp) >> 8;
+    for (i = 0; i < n; i++) { int32_t x = rv[i]; in[i] = x > RV_CLAMP ? RV_CLAMP : x < -RV_CLAMP ? -RV_CLAMP : x; }
+    if (f->preset >= 6) {                               /* echo train: z(t) = fb (x(t - per) + z(t - per)) */
+        const int32_t *e = rv_echo[f->preset - 6];
+        int32_t p = f->e_pos;
+        for (i = 0; i < n; i++) {
+            int32_t old = (p - e[0]) & (ECHO_SIZE - 1), p0 = (p - e[1]) & (ECHO_SIZE - 1), p1 = (p - e[2]) & (ECHO_SIZE - 1);
+            f->ez[p] = mulz(f->ex[old] + f->ez[old], e[3]);
+            f->ex[p] = in[i];
+            o0 = mulz(f->ex[p0] + f->ez[p0], e[4]); o1 = mulz(f->ex[p1] + f->ez[p1], e[5]);
+            if (s_rev_q != 256) { o0 = (o0 * s_rev_q) >> 8; o1 = (o1 * s_rev_q) >> 8; }
+            mix[2 * i] += o0; mix[2 * i + 1] += o1;
+            p = (p + 1) & (ECHO_SIZE - 1);
+        }
+        f->e_pos = p;
+        goto chorus;
     }
-    f->damper.fs = fs;
-    memset(a, 0, sizeof(int32_t) * n);
-    if (f->link_type) {                                  /* panned: reflections 3 and 5 left, the rest right */
-        memset(b, 0, sizeof(int32_t) * n);
-        comb_blk(&f->refl[0], in2, b, n); comb_blk(&f->refl[1], in2, b, n); comb_blk(&f->refl[2], in2, a, n);
-        comb_blk(&f->refl[3], in2, b, n); comb_blk(&f->refl[4], in2, a, n); comb_blk(&f->refl[5], in2, b, n);
-    } else {
-        for (i = 0; i < 6; i++) comb_blk(&f->refl[i], in2, a, n);
-        memcpy(b, a, sizeof(int32_t) * n);
+    for (i = 0; i < n; i++) sc[i] = mulz(in[i], 4096 - rv_fb[f->preset]);
+    for (c = 0; c < 2; c++) {
+        const int16_t *tap = rv_er_tap[c], *wq = rv_er_q[f->preset];
+        room_blk(f, c, sc, o, n);
+        for (i = 0; i < n; i++) {
+            int32_t p = f->er_pos + i, er = 0, v;
+            if (c == 0) f->er[p & (ER_SIZE - 1)] = in[i];
+            for (t = 0; t < 17; t++) er += f->er[(p - tap[t]) & (ER_SIZE - 1)] * wq[t];
+            v = ((o[i] * rv_og[f->preset]) >> 8) + (er / 1024);
+            if (s_rev_q != 256) v = (v * s_rev_q) >> 8;    /* /R level: the return only */
+            mix[2 * i + c] += v;   /* L, R apart (mixing them for less width: Duke L/R corr 0.76 -> 0.88, cards 0.74) */
+        }
     }
-    tail_blk(&f->tail[0], &f->diff[0], in, a, f->link_amp, n);
-    tail_blk(&f->tail[1], &f->diff[2], in, b, f->link_amp, n);
-    for (i = 0; i < n; i++) {
-        mix[2 * i] += (a[i] * om) >> (8 - REV_SH);
-        mix[2 * i + 1] += (b[i] * om) >> (8 - REV_SH);   /* om already has the /R level in it (fx_process) */
-    }
+    f->er_pos = (f->er_pos + n) & (ER_SIZE - 1);
 chorus:
     if (!do_cho) return;
     /* chorus: two taps around the central delay moved by a sine LFO (linear over the block), the right one

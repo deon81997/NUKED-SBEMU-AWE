@@ -31,7 +31,7 @@
  *          YMF262 and VRC VII decaps and die shots.
  *
  * Upstream version: 1.8 (commit cfedb09)
- * Fork version:    1.8-fast.3
+ * Fork version:    1.8-fast.4
  * Fork home:       https://github.com/tgies/Nuked-OPL3-fast
  *
  * Nuked-OPL3-fast is a bit-exact performance-optimized fork of Nuked-OPL3.
@@ -60,9 +60,10 @@
  *     per-channel out_cnt, skipping dummy reads for muted/2-op voices.
  *   - All 36 slots are processed (channel-grouped modulator/carrier pairs,
  *     with channel->fb loaded once per pair) before either mix pass; the
- *     CHANNELSAMPLEDELAY snapshots come from per-channel out_left/out_right
- *     pointer lists that read delayed slots through prout, and the right
- *     mix is its own function (OPL3_MixRight).
+ *     CHANNELSAMPLEDELAY snapshots come from per-channel out_early/out_late
+ *     pointer lists that read delayed slots through prout, and the second
+ *     (left) mix is its own function, OPL3_MixLeft (right mix first since
+ *     upstream 267ec68, 1.8-fast.4).
  *   - Fused the rhythm-mode special cases in OPL3_PhaseGenerate into a
  *     single switch indexed by slot_num for jump-table dispatch.
  *   - Reordered opl3_slot to put hot per-sample fields in the first cache
@@ -963,8 +964,8 @@ static void OPL3_ChannelSetupAlgBody(opl3_channel *channel)
 }
 
 #if OPL_QUIRK_CHANNELSAMPLEDELAY
-/* Rebuild out_left/out_right from out[]: entries pointing at a delayed
- * slot's out (15-35 for the left mix, 33-35 for the right) are redirected to
+/* Rebuild out_early/out_late from out[]: entries pointing at a delayed
+ * slot's out (15-35 for the first (right) mix, 33-35 for the second (left)) are redirected to
  * that slot's prout. zeromod entries, and the transient NULLs while
  * OPL3_Reset is wiring channels up, pass through unchanged. */
 static void OPL3_ChannelUpdateDelayedOuts(opl3_channel *channel)
@@ -990,8 +991,8 @@ static void OPL3_ChannelUpdateDelayedOuts(opl3_channel *channel)
                 pr = &chip->slot[sn].prout;
             }
         }
-        channel->out_left[k] = pl;
-        channel->out_right[k] = pr;
+        channel->out_early[k] = pl;
+        channel->out_late[k] = pr;
     }
 }
 #endif
@@ -1379,20 +1380,21 @@ static inline void OPL3_ProcessChannelSlots(opl3_channel *channel, int maybe_rhy
     OPL3_ProcessSlotMaybeInline(channel->slotz[1], fb, maybe_rhythm, write_gen);
 }
 
-/* Right-channel mix over the out_right pointer lists, into mixbuff[1] and
- * mixbuff[3]. */
-static void OPL3_MixRight(opl3_chip *chip)
+/* Left-channel mix (second pass, after the right one: only slots 33-35 are
+ * still delayed) over the out_late pointer lists, into mixbuff[0] and
+ * mixbuff[2]; written out at the start of the next sample (upstream 267ec68). */
+static void OPL3_MixLeft(opl3_chip *chip)
 {
     int32_t mix0 = 0;
     int32_t mix1 = 0;
     uint8_t ii;
-    for (ii = 0; ii < chip->nmix_right; ii++)
+    for (ii = 0; ii < chip->nmix_left; ii++)
     {
-        opl3_channel *channel = chip->mix_right[ii];
+        opl3_channel *channel = chip->mix_left[ii];
         int16_t **out;
         int16_t accm;
 #if OPL_QUIRK_CHANNELSAMPLEDELAY
-        out = channel->out_right;
+        out = channel->out_late;
 #else
         out = channel->out;
 #endif
@@ -1410,14 +1412,14 @@ static void OPL3_MixRight(opl3_chip *chip)
             }
         }
 #if OPL_ENABLE_STEREOEXT
-        mix0 += (int16_t)((accm * channel->rightpan) >> 16);
+        mix0 += (int16_t)((accm * channel->leftpan) >> 16);
 #else
-        mix0 += (int16_t)(accm & channel->chb);
+        mix0 += (int16_t)(accm & channel->cha);
 #endif
-        mix1 += (int16_t)(accm & channel->chd);
+        mix1 += (int16_t)(accm & channel->chc);
     }
-    chip->mixbuff[1] = mix0;
-    chip->mixbuff[3] = mix1;
+    chip->mixbuff[0] = mix0;
+    chip->mixbuff[2] = mix1;
 }
 
 inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
@@ -1431,8 +1433,8 @@ inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
     uint8_t shift = 0;
     uint8_t update_tremolo;
 
-    buf4[1] = OPL3_ClipSample(chip->mixbuff[1]);
-    buf4[3] = OPL3_ClipSample(chip->mixbuff[3]);
+    buf4[0] = OPL3_ClipSample(chip->mixbuff[0]);
+    buf4[2] = OPL3_ClipSample(chip->mixbuff[2]);
 
     if (chip->mix_dirty)
     {
@@ -1467,7 +1469,8 @@ inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
 
     /* Process all 36 slots (channel-grouped pairs) before either mix pass.
      * The mixes read the delayed slots' previous-sample out through prout
-     * via the out_left/out_right pointer lists. */
+     * via the out_early/out_late pointer lists. The first mix is the right
+     * side (upstream 267ec68: the latch slots were swapped before). */
     {
         uint32_t write_gen = chip->write_gen;
         for (ii = 0; ii < 7; ii++)
@@ -1483,11 +1486,11 @@ inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
     }
 
     mix[0] = mix[1] = 0;
-    for (ii = 0; ii < chip->nmix_left; ii++)
+    for (ii = 0; ii < chip->nmix_right; ii++)
     {
-        channel = chip->mix_left[ii];
+        channel = chip->mix_right[ii];
 #if OPL_QUIRK_CHANNELSAMPLEDELAY
-        out = channel->out_left;
+        out = channel->out_early;
 #else
         out = channel->out;
 #endif
@@ -1502,19 +1505,19 @@ inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
             }
         }
 #if OPL_ENABLE_STEREOEXT
-        mix[0] += (int16_t)((accm * channel->leftpan) >> 16);
+        mix[0] += (int16_t)((accm * channel->rightpan) >> 16);
 #else
-        mix[0] += (int16_t)(accm & channel->cha);
+        mix[0] += (int16_t)(accm & channel->chb);
 #endif
-        mix[1] += (int16_t)(accm & channel->chc);
+        mix[1] += (int16_t)(accm & channel->chd);
     }
-    chip->mixbuff[0] = mix[0];
-    chip->mixbuff[2] = mix[1];
+    chip->mixbuff[1] = mix[0];
+    chip->mixbuff[3] = mix[1];
 
-    buf4[0] = OPL3_ClipSample(chip->mixbuff[0]);
-    buf4[2] = OPL3_ClipSample(chip->mixbuff[2]);
+    buf4[1] = OPL3_ClipSample(chip->mixbuff[1]);
+    buf4[3] = OPL3_ClipSample(chip->mixbuff[3]);
 
-    /* The right mix (OPL3_MixRight) runs after the housekeeping below */
+    /* The left mix (OPL3_MixLeft) runs after the housekeeping below */
 
     update_tremolo = chip->tremolo_dirty;
     if ((chip->timer & 0x3f) == 0x3f)
@@ -1612,7 +1615,7 @@ inline void OPL3_Generate4Ch(opl3_chip *chip, int16_t *buf4)
 
     /* The right mix reads channel state the register writes below may
      * mutate, so it must complete first. */
-    OPL3_MixRight(chip);
+    OPL3_MixLeft(chip);
 
     while ((writebuf = &chip->writebuf[chip->writebuf_cur]), writebuf->time <= chip->writebuf_samplecnt)
     {

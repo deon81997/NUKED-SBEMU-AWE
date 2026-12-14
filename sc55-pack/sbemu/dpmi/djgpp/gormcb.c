@@ -80,13 +80,21 @@ static unsigned char wrapper_retf[] = {
 };
 
 static unsigned char wrapper_iret[] = {
-#if 1
-  /* This overwrote the FLAGS in the real-mode call structure with
-     their original value, thus making it impossible for the user's
-     RMCB to change FLAGS (e.g., to set/reset the carry bit).  */
+  /* The stock wrapper overwrote the FLAGS in the real-mode call structure
+     with the caller's (from its IRET frame), so an RMCB could never return
+     CF. Upstream SBEMU d90dd7a drops that copy (#if 0); then the IRET takes
+     the flags the DPMI host stored at callback entry, where INT has cleared
+     IF/TF: an INT/IRQ-reached callback would return with interrupts off.
+     NUKED-SBEMU merges instead: status flags (CF PF AF ZF SF OF = 08D5h)
+     from the handler's structure, everything else (IF TF DF IOPL NT) from
+     the caller's IRET frame, as before. A handler that leaves the flags
+     alone returns the caller's status flags unchanged (INT keeps them). */
          0x66, 0x8b, 0x46, 0x04,		/* mov     ax,[esi+4]      */
+         0x66, 0x25, 0x2a, 0xf7,		/* and     ax,0F72Ah       */
+         0x66, 0x26, 0x8b, 0x4f, 0x20,		/* mov     cx,es:[edi+32]  */
+         0x66, 0x81, 0xe1, 0xd5, 0x08,		/* and     cx,08D5h        */
+         0x66, 0x09, 0xc8,			/* or      ax,cx           */
          0x66, 0x26, 0x89, 0x47, 0x20,		/* mov     es:[edi+32],ax  */
-#endif
          0x66, 0x26, 0x83, 0x47, 0x2e, 0x06,	/* add     es:[edi+46],0x6 */
          0xcf					/* iret                    */
 };

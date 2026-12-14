@@ -255,6 +255,8 @@ typedef struct mpxplay_audioout_info_s{
  struct one_sndcard_info *card_handler; // function structure of the card
  void *card_private_data;        // extra private datas can be pointed here (with malloc)
  unsigned char  card_irq;
+ int card_subindex;         // upstream 6a2725c: which card of this driver to try (pcibios_search_devices index),
+                            // several cards / chips for one driver; PCI_SUBINDEX_FOUND set = the driver found that one
 #ifndef SBEMU
  unsigned short card_type;
  unsigned short card_port;

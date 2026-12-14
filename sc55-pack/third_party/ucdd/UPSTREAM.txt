@@ -1,2 +1,1 @@
-6c2f3e35227e6d613500b627b9a7a48c9db5c225
-upstream https://github.com/vorvek/uCDD
+3a7248026301c0203bd47fecfa04f1c4a196d85b

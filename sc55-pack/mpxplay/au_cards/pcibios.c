@@ -54,6 +54,11 @@ static uint8_t pcibios_GetBus(void)
 
 uint8_t    pcibios_FindDevice(uint16_t wVendor, uint16_t wDevice, pci_config_s *ppkey)
 {
+ return pcibios_FindDeviceN(wVendor, wDevice, 0, ppkey);
+}
+
+uint8_t    pcibios_FindDeviceN(uint16_t wVendor, uint16_t wDevice, uint16_t wIndex, pci_config_s *ppkey) // wIndex: n-th card with this id
+{
  union REGS reg;
 
  pcibios_clear_regs(reg);
@@ -62,7 +67,7 @@ uint8_t    pcibios_FindDevice(uint16_t wVendor, uint16_t wDevice, pci_config_s *
  reg.h.al = PCI_FIND_DEVICE;
  reg.w.cx = wDevice;
  reg.w.dx = wVendor;
- reg.w.si = 0;  //bIndex;
+ reg.w.si = wIndex;
 
  int386(PCI_SERVICE, &reg, &reg);
 
@@ -79,19 +84,35 @@ uint8_t    pcibios_FindDevice(uint16_t wVendor, uint16_t wDevice, pci_config_s *
 
 #endif//_MSC_VER
 
-uint8_t pcibios_search_devices(pci_device_s devices[],pci_config_s *ppkey)
+/* index (upstream SBEMU 6a2725c, several cards for one driver): NULL = the first card found (as before).
+ * Otherwise *index says where to start: (table entry << 4) | n = the n-th card (PCI BIOS index) with that entry's id;
+ * on success it is set to where the card was found, with PCI_SUBINDEX_FOUND, and au_cards.c starts the next try one
+ * further. Upstream steps table entries only (BIOS index 0): a 2nd card with the same id was never found, and an id
+ * listed twice in a table (sc_oxygen 13F6:8788) would offer the same card twice; here every card of every listed id
+ * is offered once. */
+uint8_t pcibios_search_devices(pci_device_s devices[],pci_config_s *ppkey, int *index)
 {
  if(pcibios_GetBus()){
-  unsigned int i=0;
-  while(devices[i].vendor_id){
-   if(pcibios_FindDevice(devices[i].vendor_id,devices[i].device_id,ppkey)==PCI_SUCCESSFUL){
+  unsigned int start = index ? ((unsigned int)*index & ~(unsigned int)PCI_SUBINDEX_FOUND) : 0;
+  unsigned int i = start >> 4, n = start & 15, j;
+  for(j = 0; j < i; j++) if(!devices[j].vendor_id) return PCI_DEVICE_NOTFOUND; // start beyond the table end
+  for(; devices[i].vendor_id; i++, n = 0){
+   for(j = 0; j < i; j++)
+    if(devices[j].vendor_id == devices[i].vendor_id && devices[j].device_id == devices[i].device_id)
+     break;
+   if(j < i)
+    continue;  // id listed twice: its cards were offered under the first entry
+   for(; n < 16; n++){
+    if(pcibios_FindDeviceN(devices[i].vendor_id,devices[i].device_id,(uint16_t)n,ppkey)!=PCI_SUCCESSFUL)
+     break;
     if(ppkey){
      ppkey->device_name=devices[i].device_name;
      ppkey->device_type=devices[i].device_type;
     }
+    if(index)
+     *index = (int)((i << 4) | n | PCI_SUBINDEX_FOUND);
     return PCI_SUCCESSFUL;
    }
-   i++;
   }
  }
  return PCI_DEVICE_NOTFOUND;

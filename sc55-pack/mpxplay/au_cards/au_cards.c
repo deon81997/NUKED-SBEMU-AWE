@@ -20,6 +20,7 @@
 #include <io.h>
 #include <dos.h>
 #include "au_cards.h"
+#include "pcibios.h"
 #include "dmairq.h"
 
 #define AU_CARDS_DEBUG 0
@@ -220,6 +221,7 @@ void AU_init(struct mpxplay_audioout_info_s *aui,struct mpxplay_audioout_info_s 
  mpu401_aui->mpu401 = 0;
  detectedaui.pcm = 0;
  aui->card_dmasize=aui->card_dma_buffer_size=MDma_get_max_pcmoutbufsize(aui,65535,4608,2,0);
+ aui->card_subindex = 0;
  initaui = *aui;
 
 #ifndef MPXPLAY_GUI_CONSOLE
@@ -340,7 +342,9 @@ auinit_retry:
 #ifdef SBEMU
    initaui.card_test_index = aui->card_test_index = 1;
 #endif
+   int subtries = 0;  // cards tried with this driver (upstream 6a2725c)
    do{
+    int detected = 0;
     aui->pcm = 1;
     aui->fm = aui->mpu401 = 0;
     if(aui->card_handler->card_detect){
@@ -349,8 +353,8 @@ auinit_retry:
       && (!(aui->card_handler->infobits&SNDCARD_LOWLEVELHAND) || !iswin9x)
 #endif
      ){
-      if(carddetect(aui,0)){
-        aucardsdbg("detected %d (want %d)\n", aui->card_test_index, aui->card_select_index);
+      if((detected = carddetect(aui,0))){
+        aucardsdbg("detected %d (want %d) sub %x\n", aui->card_test_index, aui->card_select_index, aui->card_subindex);
 #ifdef SBEMU
         if (!(aui->card_controlbits&AUINFOS_CARDCNTRLBIT_TESTCARD)) {
           // Disable HW FM/MPU if another card was selected
@@ -404,9 +408,21 @@ auinit_retry:
       }
      }
     }
-    asip++;
-    *aui = initaui;
-    aui->card_handler=*asip;
+    if(detected && (aui->card_subindex & PCI_SUBINDEX_FOUND) && ++subtries < 64){
+     // upstream 6a2725c: the same driver again, from the next card on (2nd ES1370, onboard HDA + another HDA...).
+     // Only drivers that found their card by pcibios_search_devices say where (PCI_SUBINDEX_FOUND): any other
+     // (NUL) goes on to the next driver, or it would be "detected" for ever.
+     int next = (aui->card_subindex & ~PCI_SUBINDEX_FOUND) + 1;
+     *aui = initaui;
+     aui->card_handler = *asip;
+     aui->card_subindex = next;
+    }else{
+     subtries = 0;
+     asip++;
+     *aui = initaui;
+     aui->card_handler=*asip;
+     aui->card_subindex = 0;
+    }
    }while(aui->card_handler);
    if (detectedaui.pcm) {
     *aui = detectedaui;

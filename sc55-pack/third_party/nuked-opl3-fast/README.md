@@ -58,6 +58,11 @@ to 2.0x to 2.3x.
   dormant-slot skip gated on a write-generation counter. Also adds the
   `OPL_WF_TABLE_RUNTIME` build option and the `OPL_COMPAT_OLD_EG` /
   `OPL_COMPAT_DEFERRED_4OP_ALG` compatibility switches.
+- **1.8-fast.4** (NUKED SB-EMU) - upstream 267ec68 (12/12): the mixer latch slots were
+  swapped between left and right. The first mix pass (slots 15-35 still one sample old) is now
+  the right side and is output at once; the left mix (slots 33-35 old) runs second and is
+  output at the start of the next sample. Same work per sample; output byte-identical to
+  upstream cfedb09 + 267ec68 (testrig/opl3latch).
 
 ## API
 

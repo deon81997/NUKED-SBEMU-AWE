@@ -3,7 +3,7 @@
 ; SHSUCDX Version 3.00
 ; Jason Hood, September to November, 2004.
 ; jadoxa@yahoo.com.au
-; http://shsucdx.adoxa.vze.com/
+; http://adoxa.altervista.org/shsucdx/
 ;
 ; v3.01, March, 2005.
 ; v3.02, April/May, 2005.
@@ -14,6 +14,7 @@
 ; v3.07, April, 2020.
 ; v3.08, February, 2021.
 ; v3.09, September, 2022.
+; v3.10, December, 2026.
 ;
 ;*** Begin original comments (abridged):
 ;***************************************************************************
@@ -173,9 +174,9 @@ NoRedir 	equ	0ffh		; equate required for table terminator
 		db	13		; overwrite JMP if TYPEd
 CopyrightMsg
 dln "SHSUCDX by Jason Hood <jadoxa@yahoo.com.au>. | Derived from v1.4b by"
-dln "Version 3.09 (2 September, 2022). Freeware.  | John H. McCoy, October 2000,"
+dln "Version 3.10 (13 December, 2026).  Freeware. | John H. McCoy, October 2000,"
 dln "ALTERED VERSION for NUKED SB-EMU (/P:x = x: is the first CD drive, media check after 0.1 s idle)."
-dlz "http://shsucdx.adoxa.vze.com/                | Sam Houston State University."
+dlz "http://adoxa.altervista.org/shsucdx/         | Sam Houston State University."
 		db	26
 
 ; Put the options here, to make room for the stack.
@@ -435,10 +436,8 @@ Main:
 	mov	[_FLAGS], bp
 	sss	sp, _SP
 
-	cli
 	ld	ss, cs
 	mov	sp, top_stack
-	;sti
 
 	mov	bp, sp
 	pusha.
@@ -448,9 +447,10 @@ Main:
 	save	es,eax
 %endif
 
+	sti
 	call	Main2F
-
 	cli
+
 	incb	[BP_(Active)]		; none of the below affects the flags
 
 	; restore registers and switch back to caller's stack
@@ -474,7 +474,6 @@ Main:
 	decb	[ChainFlag]
 cexit:
 	pop	ds
-	;sti
 	js	Chain
 	iret
 

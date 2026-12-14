@@ -106,7 +106,9 @@ typedef struct pci_device_s{
 
 //uint8_t  pcibios_GetBus(void);
 uint8_t     pcibios_FindDevice(uint16_t, uint16_t, pci_config_s *);
-uint8_t  pcibios_search_devices(pci_device_s devices[],pci_config_s *);
+uint8_t     pcibios_FindDeviceN(uint16_t, uint16_t, uint16_t, pci_config_s *);
+#define PCI_SUBINDEX_FOUND 0x40000000 // pcibios_search_devices: *index names a card that was found
+uint8_t  pcibios_search_devices(pci_device_s devices[],pci_config_s *, int *index); // index: NULL = first card; see pcibios.c
 uint8_t     pcibios_ReadConfig_Byte (pci_config_s *, uint16_t);
 uint16_t pcibios_ReadConfig_Word (pci_config_s *, uint16_t);
 uint32_t pcibios_ReadConfig_Dword(pci_config_s *, uint16_t);

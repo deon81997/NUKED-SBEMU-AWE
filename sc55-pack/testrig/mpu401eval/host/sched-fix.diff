@@ -1,0 +1,54 @@
+--- dl/sbemu-up/sbemu/mpu401.c	2026-12-14 13:33:35.370685598 -0500
++++ mpe/mpu401fix.c	2026-12-14 13:34:57.593895586 -0500
+@@ -104,6 +104,7 @@
+     struct {
+         void (*handler)(void);
+         int time_until; // time measured in samples
++        int firing, armed;
+     } events[3];
+ } mpu;
+ 
+@@ -593,7 +594,6 @@
+ 
+     if (mpu.mode == M_UART) return;
+ 
+-    if (mpu.state.irq_pending) goto next_event;
+     if (mpu.state.playing) {
+         for (Bitu i=0;i<8;i++) { /* Decrease counters */
+             if (mpu.state.amask&(1<<i)) {
+@@ -689,21 +689,28 @@
+ }
+ 
+ static void MPU401_AddEvent(int type, int delay) {
+-    mpu.events[type].time_until = delay;
++    /* re-armed from its own handler: keep the overshoot, so the long-run tempo is exact */
++    if (mpu.events[type].firing) mpu.events[type].time_until += delay;
++    else mpu.events[type].time_until = delay;
++    mpu.events[type].armed = 1;
+ }
+ 
+ static void MPU401_RemoveEvents(int type) {
++    mpu.events[type].armed = 0;
+     mpu.events[type].time_until = 0;
+ }
+ 
+-// handles timed events for intelligent mode
++// handles timed events for intelligent mode; Update(0) = catch up after the game answered (called from the traps)
+ void MPU401_Update(int samples) {
+     for (int i = 0; i < EVENT_TYPE_MAX; i++) {
+-        if (mpu.events[i].time_until > 0) {
+-            mpu.events[i].time_until -= samples;
+-            if (mpu.events[i].time_until <= 0) {
+-                mpu.events[i].handler();
+-            }
++        if (!mpu.events[i].armed) continue;
++        mpu.events[i].time_until -= samples;
++        while (mpu.events[i].armed && mpu.events[i].time_until <= 0) {
++            if (i == MPU_EVENT && mpu.state.irq_pending) break;   /* wait for the game, keep the time owed */
++            mpu.events[i].armed = 0;
++            mpu.events[i].firing = 1;
++            mpu.events[i].handler();
++            mpu.events[i].firing = 0;
+         }
+     }
+ }

@@ -1,4 +1,4 @@
-uCDD 0.9.5-a3 - NUKED SB-EMU build (UCDD.EXE in C:\CDSET)
+uCDD 0.9.5-a4 - NUKED SB-EMU build (UCDD.EXE in C:\CDSET)
 =========================================================
 This is the mount-only build of uCDD (no sound card code of its own) with one addition by the
 NUKED SB-EMU pack (src/sbemulink.asm): the drive plays CD-Audio itself, like a real CD-ROM drive

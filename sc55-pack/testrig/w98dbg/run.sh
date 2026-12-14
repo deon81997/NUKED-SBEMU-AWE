@@ -59,7 +59,7 @@ for c in $CASES; do
          echo "main: $(grep -vc '^#' $L/main.log) lines"; r=$W/r-$VM-TD1
          for f in SC55/WIN98/SC55W.LOG DOSTEST.LOG MPUINT.LOG MIDITEST.LOG; do mcopy -o -n -i $I ::/$f $r/ 2>/dev/null; done
          chk main "link line (as DOS, port claimed)" "W98  [0-9.]+ VXD I Serial debug link: COM1 \(3F8\), 115200 baud, level 1, port claimed from Windows"
-         chk main "VxD load line" "VXD I VxD loaded: NUKED SB-EMU 1.0.0-beta.[0-9]+-(w98|awe).[0-9]+-usb"
+         chk main "VxD load line" "VXD I VxD loaded: NUKED SB-EMU 1.0.0-beta.[0-9]+(-(w98|awe).[0-9]+)?-usb"
          chk main "attach + traps" "VXD I port traps: SB ok, OPL ok, MPU ok"
          chk main "DOS box start/stop" "VXD I DOS box (start|stop) vm=" 2
          chk main "DOS box programs" "VXD I vm=[0-9A-F]{8} runs .*(TRAPB|DOSTEST|MPUINT)" 3

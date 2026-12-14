@@ -429,13 +429,22 @@ virtual_pic_write:
     je .select
     cmp al, 0bh
     je .select
+    ; The physical controller gets a rotating form as the game wrote it.
+    mov [pic_eoi_form], al
     cmp al, 20h
+    je .eoi
+    cmp al, 0a0h
     je .eoi
     mov ah, al
     and ah, 0f8h
     ; Set the priority on the physical controller.
     cmp ah, 0c0h
     je .physical
+    cmp ah, 0e0h
+    jne .specific
+    sub al, 80h
+    mov ah, 60h
+.specific:
     cmp ah, 60h
     jne .unsupported
 %ifdef OWN_HOST
@@ -444,7 +453,7 @@ virtual_pic_write:
 %endif
     cmp al, [guest_eoi]
     je .virtual_eoi
-    jmp .physical
+    jmp .physical_eoi
 .unsupported:
 %ifdef MOUNTED_AUDIO
     FAULT_SET 7, 5
@@ -476,6 +485,7 @@ virtual_pic_write:
     ret
 .eoi:
 %ifdef OWN_HOST
+    mov al, 20h
     call virtual_pic_host_eoi
     jc .done
 %else
@@ -490,12 +500,21 @@ virtual_pic_write:
     test al, al
     jnz .physical_eoi
 .virtual_eoi:
-    mov byte [virtual_pic_service], 0
+    xor al, al
+    xchg al, [virtual_pic_service]
     DIAG_INC diag_ended
+    test al, al
+    jz .done
+    ; A0h and E0h-E7h: the virtual level becomes the lowest.
+    test byte [pic_eoi_form], 80h
+    jz .done
+    mov al, [guest_eoi]
+    add al, 60h
+    jmp .physical
 .done:
     ret
 .physical_eoi:
-    mov al, 20h
+    mov al, [pic_eoi_form]
     jmp .physical
 .mask:
     ; A real DSP sends the F2h interrupt some microseconds after the command.
@@ -664,6 +683,7 @@ virtual_pic_host_specific:
     clc
     jmp .restore
 .complete:
+    mov al, [pic_eoi_form]
     call physical_write
     stc
 .restore:
@@ -686,10 +706,8 @@ physical_pic_read db 0ah
 pic_init_words db 0
 virtual_pic_taken db 0
 pic_mask_late db 0
-%ifdef RESIDENT_AUDIO
-; Unused. Keeps the CDF2 offsets below.
-    db 0
-%endif
+; The last EOI command. The byte also keeps the CDF2 offsets below.
+pic_eoi_form db 20h
 irq_due db 0
 %ifdef RESIDENT_AUDIO
 irq_due_steps db 0

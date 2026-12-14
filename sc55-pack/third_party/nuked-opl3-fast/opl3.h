@@ -31,7 +31,7 @@
  *          YMF262 and VRC VII decaps and die shots.
  *
  * Upstream version: 1.8 (commit cfedb09)
- * Fork version:    1.8-fast.3
+ * Fork version:    1.8-fast.4
  * Fork home:       https://github.com/tgies/Nuked-OPL3-fast
  *
  * Nuked-OPL3-fast is a bit-exact performance-optimized fork of Nuked-OPL3.
@@ -42,7 +42,7 @@
  *   - Added cached fields to opl3_slot: eg_tl_ksl, eg_ks, pg_inc,
  *     pg_inc_vib[8], eg_rate_hi[4], eg_rate_lo[4], slot_num.
  *   - Added out_cnt to opl3_channel for mix-loop active-slot tracking, and
- *     out_left[4]/out_right[4] mix pointer lists (under
+ *     out_early[4]/out_late[4] mix pointer lists (under
  *     OPL_QUIRK_CHANNELSAMPLEDELAY).
  *   - Reordered opl3_slot to put hot per-sample fields first; struct size
  *     shrank from 96 to 88 bytes.
@@ -168,12 +168,13 @@ struct _opl3_channel {
 #if OPL_QUIRK_CHANNELSAMPLEDELAY
     /* Mix-pass pointer lists: identical to out[] except entries pointing at
      * a delayed slot's out are redirected to its prout, which holds the
-     * previous sample's out once all 36 slots are processed. out_left delays
-     * slots 15-35 and out_right delays 33-35, reproducing the
+     * previous sample's out once all 36 slots are processed. out_early
+     * (first mix = right) delays slots 15-35 and out_late (left) delays
+     * 33-35, reproducing the
      * CHANNELSAMPLEDELAY snapshots without staging slot processing around
      * the mixes. */
-    int16_t *out_left[4];
-    int16_t *out_right[4];
+    int16_t *out_early[4];
+    int16_t *out_late[4];
 #endif
     uint8_t out_cnt;
 

@@ -1,3 +1,39 @@
+## beta.135-awe.1 (2026-12-14, AWE sync session): NUKED-SBEMU beta.135 + beta.135-w98.1 on the AWE line (RELEASED)
+- Sync: `git diff --binary v1.0.0-beta.134-w98.1-usb v1.0.0-beta.135-w98.1-usb` (minus release/ handoff/ README.md
+  HANDOFF.md docs/ HWTEST) | `git apply -3 --index` onto AWE main 9075bc7. Conflicts only: makefile/VERSION/nsbver.h
+  (-> beta.135-awe.1), testrig/midi/mkrmbin.py (kept AWE's, same function), testrig/w98dbg/run.sh VxD regex merged to
+  `beta.N(-(w98|awe).M)?-usb`. gormcb.c wrapper_iret (status 08D5h from the handler, IF/TF/DF/IOPL/NT from the caller's
+  IRET frame), au_cards.c (card_subindex, retry only PCI_SUBINDEX_FOUND drivers, initaui reset), pcibios BIOS index,
+  sc_sbliv.c (subindex + SBLIVE_Card cleared only for its own card; AWE's Audigy/ZS S/PDIF code untouched), sc_e1371
+  amp table and main.c MAIN_TSR_InstallationCheck messages applied cleanly. third_party: nuked-opl3-fast 1.8-fast.4,
+  win98 opl3.c 267ec68, uCDD 0.9.5-a4, SHSUCDX 3.10, CDSET TXTs, mkcdset.sh; rigs cards, cdtools, opl3latch,
+  mpu401eval, w98dbg/run.sh.
+- CF audit (CF now reaches real-mode callers): the AWE line has no RM handler of its own (same 7
+  DPMI_InstallRealModeISR as NUKED); INT 2Dh: CF set only on purpose (01h/02h options size mismatch, 06h no capture,
+  07h MIDI switch error); AWE's 04h AWEM= clears CF; AL=00 leaves the caller's flags (as before). Tool readers
+  (MIDPLAY, SBSET, MENU, SBDIAG) memset their regs (CF=0 in). Verified: q.sh re-run, MENU /STATUS, MIDPLAY found.
+- Builds: DOS DJGPP v3.4 (gcc 12.2) clean; CD set (mkcdset.sh) UCDD.EXE/SHSUCDX.COM md5 = NUKED beta.135 zip's;
+  Win98 EXE-only (apt mingw 13-win32, munt 91d2205, nopl3 + sbemu-src/sbemu -> win98/third_party, build-deps x2,
+  NODRV=1 buildall.sh): imports = awe.7 EXEs. SC55W.VXD, SC55MIDI.DRV, NUKEDJOY.VXD = awe.7 files (VxD /VER: awe.7).
+- Tests (QEMU unless said): cards.sh 2x ES1370 + AC97 (audiodev=snd): /SCL 3 cards, /SC:2 = ES1370 00:05, /SC:3 /AWE:620
+  = AC97 + AWE start line, /SC:9 "No supported soundcard found!" quits; iftest IF=0 0/256 (CF=1 255 = awe.7; NUKED
+  beta.135 256); gamecap miles 3280, rm 3280, duke 4866 PASS; midawe/q.sh with the user's C:\SC55 (UFULL=): first
+  load AWE line "620, 28672 KB RAM, ROM: ROMS\awe32.raw" = awe.7, MIDPLAY "found" + "Synth: the AWE32 itself";
+  SC55 x2 + SBEMU /AWEMPU:GM re-run: "SBEMU is active", Current settings, no "Failed"; MENU /STATUS SYNTH=AWE AWE=620
+  AWEM=ON; cdrig.sh hdpmi + jemm PASS; thirdparty/jemm.sh PASS; win98/test dbgtest, routetest, awehand, dmatest,
+  mputest PASS.
+- Win98 (QEMU store-w98qi-qemu acpi, w98dbg/run.sh "main awe", new vs awe.7 zip): every check the same on both (main 16
+  ok + COM1 claim/refuse; awe 9 ok, PASS); DOSTEST.LOG equal but one DMA count sample (11708 vs 11704), MPUINT.LOG equal.
+- 86Box P2B-LS PII-450 smoke86.sh IDLEMTR alternated x3: awe.7 1634583/1612012 x3, new 1634543/1634532 x2 +
+  1634543/1611973 = -0.002 % (no slowdown). cpu86.sh OPTS=/AWE:620 PORTS="24E 24E 301 301 620 620" (55 ms ticks, DSP/MPU/
+  EMU8000): o1 157/154/185, n1 156/153/184, o2 156/153/184, n2 154/154/185 = equal (AWE % not up). q.sh ENG=86box
+  /AWEMPU:GM MIDPLAY 01.MID with the user's C:\SC55: -20..-22 dB both builds (lev.py, same steps).
+- Zip = awe.7 zip + testrig/awe98/mkrel.py (DOS EXEs via rezip.py, README.TXT, HWTEST, Win98 EXEs + SOURCE.ZIP; VXD/
+  DRV/JOY copied from the awe.7 zip into win98/out) + testrig/cdtools/rezipcd.py (CDSET, UCDDSRC.ZIP).
+- Test downloads: DJGPP v3.4 (andrewwutw) /opt/djgpp, OW v2 snapshot /opt/ow (w98dbg helpers DOSTEST/MPUINT),
+  munt libmt32emu_2_8_6, pbatard/rufus; stores dos71 personal (+ user-sc55 7z) 86rig 86box-roms w98qi-qemu w98qi-86box.
+- Next: HWTEST top item (D810 + P5PE-VM); then the AWE-only prompts (MIDPLAY /AWEMPU:0 warning, GM backup search).
+
 ## beta.134-awe.7 (2026-11-29, Win98 AWE mute session): AWE32 in a Win98 DOS box muted after a pause (RELEASED)
 - Asked: Win98 DOS box + AWE32, after skipping songs / going back and forth playback goes mute (no notes) while the DOS
   program keeps writing the EMU8000. Log priavte pending/awe-w98-mute/dbg-20261128-233235.log: VXD awe ports 5-13k/s,

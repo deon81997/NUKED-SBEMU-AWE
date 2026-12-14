@@ -91,3 +91,8 @@ void be_probe(int ch, uint32_t *pitch, uint32_t *vol, uint32_t *cut, uint32_t *a
     *pitch = v->cpf_curr_pitch; *vol = v->cvcf_curr_volume; *cut = v->cvcf_curr_filt_ctoff;
     *addr = v->addr.int_address & 0xFFFFFF;
 }
+
+/* harness options that only our engine has (AWE Control, beta.134-awe.4): no-ops for 86Box */
+void emu8k_set_fx_type(int reverb, int chorus) { (void) reverb; (void) chorus; }
+void emu8k_set_fx_level(int reverb, int chorus) { (void) reverb; (void) chorus; }
+void emu8k_set_eq(int bass, int treble) { (void) bass; (void) treble; }

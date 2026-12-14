@@ -5,6 +5,7 @@
 - [[Windows 98]]
 - [[Sound Cards]]
 - [[Synths]]
+- [[How It Works]]
 - [[AWE32 and AWE64]]
 - [[USB]]
 - [[CD Images]]

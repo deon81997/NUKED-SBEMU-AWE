@@ -63,6 +63,7 @@ The same, step by step and with the why: [[Quick Start]] for DOS, [[Windows 98]]
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-win98.gif" width="32" alt="*"> | [[Windows 98]] | sound in DOS boxes, the "NUKED SB-EMU" MIDI device, the tray icon |
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-speaker.gif" width="32" alt="*"> | [[Sound Cards]] | every PCI chip SBEMU can drive, and the Audigy's digital out |
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-sc55.gif" width="32" alt="*"> | [[Synths]] | SC-55, MT-32, SoundFonts, USB MIDI, switching between them |
+| <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-tower.gif" width="32" alt="*"> | [[How It Works]] | what's inside: diagrams of every part and how they fit together |
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-mt32.gif" width="32" alt="*"> | [[AWE32 and AWE64]] | the EMU8000: turning it on, the ROM, the switches, Windows 98 |
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-gamepad.gif" width="32" alt="*"> | [[USB]] | pads, keyboard, mouse and USB sticks in plain DOS |
 | <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/icon-disc.gif" width="32" alt="*"> | [[CD Images]] | the virtual CD drive and CD music |

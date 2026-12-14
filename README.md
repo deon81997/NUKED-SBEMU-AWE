@@ -104,6 +104,8 @@
 ## <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture> What's New <picture><img src="docs/90s/star.gif" width="28" alt="*"></picture>
 <picture><img src="docs/90s/vox-sec-tv.gif" width="140" align="right" alt=""></picture>
 
+<picture><img src="docs/90s/new.gif" alt="NEW!"></picture> **12/14/2026: beta.135-awe.1.** **Everything from NUKED-SBEMU beta.135 and beta.135-w98.1 on the AWE line.** If your PC has two sound cards that use the same driver (two Ensoniq cards, two AC'97 chips, two Audigys, onboard HD Audio plus an HD Audio card), `SBEMU /SCL` now lists both and `/SC:N` picks the one you want; before, only the first one was ever found. Error messages are right now (for example `/MOUT` to a USB MIDI device that is not there), and running a different SBEMU version over a loaded one tells you to reboot; running SBEMU again with the AWE32 on (`/AWEMPU:GM`, AWE Control settings) and MIDPLAY's "AWE32 itself" work as before. The Nuked OPL3 core gets upstream's December left/right latch fix in DOS (`/FMCORE:1`) and in Windows 98 (`SC55W.EXE`); you will not hear a difference. The CD tools are now uCDD 0.9.5-a4 and SHSUCDX 3.10, built from source; nothing changes in how CDs work. AWE32 sound and CPU use are unchanged; `SC55W.VXD`, `SC55MIDI.DRV` and `NUKEDJOY.VXD` are the beta.134-awe.7 files.
+
 <picture><img src="docs/90s/new.gif" alt="NEW!"></picture> **11/29/2026: beta.134-awe.7.** **AWE32 music in a Windows 98 DOS box no longer goes mute after a pause.** When a DOS player went quiet for more than 10 s (between songs, paused, skipping), the AWE32 MIDI Synth took the EMU8000 back and reset it; the player went on without setting its voices up again, so every note after that was silent while it kept writing the chip. Now Windows only takes the chip from an idle DOS box when a Windows program actually plays MIDI, and it keeps the DOS box's chip exactly as it was and gives it back on the next DOS write. Tested in a Windows 98 VM: before, every note after a 13 s pause was silent; now all notes play at the same level. Duke 3D AWE32 music is unchanged.
 
 <picture><img src="docs/90s/new.gif" alt="NEW!"></picture> **11/29/2026: beta.134-awe.6.** **MIDPLAY with the AWE32 MIDI checked.** MIDPLAY with "MPU-401 also plays = AWE32 itself" (`/AWEMPU:GM|GS|MT32`) was tested in pure DOS on 86Box and QEMU with Creative's SYNTHGM/GS/MT.SBK: start, file explorer, skipping songs, 3D view, SBEMU run again up to 10 times - all play (beta.134-awe.3 and older hung after a second SC55.BAT). MIDPLAY now says "Synth: the AWE32 itself" when it starts, notes when a game still holds the AWE32 chip, and on a failure prints SBEMU's own status line for the bug report (HWTEST).
@@ -588,7 +590,7 @@ something breaks please [sign my guestbook](#-sign-my-guestbook-) and tell me!
 <details>
 <summary><b>&gt;&gt; Virtual CD drive and CD music &lt;&lt;</b></summary>
 
-- <picture><img src="docs/90s/ball-red.gif" width="14" alt="o"></picture> Mounts `.ISO`, `.CUE/.BIN` (raw or 2048-byte) and multi-disc games on drive **M:** (uCDD 0.9.5-a3 + SHSUCDX 3.09, both built from source)
+- <picture><img src="docs/90s/ball-red.gif" width="14" alt="o"></picture> Mounts `.ISO`, `.CUE/.BIN` (raw or 2048-byte) and multi-disc games on drive **M:** (uCDD 0.9.5-a4 + SHSUCDX 3.10, both built from source)
 - <picture><img src="docs/90s/ball-blue.gif" width="14" alt="o"></picture> **M: is the first CD drive**, even when a real CD-ROM drive is there too, so games find the disc instead of your empty drive
 - <picture><img src="docs/90s/ball-green.gif" width="14" alt="o"></picture> **The drive plays CD music by itself** like a real one: play, pause, resume, track time, "busy" until the track ends, PREGAP in CUE sheets
 - <picture><img src="docs/90s/ball-gold.gif" width="14" alt="o"></picture> **CD music played through your sound card**, mixed with the game, with the normal `SC55.BAT` / `SC55JEM.BAT` (volume in SETTINGS)
@@ -1354,7 +1356,7 @@ sc55-pack/
 ├── sc55/                 SC-55 engine around Nuked-SC55
 ├── awe/synth/            EMU8000 (AWE32 / AWE64) wavetable engine
 ├── upstream/Nuked-SC55   Nuked-SC55 backend (jcmoyer fork) with this pack's bit-exact speed-ups
-├── third_party/          Munt mt32emu 2.8.6, Nuked OPL3-fast 1.8-fast.3
+├── third_party/          Munt mt32emu 2.8.6, Nuked OPL3-fast 1.8-fast.4
 ├── tools/                DOS programs (menu, settings, GAMETEST, MIDPLAY, CD images...) + text UI
 ├── win98/                Windows 98 part: vxd/, helper/, mididrv/, compat/
 ├── pack/                 the pack's batch files and guides
@@ -1417,8 +1419,8 @@ The whole thing is **GPL-2.0-or-later** ([`COPYING`](sc55-pack/COPYING)).
 | HDPMI32i, HDPMI16I | **Japheth (Andreas Grech)** ([HX](https://github.com/Baron-von-Riedesel/HX)); port-trap API and IOPL0 build by **crazii** ([crazii/HX](https://github.com/crazii/HX)); HDPMI16I built from crazii/HX with a two-line patch ([notes](sc55-pack/third_party/hdpmi16/README.TXT)) | freeware, source available |
 | JEMMEX, JEMM386, JLOAD, QPIEMU | **Japheth** ([Jemm](https://github.com/Baron-von-Riedesel/Jemm)) | see `JEMMLIC.TXT` |
 | Write-combining MTRR rules (WCSET, SBEMU /VWC; used as a reference, no code taken) | **LordOfMice** ([MSR/MTRR tools](https://github.com/LordOfMice/Tools)) | - |
-| μCDD 0.9.5-a3 | **[vorvek](https://github.com/vorvek/uCDD)**; built from source with this pack's CD-audio part and SBEMU link ([`third_party/ucdd`](sc55-pack/third_party/ucdd)) | GPL-3.0 |
-| SHSUCDX 3.09 | **Jason Hood** ([shsucd](https://github.com/adoxa/shsucd)), from v1.4b by **John McCoy**; built from source with a new `/P` option ([`third_party/shsucdx`](sc55-pack/third_party/shsucdx)) | zlib-style, see its LICENSE |
+| μCDD 0.9.5-a4 | **[vorvek](https://github.com/vorvek/uCDD)**; built from source with this pack's CD-audio part and SBEMU link ([`third_party/ucdd`](sc55-pack/third_party/ucdd)) | GPL-3.0 |
+| SHSUCDX 3.10 | **Jason Hood** ([shsucd](https://github.com/adoxa/shsucd)), from v1.4b by **John McCoy**; built from source with a new `/P` option ([`third_party/shsucdx`](sc55-pack/third_party/shsucdx)) | zlib-style, see its LICENSE |
 | XCDROM | **Jack R. Ellis** | GPL, source in the zip |
 | [CuteMouse](https://cutemouse.sourceforge.net/) 2.1b4 | **Nagy Daniel**, **Arkady V. Belousov**, 2.1 betas by **Eric Auer**, and contributors | GPL-2.0, source in the zip |
 </details>

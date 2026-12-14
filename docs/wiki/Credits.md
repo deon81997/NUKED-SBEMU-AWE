@@ -41,8 +41,8 @@ test PCs, the docs and Port 220. My part was the ideas, the direction and the te
 | HDPMI32i, HDPMI16I | **Japheth (Andreas Grech)** ([HX](https://github.com/Baron-von-Riedesel/HX)); port-trap API and IOPL0 build by **crazii** | free |
 | JEMMEX, JEMM386, JLOAD, QPIEMU | **Japheth** ([Jemm](https://github.com/Baron-von-Riedesel/Jemm)) | see JEMMLIC.TXT |
 | Write-combining MTRR rules (reference only) | **LordOfMice** ([MSR/MTRR tools](https://github.com/LordOfMice/Tools)) | - |
-| uCDD 0.9.5-a3 | **[vorvek](https://github.com/vorvek/uCDD)**, with this pack's CD-audio part and SBEMU link | GPL-3.0 |
-| SHSUCDX 3.09 | **Jason Hood** ([shsucd](https://github.com/adoxa/shsucd)), from v1.4b by **John McCoy**; new `/P` option | zlib-style |
+| uCDD 0.9.5-a4 | **[vorvek](https://github.com/vorvek/uCDD)**, with this pack's CD-audio part and SBEMU link | GPL-3.0 |
+| SHSUCDX 3.10 | **Jason Hood** ([shsucd](https://github.com/adoxa/shsucd)), from v1.4b by **John McCoy**; new `/P` option | zlib-style |
 | XCDROM | **Jack R. Ellis** | GPL |
 | [CuteMouse](https://cutemouse.sourceforge.net/) 2.1b4 | **Nagy Daniel**, **Arkady V. Belousov**, **Eric Auer** and contributors | GPL-2.0 |
 

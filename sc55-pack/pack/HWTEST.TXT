@@ -1,6 +1,22 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.134-awe.7)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.135-awe.1)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.135-awe.1 NUKED beta.135 on the AWE line, D810 AND P5PE-VM:
+    1. SBEMU /SCL: lists your cards as beta.134-awe.7 did (one line per
+       card). SC55.BAT loads and Duke 3D with AWE32 music plays 5 minutes.
+    2. Run SBEMU again (e.g. SBEMU /AWEMPU:GM, then SBEMU /VOL:7): it says
+       "SBEMU is active" and changes the setting; MENU's top line still shows
+       AWE32; MIDPLAY C:\MIDI\x.MID says "found" + "Synth: the AWE32 itself"
+       and plays.
+    3. P5PE-VM (Audigy + onboard AC'97): /SC:1 and /SC:2 each give sound
+       (AWE32 music too); /SPDIF:1 still switches the Audigy jack.
+    4. Windows 98 DOS box: SC55W /VER says beta.135-awe.1 for the EXEs
+       (SC55W.VXD stays beta.134-awe.7). Duke 3D AWE32 music 5 minutes in a
+       DOS box: as before.
+    5. CD: CDON, mount a CUE/BIN game with CD-Audio, play 2 minutes with
+       music; UCDD says 0.9.5-a4-NUKED, SHSUCDX says 3.10.
+    Send: pass/fail per step, which PC, SBEMU /SCL output.
 
 [ ] beta.134-awe.7 AWE32 music no longer goes mute in a Win98 DOS box (D810,
     then P5PE-VM), AWE32 on (/AWE:620), Settings > AWE32 MIDI Synth on:

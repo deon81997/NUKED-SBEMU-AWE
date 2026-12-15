@@ -39,13 +39,17 @@ between notes, i.e. the reverb that remains).
 | | rests dB | -9.53 | -13.75 | **-10.14** |
 | | dyn. range dB | 12.87 | 14.74 | **11.95** |
 | Descent AWE32 (p20d) | L/R corr | 0.65 | 0.63 | 0.60 (dry 0.61) |
-| | side dB | -6.74 | -6.29 | -5.93 (dry -6.08) |
-| | rests dB | -10.49 | -11.64 | **-10.55** |
+| | side dB | -6.74 | -6.27 | -5.93 (dry -6.07) |
+| | rests dB | -10.49 | -11.51 | **-10.25** |
+| | dyn. range dB | 9.06 | 11.61 | **10.99** |
 | Descent AWE64 Gold (p15d) | L/R corr | 0.65 | 0.63 | 0.60 (dry 0.61) |
-| | side dB | -6.67 | -6.30 | -5.93 (dry -6.09) |
-| | rests dB | -10.32 | -11.19 | **-10.37** |
+| | side dB | -6.67 | -6.28 | -5.93 (dry -6.08) |
+| | rests dB | -10.32 | -10.99 | **-10.06** |
+| | dyn. range dB | 9.05 | 11.61 | **10.99** |
 
-Seen on BOTH cards and BOTH drivers: the reverb between notes (rests) was 0.9-4.2 dB too low, now within 0.06-0.6 dB.
+Seen on BOTH cards and BOTH drivers: the reverb between notes (rests) was 0.7-4.2 dB too low, now within 0.06-0.6 dB.
+Descent rows use the fixed capture replay (below); the first numbers (before the fix) said the same: rests old
+-11.64 / -11.19, new -10.55 / -10.37.
 Duke width: closer on both cards. Descent width: our DRY mix is already wider than the cards (0.61 vs 0.65, a pan
 matter, not the reverb); the new reverb adds 0.01 more (old 0.02 less). Dynamic range disagrees between cards (p20 old
 closer, p15 new closer): not used.
@@ -69,6 +73,17 @@ real 0.33-0.58, old 0.99, new 0.09-0.31 - the decay and spectrum are therefore t
 measurement), not ours. Per preset (test/fxspec.py, t12 note, send FF): T20 1.27 / 1.63 / 1.84 / 1.89 / 1.72 / 1.89 s
 (Room 1-3, Hall 1-2, Plate), tail L/R 0.19-0.24, Delay T20 0.90 s, Panning Delay 1.40 s. Only Hall 2 (both games:
 AWEUTIL default) is heard in the KITR clips; the other presets follow 86Box's fit untested against a real card.
+
+## Found on the way: Descent "screeching" = capture replay artifact (user listening check, 12/15)
+The user heard random screeches in the Descent A/B clips. They were in old, new and dry alike (2.5-9 kHz bursts: 27 in
+28 s vs 10-13 on the real cards) and 86Box's EMU8000 replays the capture the same way: HMI's driver writes CCCA (start
+address) as two OUTs, low word first; under QEMU the OUTs are ~20 us apart, the replay rendered a sample in between with
+(new low | old high) = past the new loop end, the voice wrapped by one loop length and then got the new high word: the
+note started ~1900 words early in another ROM sample (e.g. floor tom from inside "gunshot": a 2.9 kHz squeal). 950 of
+5763 note starts (16 %) were wrong. Fix (test/harness.c replay only): no render between the low and high half of a
+dword write < 1 ms apart. After: 0 wrong starts, bursts 12 dry / 8 new. Engine unchanged. On a real PC the two OUTs
+are ~1 us apart, so SBEMU (writes applied in the trap, render in the ISR) and a real card would hit this only when an IRQ
+lands between them - open item, not a reverb matter; Duke (MIDI path) is unaffected.
 
 ## Decisions
 - Chorus not changed. 86Box master's measured chorus differs from ours (LFO rate HWCF5 x 44100 / 2^24 Hz: Chorus 1
@@ -103,6 +118,7 @@ AWEUTIL default) is heard in the KITR clips; the other presets follow 86Box's fi
 - awe/synth/test/fetch_build.sh: 86Box pinned to 82ec4c0 (master moved to snd_worker.h; the sed patch failed).
 - awe/synth/test/ref86box/glue.c: no-op emu8k_set_fx_type / fx_level / set_eq stubs (harness_ref link broke before).
 - awe/synth/test/run_tests.sh: reverb checked by fxspec.py (dry renders), fxcmp.py informational.
+- awe/synth/test/harness.c: -s replay keeps a dword write's two halves together (see above).
 - New: testrig/awe/revfit.py, irm.py, hmp2mid.py, qrec.sh, qmemrec.py.
 
 ## HANDOFF text (paste)

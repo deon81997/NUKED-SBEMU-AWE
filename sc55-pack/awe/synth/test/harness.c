@@ -193,13 +193,20 @@ static int replay(const char *path, int ram_kb, const char *rom, int solo, doubl
     if (!f || fread(h, 1, 16, f) != 16 || memcmp(h, "AWEREC1", 8)) { fprintf(stderr, "%s: not an AWEREC1 file\n", path); return 1; }
     memcpy(&hz, h + 8, 4); memcpy(&n, h + 12, 4);
     if (be_init(ram_kb, rom)) return 1;
+    int lo_pend = 0;   /* last op wrote the low half of a dword register (Data0 / Data1): no render before its high half */
     for (i = 0; i < n && fread(r, 1, 8, f) == 8; i++) {
         uint32_t t; uint16_t off, val; long fr;
         memcpy(&t, r, 4); memcpy(&off, r + 4, 2); memcpy(&val, r + 6, 2);
         if (!i) t0 = t;
         fr = (long) ((double) (uint32_t) (t - t0) * out_rate / hz);   /* output frames (-r) */
         if (secs > 0 && fr > secs * out_rate) break;
-        if (fr > wav_frames) render_probed(fr - wav_frames);
+        /* A capture made under emulation (QEMU) stretches the gap between the two OUTs of a dword write to ~20 us, about
+         * one sample: rendering in between runs the voice on (new low | old high) - e.g. CCCA past the new loop end,
+         * wrapped by one loop length = a squeal from the wrong ROM region (Descent capture: 27 bursts in 28 s). On a
+         * real PC the two OUTs are ~1 us apart. */
+        if (fr > wav_frames && !(lo_pend && off == (0x8000 | (lo_pend + 2)) && fr - wav_frames < out_rate / 1000))
+            render_probed(fr - wav_frames);
+        lo_pend = (off == 0x8000 || off == 0x8400) ? (off & 0x7FFF) : 0;
         if (off & 0x8000) {
             off &= 0x7FFF;
             if (off == 0x802) ptr = val;

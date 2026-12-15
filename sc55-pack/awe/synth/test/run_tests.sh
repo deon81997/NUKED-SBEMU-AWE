@@ -41,6 +41,9 @@ PY
     cmp -s "$W/ours/t08_$f.wav" "$W/ours/t08_rom.wav" && echo "ROM as $f: identical" || { echo "FAIL ROM as $f"; fail=1; }
   done
 fi
+# CCCA written in two halves with a render between (HMI / Descent under SBEMU's sound interrupt): starts at the new address
+c=$("$W/harness" -q -o "$W/ours/t15_cccasplit.wav" "$T/scripts/t15_cccasplit.awe" | sed -n 's/^CCCA 0 = 0x//p')
+case "$c" in 002000*) echo "t15_cccasplit: CCCA $c ok" ;; *) echo "FAIL t15_cccasplit: CCCA $c (expected 002000xx)"; fail=1 ;; esac
 cmp -s "$W/ours/t11_reads.txt" "$W/ref/t11_reads.txt" || { echo "FAIL register read-back differs from 86Box"; diff "$W/ours/t11_reads.txt" "$W/ref/t11_reads.txt"; fail=1; }
 if [ -f "$AWEROM" ]; then   # SDK drivers (Duke 3D, Descent): power-on read-backs as after AWEUTIL /S, live VTFT
   python3 -I - "$W/ours/t14_sdk.txt" <<'PY' || fail=1

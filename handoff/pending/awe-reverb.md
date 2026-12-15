@@ -74,16 +74,20 @@ measurement), not ours. Per preset (test/fxspec.py, t12 note, send FF): T20 1.27
 (Room 1-3, Hall 1-2, Plate), tail L/R 0.19-0.24, Delay T20 0.90 s, Panning Delay 1.40 s. Only Hall 2 (both games:
 AWEUTIL default) is heard in the KITR clips; the other presets follow 86Box's fit untested against a real card.
 
-## Found on the way: Descent "screeching" = capture replay artifact (user listening check, 12/15)
-The user heard random screeches in the Descent A/B clips. They were in old, new and dry alike (2.5-9 kHz bursts: 27 in
-28 s vs 10-13 on the real cards) and 86Box's EMU8000 replays the capture the same way: HMI's driver writes CCCA (start
-address) as two OUTs, low word first; under QEMU the OUTs are ~20 us apart, the replay rendered a sample in between with
-(new low | old high) = past the new loop end, the voice wrapped by one loop length and then got the new high word: the
-note started ~1900 words early in another ROM sample (e.g. floor tom from inside "gunshot": a 2.9 kHz squeal). 950 of
-5763 note starts (16 %) were wrong. Fix (test/harness.c replay only): no render between the low and high half of a
-dword write < 1 ms apart. After: 0 wrong starts, bursts 12 dry / 8 new. Engine unchanged. On a real PC the two OUTs
-are ~1 us apart, so SBEMU (writes applied in the trap, render in the ISR) and a real card would hit this only when an IRQ
-lands between them - open item, not a reverb matter; Duke (MIDI path) is unaffected.
+## Found on the way: Descent "screeching" - not reverb: a CCCA half-write race (fixed in the engine)
+The user heard random screeches in the Descent A/B clips, in old, new and dry alike (2.5-9 kHz bursts: 27 in 28 s vs
+10-13 on the real cards); 86Box's EMU8000 does the same with the capture. HMI's driver writes CCCA (start address) as
+two OUTs, low word first. If a render runs between them, the voice plays (new low | old high) - usually past the new
+loop end - wraps down by a loop length per sample, then gets the new high word: the note starts ~1900 words early in
+another ROM sample (floor tom from inside "gunshot" = 2.9 kHz squeal). In the QEMU capture 950 of 5763 note starts
+(16 %) were wrong. Under SBEMU the same happens whenever the sound interrupt (up to 512 frames per call) lands between
+the two trapped OUTs - each trap is slow, so not rare with ~35 notes/s.
+Fix (emu8k.c emu8k_io_write, not the fx part): the CCCA low word is held and the address taken with its high word;
+any other port access (or a state save) applies a lone low word first, as before. test/harness.c -s also keeps a
+dword's halves together (clean A/B renders). Checks: t15_cccasplit.awe (run_tests.sh) CCCA 0x200001 (old engine
+0x2012C1); capture replayed WITH a render between every pair of halves: 0 of 5763 wrong starts; all 29 harness
+scripts, Duke GRABBAG and the Descent capture byte-identical to before; awemidi_tests, ASan, awehand, DJGPP + mingw
+builds OK. Bursts after: 12 dry / 8 new (cards 10-13). No render-path change: no CPU cost.
 
 ## Decisions
 - Chorus not changed. 86Box master's measured chorus differs from ours (LFO rate HWCF5 x 44100 / 2^24 Hz: Chorus 1
@@ -119,6 +123,8 @@ lands between them - open item, not a reverb matter; Duke (MIDI path) is unaffec
 - awe/synth/test/ref86box/glue.c: no-op emu8k_set_fx_type / fx_level / set_eq stubs (harness_ref link broke before).
 - awe/synth/test/run_tests.sh: reverb checked by fxspec.py (dry renders), fxcmp.py informational.
 - awe/synth/test/harness.c: -s replay keeps a dword write's two halves together (see above).
+- awe/synth/emu8k.c outside fx_*: emu8k_io_write / emu8k_io_read / state save + init: CCCA low word held until its
+  high word (the screech fix above); new test/scripts/t15_cccasplit.awe + its check in run_tests.sh.
 - New: testrig/awe/revfit.py, irm.py, hmp2mid.py, qrec.sh, qmemrec.py.
 
 ## HANDOFF text (paste)
@@ -126,7 +132,8 @@ lands between them - open item, not a reverb matter; Duke (MIDI path) is unaffec
 - AWE reverb now follows a real AWE32 (86Box master's line-out fit, "AWE32Emu"): stereo rooms with early reflections
   per Creative preset, Delay / Panning Delay as echoes. Checked against KITR's AWE32 + AWE64 Gold recordings of Duke 3D
   and Descent: the reverb between notes was 0.9-4.2 dB too low, now within 0.6 dB on all four clips; Duke's stereo
-  width now matches (L/R corr 0.76-0.78 vs cards 0.74, old 0.91-0.93). Rooms run at 22.05 kHz: +0.85 % CPU of a
+  width now matches (L/R corr 0.76-0.78 vs cards 0.74, old 0.91-0.93). Also fixed: random squeals in HMI games
+  (Descent) when SBEMU's sound interrupt landed between the two halves of a note's start-address write. Rooms run at 22.05 kHz: +0.85 % CPU of a
   PII-450 with Duke music (callgrind). Dry (/AWEFX:0) byte-identical. Chorus unchanged (open: 86Box's measured chorus
   is faster and shallower, KITR can't tell).
 
@@ -134,7 +141,8 @@ lands between them - open item, not a reverb matter; Duke (MIDI path) is unaffec
 - D810: Duke 3D (AWE32 music, SBEMU /AWE), E1L1 30 s with /AWEFX:1 on the new build, then the previous build: the new
   reverb is wider and longer (less "dry in the middle"); no crackle, no hiss in pauses, silence after quitting.
   SBDIAG AWE % old / new.
-- P5PE-VM: Descent level 1 music 60 s, new vs previous build: reverb audible between notes, no clicks; SBDIAG AWE %
+- P5PE-VM: Descent level 1 music 60 s, new vs previous build: reverb audible between notes, no clicks, and no
+  random squeals / screeches (the previous build can squeal on drum notes: CCCA race); SBDIAG AWE %
   old / new; /AWEFX:0 sounds the same on both builds.
 - A/B listening (either PC or headphones): ab-awe-reverb/*.wav from the chat - for Duke and Descent: 1 real AWE32,
   2 real AWE64 Gold, 3 ours old, 4 ours new (same passage, same loudness). Is 4 closer to 1/2 than 3?

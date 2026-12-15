@@ -78,6 +78,8 @@ typedef struct {
     uint16_t init1[32], init2[32], init3[32], init4[32];
     uint16_t wc;
     int      cur_reg, cur_ch, rnd;
+    int      ccca_lo_ch;                 /* CCCA low word written, high word not yet (-1 = none): see emu8k_io_write */
+    uint16_t ccca_lo;
     /* output resampler */
     int16_t  ob[BLOCK * 2];
     int      ob_len, ob_pos;
@@ -1320,10 +1322,32 @@ static uint32_t raw1(int r, int ch) /* side-effect-free dword value */
     }
 }
 
+/* CCCA (start / current address) is written low word first, then high word. Applied word by word (as 86Box), a
+ * render between the two (SBEMU's sound interrupt landing between the two OUTs) runs the voice on (new low | old high):
+ * usually past the new loop end, so the voice wraps by a loop length and the note starts ~2000 words early in another
+ * ROM sample - a squeal (Descent / HMI: 16 % of notes in a QEMU capture). The low word is therefore held and the
+ * address taken when its high word arrives; any other access first applies a lone low word, as before. */
+static void ccca_flush(void)
+{
+    if (E.ccca_lo_ch >= 0) {
+        int ch = E.ccca_lo_ch;
+        E.ccca_lo_ch = -1;
+        emu8k_write(EMU8K_CCCA, ch, (raw1(0, ch) & 0xFFFF0000u) | E.ccca_lo);
+    }
+}
+
 void emu8k_io_write(int off, uint16_t val)
 {
     int r = E.cur_reg, ch = E.cur_ch;
     uint32_t d;
+    if (E.ccca_lo_ch >= 0) {
+        if ((off & 0xC02) == 0x402 && r == 0 && ch == E.ccca_lo_ch) {   /* its high word: both at once */
+            E.ccca_lo_ch = -1;
+            emu8k_write(EMU8K_CCCA, ch, ((uint32_t) val << 16) | E.ccca_lo);
+            return;
+        }
+        ccca_flush();
+    }
     switch (off & 0xC02) {
     case 0x802: /* pointer: bits 0-4 channel, 5-7 register */
         E.cur_ch  = val & 31;
@@ -1338,6 +1362,7 @@ void emu8k_io_write(int off, uint16_t val)
         return;
     case 0x400:
     case 0x402:
+        if (r == 0 && !(off & 2)) { E.ccca_lo_ch = ch; E.ccca_lo = val; return; }   /* CCCA low word: held */
         if (is_dword1(r, ch)) {
             d = raw1(r, ch);
             if (off & 2) {
@@ -1361,6 +1386,7 @@ uint16_t emu8k_io_read(int off)
 {
     int r = E.cur_reg, ch = E.cur_ch;
     uint32_t d;
+    ccca_flush();
     switch (off & 0xC02) {
     case 0x802: /* high byte varies: Impulse Tracker / OpenCP detection */
         E.rnd = (E.rnd + 1) & 0x1F;
@@ -1459,6 +1485,7 @@ unsigned emu8k_state_size(void) { return sizeof(emu8k_state_t); }
 void emu8k_state_save(void *buf)
 {
     emu8k_state_t *s = (emu8k_state_t *) buf;
+    ccca_flush();   /* a held CCCA low word goes into the state */
     memcpy(s->v, E.v, sizeof s->v);
     s->smalr = E.smalr; s->smarr = E.smarr; s->smalw = E.smalw; s->smarw = E.smarw;
     s->smld_buf = E.smld_buf; s->smrd_buf = E.smrd_buf;
@@ -1478,7 +1505,7 @@ void emu8k_state_load(const void *buf)
     E.hwcf4 = s->hwcf4; E.hwcf5 = s->hwcf5; E.hwcf6 = s->hwcf6; E.hwcf7 = s->hwcf7;
     E.hwcf1 = s->hwcf1; E.hwcf2 = s->hwcf2; E.hwcf3 = s->hwcf3;
     memcpy(E.init1, s->init1, 64); memcpy(E.init2, s->init2, 64); memcpy(E.init3, s->init3, 64); memcpy(E.init4, s->init4, 64);
-    E.wc = s->wc; E.cur_reg = s->cur_reg; E.cur_ch = s->cur_ch;
+    E.wc = s->wc; E.cur_reg = s->cur_reg; E.cur_ch = s->cur_ch; E.ccca_lo_ch = -1;
     for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT1, ch, E.init1[ch]);   /* in this order: INIT2 needs INIT1's link type, */
     for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT2, ch, E.init2[ch]);   /* INIT4 ch 3 (depth) INIT3 ch 12 (delay) */
     for (ch = 0; ch < 32; ch++) fx_reg(EMU8K_INIT3, ch, E.init3[ch]);
@@ -1492,6 +1519,7 @@ static int init_with(int ram_kb, uint16_t *rom, uint16_t *ram)
     emu8k_close();
     build_tables();
     memset(&E, 0, sizeof(E));
+    E.ccca_lo_ch = -1;
     E.fx_off = fx_off_saved;
     E.tone_off = tone_off_saved;
     E.fx = fx_new();           /* no memory: plays dry */
@@ -1572,6 +1600,7 @@ void emu8k_close(void)
     free(E.fx);
     free(E.empty);
     memset(&E, 0, sizeof(E));
+    E.ccca_lo_ch = -1;
 }
 
 /* exposed to emu8k_rom.c */

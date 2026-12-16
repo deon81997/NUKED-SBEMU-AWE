@@ -204,9 +204,12 @@ rely on that: before, they found only 1-2 free voices and cut their own notes of
 
 **Reverb and chorus** (since beta.130-awe.4): all 8 reverb types (Room 1-3, Hall 1-2, Plate, Delay, Panning Delay) and
 all 8 chorus types (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay + FB), set up by the game or AWEUTIL the
-same way Creative's drivers do, with each voice's own send levels. The design follows 86Box's EMU8000 (GPL, credited)
-in integer code; every type matches 86Box within 40-54 dB, and Duke 3D's music gets the same reverb tail as 86Box's
-AWE64. Turn it off with `/AWEFX:0` (in Windows 98: Settings > AWE32).
+same way Creative's drivers do, with each voice's own send levels. The chorus follows 86Box's EMU8000 (GPL, credited)
+in integer code. Since beta.135-awe.2 the reverb follows 86Box's newer fit to a real AWE32's line out: Room, Hall and
+Plate are stereo rooms with early reflections (a wide tail, about 1.3-1.9 s), Delay and Panning Delay are real echoes.
+Checked against recordings of a real AWE32 and AWE64 Gold (Duke 3D and Descent, see below): the reverb you hear between
+notes was up to 4 dB too quiet and is now within 0.6 dB, and Duke's music is as wide as on the cards. The rooms run at
+half rate to save CPU (about 1 % of a Pentium II 450). Turn it off with `/AWEFX:0` (in Windows 98: Settings > AWE32).
 
 **Tone like the real cards** (since beta.131-awe.7): checked against recordings of a real AWE32 and AWE64 Gold
 (Karl's Retro Channel, Duke 3D and Descent through their own AWE32 drivers, lined up note for note). The output gets

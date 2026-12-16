@@ -608,9 +608,12 @@ CONTENTS
   +2.75 dB around 3.6 kHz like the cards, and at /K:22050 the top octave
   is filtered before halving the rate (no more grit folded down from
   11-22 kHz). Card models (CT2760 ... CT4330) sound the same within 1 dB,
-  so there is no per-model setting. Open: Duke 3D sounds wider on the
-  cards (maybe their Duke version). AWE settings (except /AWEFX and the
-  AWE Control ones below) only change when SBEMU is loaded again.
+  so there is no per-model setting. Reverb (beta.135-awe.2): stereo rooms
+  with early reflections after a real AWE32's line out, Delay presets as
+  real echoes; reverb between notes within 0.6 dB of the cards and Duke
+  3D as wide as on them (was the open "Duke sounds wider" item). AWE
+  settings (except /AWEFX and the AWE Control ones below) only change
+  when SBEMU is loaded again.
 
   AWE Control / AWEUTIL settings (beta.134-awe.4). On a real card you set
   these with Creative's AWE Control (Windows: Effect tab, Bass / Treble)

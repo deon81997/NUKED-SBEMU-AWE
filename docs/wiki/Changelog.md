@@ -14,6 +14,7 @@ Each AWE release is a main-line release (the number before `-awe`) plus the AWE3
 
 | Release | Date | What's new |
 |---|---|---|
+| [beta.135-awe.2](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.2-usb) | 2026-12-16 | AWE32 reverb like a real card (stereo rooms with early reflections, real echoes for the Delay presets; checked against real AWE32 / AWE64 Gold recordings of Duke 3D and Descent), and no more random squeals in Descent and other HMI games. Effects off sounds exactly as before; about 1 % more CPU. |
 | [beta.135-awe.1](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.1-usb) | 2026-12-14 | Main-line beta.135 + beta.135-w98.1 on the AWE line: two sound cards of the same kind (`/SCL`, `/SC:N`), right error messages (also when SBEMU runs again with the AWE32 on), the Nuked OPL3 latch fix in DOS and Windows 98, uCDD 0.9.5-a4 and SHSUCDX 3.10. AWE32 sound and CPU unchanged. |
 | [beta.134-awe.7](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.134-awe.7-usb) | 2026-11-29 | AWE32 music in a Windows 98 DOS box no longer goes mute after a pause: Windows only takes the EMU8000 from an idle DOS box when a Windows program plays MIDI, and gives it back untouched. |
 | [beta.134-awe.6](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.134-awe.6-usb) | 2026-11-29 | MIDPLAY with the AWE32 MIDI checked (86Box and QEMU, SBEMU run again up to 10 times); MIDPLAY says "Synth: the AWE32 itself" and prints SBEMU's status line on a failure. |

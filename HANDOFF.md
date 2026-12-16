@@ -1,3 +1,47 @@
+## beta.135-awe.2 (2026-12-16, merge round features-2026-12-14): card-fitted AWE reverb + Descent squeal fix (RELEASED)
+- Round: one topic, `wip/awe-reverb-2026-12-14` (5afb0de, merge-ready: yes), merged --no-ff onto main d746897
+  (beta.135-awe.1) as 07888a7, no conflicts (beta.135 touched no synth file).
+### awe-reverb (features-2026-12-14)
+- AWE reverb now follows a real AWE32 (86Box master's line-out fit "AWE32Emu", d986591 / 616801d3): per Creative
+  preset, Room 1-3 / Hall 1-2 / Plate = 17 early-reflection taps + 8 damped combs + 4 allpasses per channel (right
+  lines +23 samples), Delay / Panning Delay = echo trains (117 / 236 ms). The preset comes from the 28 INIT words
+  (>= 24 must match; none = AWEUTIL's Hall 2). Rooms run at 22.05 kHz (pre-emphasis, pair average, halved lines,
+  damping 0.4 x 86Box's d, [.5 1 .5] back up); integer Q12, rounding toward zero (tails decay to exact 0).
+  Only emu8k.c fx_*; awefx.h / emu8k.h / API unchanged. Chorus unchanged.
+- Checked against KITR Part 20 (AWE32) and Part 15 (AWE64 Gold) of Duke 3D (GRABBAG) and Descent level 1
+  (testrig/awe/kitrcmp.py): reverb between notes was 0.7-4.2 dB too low, now within 0.06-0.6 dB on all four clips;
+  Duke L/R corr 0.76 / 0.78 (cards 0.74, old 0.91 / 0.93), side -8.19 / -8.42 dB (cards -8.05 / -8.18, old -12).
+  Descent width is our dry pan (dry already 0.61 vs 0.65), not the reverb. Engine IR (irm.py, Hall 2): T20 0.40 ->
+  1.51 s, return -20.3 -> -5.9 dB, tail L/R 1.00 -> -0.03, first arrival 11.6-34 -> 0.2-1.5 ms. Other presets are
+  86Box's fit, untested against a real card (fxspec.py T20 1.27-1.89 s).
+- Descent squeals (heard in old, new and dry; not the reverb): HMI's driver writes CCCA as two OUTs, low word first;
+  a render between them (SBEMU's sound IRQ between two trapped OUTs) ran the voice on (new low | old high), wrapped it
+  by a loop length and started the note ~1900 words early in another ROM sample (16 % of note starts in the QEMU
+  capture). emu8k_io_write now holds the CCCA low word until its high word; any other access or a state save applies
+  a lone low word first. harness.c -s keeps a dword's halves together. t15_cccasplit.awe: CCCA 0x200001 (old
+  0x2012C1); render between every pair of halves: 0 of 5763 wrong starts; bursts 27 -> 8 in 28 s (cards 10-13).
+- Decisions: chorus left alone (86Box's measured chorus is faster/shallower; KITR can't tell, 0.01 corr effect);
+  reverb width blend rejected (Duke corr 0.88); wet level scaling and awemidi send rule unchanged.
+- Also touched: test/fetch_build.sh (86Box pin 82ec4c0), test/ref86box/glue.c (fx stubs), run_tests.sh (fxspec.py +
+  t15 check), harness.c; new testrig/awe/revfit.py, irm.py, hmp2mid.py, qrec.sh (QEMU capture), qmemrec.py.
+### Merge round checks (merged tree)
+- Builds: DJGPP v3.4 gcc 12.2 clean (18 exe/com, only the old tools/ warnings); Win98 build-deps x2 + NODRV=1
+  buildall: SC55WM/SC55W2/SC55W imports = awe.1 (chkimp same 269); SC55W.VXD, SC55MIDI.DRV, NUKEDJOY.VXD = awe.1 =
+  beta.134-awe.7 files (no win98/vxd, mididrv or joy change).
+- Host: awe/synth/test/run_tests.sh PASS (fxspec, t15, chorus vs 86Box 82ec4c0), awemidi_tests PASS, win98/test
+  awehand, dbgtest, routetest, dmatest, mputest (6194) PASS. On the branch: 29 harness scripts, Duke GRABBAG and the
+  Descent capture byte-identical before/after the CCCA fix; dry (/AWEFX:0) renders md5 old = new; ASan/UBSan clean;
+  callgrind +0.85 % of a PII-450 with Duke music.
+- 86Box P2B-LS PII-450 (MHZ=450, one run at a time), awe.1 zip vs merged: SC55LOG 0.47x real time / start-up
+  8.51 s both (SC-55 path unchanged); Duke AWE32 music 90 s SBDIAG (duke.sh himem): SBEMU 10 % / 11 % of the CPU,
+  "AWE32 needs 9 % / 10 %", ISR average 0.32 / 0.33 ms at 328 / 330 IRQ/s, longest AWE block 3.26 / 3.41 ms, game
+  ticks lost 0.0 % both (the "longest run 4.2 / 4.3 ms over one tick" note is there on both = not new). Same as the
+  branch run (+0.66 points ISR, +0.85 % callgrind): the cost the topic chat accepted; /AWEFX:0 turns it off.
+- Zip = awe.1 zip + testrig/awe98/mkrel.py (DOS EXEs, README.TXT, HWTEST, Win98 EXEs + SOURCE.ZIP; VXD/DRV/JOY copied
+  from the awe.1 zip into win98/out). CD set unchanged (no rezipcd).
+- Next: HWTEST top item (D810 Duke reverb A/B + SBDIAG; P5PE-VM Descent no squeals). Open: chorus model (needs a
+  real-card recording with clear chorus); presets other than Hall 2 against a real card.
+
 ## beta.135-awe.1 (2026-12-14, AWE sync session): NUKED-SBEMU beta.135 + beta.135-w98.1 on the AWE line (RELEASED)
 - Sync: `git diff --binary v1.0.0-beta.134-w98.1-usb v1.0.0-beta.135-w98.1-usb` (minus release/ handoff/ README.md
   HANDOFF.md docs/ HWTEST) | `git apply -3 --index` onto AWE main 9075bc7. Conflicts only: makefile/VERSION/nsbver.h

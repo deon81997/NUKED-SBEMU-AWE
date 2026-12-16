@@ -1,6 +1,20 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.135-awe.1)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.135-awe.2)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.135-awe.2 AWE32 reverb like a real card + Descent squeal fix
+    (keep the beta.135-awe.1 SBEMU.EXE next to it for A/B):
+    1. D810: Duke 3D with AWE32 music (SC55.BAT, AWE32 on), E1L1 30 s with
+       the reverb on (/AWEFX:1) on the new build, then on beta.135-awe.1:
+       the new reverb sounds wider and longer, no crackle, no hiss in
+       pauses, silence after quitting. SBDIAG: AWE32 % old / new.
+    2. P5PE-VM: Descent level 1 music 60 s, new vs beta.135-awe.1: reverb
+       heard between notes, no clicks, and NO random squeals/screeches on
+       drum notes (the old build can squeal). SBDIAG AWE32 % old / new.
+    3. Either PC: SBEMU /AWEFX:0 sounds the same on both builds.
+    4. Windows 98 DOS box: SC55W /VER says beta.135-awe.2 (SC55W.VXD stays
+       beta.134-awe.7); Duke 3D AWE32 music 2 minutes: reverb as in DOS.
+    Send: pass/fail per step, which PC, SBDIAG AWE32 % old/new.
 
 [ ] beta.135-awe.1 NUKED beta.135 on the AWE line, D810 AND P5PE-VM:
     1. SBEMU /SCL: lists your cards as beta.134-awe.7 did (one line per

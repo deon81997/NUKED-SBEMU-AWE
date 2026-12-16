@@ -31,7 +31,7 @@ test PCs, the docs and Port 220. My part was the ideas, the direction and the te
 | [TinySoundFont](https://github.com/schellingb/TinySoundFont) | **Bernhard Schelling**, after SFZero by Steve Folta | MIT |
 | SoundFont MPU-401 in SBEMU | **[Cacodemon345](https://github.com/Cacodemon345/VSBHDASF)** (VSBHDASF) | - |
 | USB host for pads, keyboard and mouse | written for this pack; UHCI / OHCI after [USBDDOS](https://github.com/crazii/USBDDOS) (**crazii**), xHCI bring-up after [xhci98](https://github.com/yeokm1/xhci98) (**Yeo Kheng Meng**), pad layout after Linux `xpad.c` | GPL-2.0 |
-| EMU8000 (AWE32) engine | written for this pack by **Claude**; register map and behaviour after [86Box](https://github.com/86Box/86Box)'s EMU8000 emulation (**the 86Box team**). The AWE ROM you bring: [86Box/roms](https://github.com/86box/roms) | GPL-2.0+ |
+| EMU8000 (AWE32) engine | written for this pack by **Claude**; register map and behaviour after [86Box](https://github.com/86Box/86Box)'s EMU8000 emulation (**the 86Box team**); reverb rooms after 86Box's measured fit of a real AWE32 ("AWE32Emu"). The AWE ROM you bring: [86Box/roms](https://github.com/86box/roms) | GPL-2.0+ |
 | Terminus font | **Dimitar Zhekov** | OFL-1.1 |
 
 ## Shipped in the zip

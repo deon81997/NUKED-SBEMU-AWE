@@ -65,6 +65,7 @@ In batch files use `:` instead of `,` inside a value (`SC55 /DBG:COM1:2`).
 | AWE32 | `/AWECHO` | 0-7 | 2 | chorus type (Chorus 1-4, Feedback, Flanger, Short Delay, Short Delay FB; 2 = Chorus 3) |
 | AWE32 | `/AWER`, `/AWEC` | 0-100 | 100 | reverb / chorus level, like AWEUTIL `/R:nnn` `/C:nnn` |
 | AWE32 | `/AWEBASS`, `/AWETREB` | -12 to 12 | 0 | bass / treble in dB, like AWE Control; 0 = flat, no CPU |
+| Digital | `/VSBLPF` | 0, 1 | 1 | sound effects at a lower rate than the card's (8-22 kHz, e.g. Descent, Duke) get a real low-pass like a Sound Blaster instead of harsh mirror images; about 2 % CPU on a 450 MHz PII at 11 kHz, none at the card's rate; 0 = as before |
 | CD | `/VCDA` | 0-400 | 0 (the launchers pass 100) | CD music from uCDD images, gain in % (0 = off) |
 | Card | `/CARDWD` | 0, 1, 2 | 2 | sound card interrupt watchdog (2 = auto: only on the ES1371) |
 | Video | `/VWC` | 0, 1 | 0 | write-combining for the VESA frame buffer while SBEMU is loaded (HIMEM or JEMM; not EMM386 / QEMM / Windows); **live** |

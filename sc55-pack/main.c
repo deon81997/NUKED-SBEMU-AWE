@@ -242,6 +242,7 @@ static BOOL MAIN_HookInt15(int joy)
 #include "sbemu/int21bin.h"
 #include "sbemu/usbredir.h"
 #include "sbemu/usbdisk.h"
+#include "sbemu/sblpf.h"
 #define MAIN_PADSTK 8
 static DPMI_REG MAIN_I21REG;
 static uint32_t MAIN_I21Lin;           /* the stub (its data bytes), 0 = not hooked */
@@ -1215,6 +1216,7 @@ struct MAIN_OPT
     "/AWEC", "With /AWE the chorus level 0-100 (AWEUTIL /C:nnn; 0 = no chorus, 100 = full)", 100, MAIN_SETCMD_BASE10,
     "/AWEBASS", "With /AWE the bass level -12..12 dB (AWE Control Bass Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
     "/AWETREB", "With /AWE the treble level -12..12 dB (AWE Control Treble Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
+    "/VSBLPF", "Sound effects played at a lower rate than the card's (8-22 kHz) get a real low-pass like a Sound Blaster's, instead of harsh mirror images (1=on, 0=off as before)", 1, MAIN_SETCMD_BASE10,
 #if SBEMU_PCSPEAKER
     "/PCS", "PC speaker emulation: the PC speaker's beeps and tunes (ports 42h, 43h, 61h) played through the sound card (1=on, 0=off)", 1, MAIN_SETCMD_BASE10,
 #endif
@@ -1311,6 +1313,7 @@ enum EOption
     OPT_AWEC,
     OPT_AWEBASS,
     OPT_AWETREB,
+    OPT_VSBLPF,
 #if SBEMU_PCSPEAKER
     OPT_PCS,
 #endif
@@ -3167,6 +3170,10 @@ int main(int argc, char* argv[])
 #define MAIN_FPU_LEAVE() do {} while(0)
 #endif
 /* SB16 mixer gain per 5-bit register value, 2 dB steps, 256 = 0 dB (upstream a09b08b's Q12 table / 16) */
+/* beta.135-awe.3: low-pass for low-rate SB PCM (sbemu/sblpf.h). MAIN_SBHalf = this interrupt's SB frames are already
+   halved by the filter (it needs the headroom), so the mixer skips its own SBEMU_SFX_RATIO halving. */
+static SBLPF_State MAIN_SBLpf;
+static int MAIN_SBHalf, MAIN_SBLpfLast;
 static const uint16_t MAIN_SB16Gain8[32] = {0,0,0,0,0,1,1,1,1,2,2,3,3,4,5,6,8,10,13,16,20,26,32,41,51,64,81,102,128,162,203,256};
 static void MAIN_InterruptPM()
 {
@@ -3362,6 +3369,15 @@ static void MAIN_Interrupt()
     int dma = (SBEMU_GetBits() <= 8 /*|| MAIN_Options[OPT_TYPE].value < 6*/) ? SBEMU_GetDMA() : SBEMU_GetHDMA();
     int32_t DMA_Count = VDMA_GetCounter(dma); //count in bytes
     if(!digital) MAIN_LastSBRate = 0;
+    MAIN_SBHalf = 0;
+    #if SBEMU_LINEAR_MIX && SBEMU_LINEAR_MIX_SFX_RATIO * 2 == SBEMU_LINEAR_MIX_FRACTION   /* the filter's halving = the mixer's */
+    if(digital && MAIN_Options[OPT_VSBLPF].value)
+    {
+        if(!MAIN_SBLpfLast) MAIN_SBLpf.sb_rate = -1;   /* a new stream after a pause: start from a clean filter */
+        MAIN_SBHalf = SBLPF_Setup(&MAIN_SBLpf, SBEMU_GetSampleRate(), aui.freq_card);
+    }
+    #endif
+    MAIN_SBLpfLast = MAIN_SBHalf;
     if(digital)//&& DMA_Count != 0x10000) //-1(0xFFFF)+1=0
     {
         uint32_t DMA_Addr = VDMA_GetAddress(dma);
@@ -3422,6 +3438,16 @@ static void MAIN_Interrupt()
                     memset(pcm, 0, bytes);
                 else
                     DPMI_LMemcpy(DPMI_PTR2L(pcm), MAIN_DMA_MappedAddr+(DMA_Addr-MAIN_DMA_Addr)+DMA_Index, bytes);
+#ifdef SBDBG
+                {   /* debug ring: one record per DMA chunk, read out of guest RAM by its magic */
+                    static struct { char magic[8]; uint32_t n; uint32_t r[4096][8]; } SBDBG_Ring = {"SBDBGr\x01\x02"};
+                    uint32_t *e = SBDBG_Ring.r[SBDBG_Ring.n++ & 4095]; const uint8_t *q = (const uint8_t*)pcm; int mn = 255, mx = 0, rails = 0;
+                    if(samplesize == 1) for(int k = 0; k < bytes; ++k) { int v = q[k]; if(v < mn) mn = v; if(v > mx) mx = v; if(v <= 1 || v >= 254) ++rails; }
+                    e[0] = DMA_Addr; e[1] = DMA_Index; e[2] = DMA_Count; e[3] = SB_Pos | (SB_Bytes << 16);
+                    e[4] = bytes | (SB_Rate << 16); e[5] = SBEMU_GetBits() | (channels << 8) | (SBEMU_GetAuto() << 12) | (VDMA_GetAuto(dma) ? 1 << 13 : 0) | (dma << 16) | (pos << 20);
+                    e[6] = mn | (mx << 8) | (rails << 16); e[7] = samples | (count << 16);
+                }
+#endif
                 if(SBEMU_GetBits()<8) //ADPCM  8bit
                     count = SBEMU_DecodeADPCM((uint8_t*)(pcm), bytes);
                 if(samplesize != 2)
@@ -3441,6 +3467,11 @@ static void MAIN_Interrupt()
             }
             if(channels == 1) //should be the last step
                 cv_channels_1_to_n(MAIN_PCM+pos*2, count, 2, 2);
+            if(MAIN_SBHalf)   /* low-rate SB PCM: low-pass, written at half level (rate changed in the loop: re-picked) */
+            {
+                SBLPF_Setup(&MAIN_SBLpf, SB_Rate, aui.freq_card);
+                SBLPF_Run(&MAIN_SBLpf, MAIN_PCM+pos*2, count);
+            }
             pos += count;
             //_LOG("samples:%d %d %d\n", count, pos, samples);
             RESETIF();
@@ -3569,8 +3600,8 @@ static void MAIN_Interrupt()
                 // The non-linear path above already uses MAIN_OPLPCM in both terms; this aligns them.
                 int lb = (int)((MAIN_OPLPCM[i]+MAIN_OPLPCM[i]*SBEMU_OPL_VOLUME_AMPLICATION/2) * oplvol/256); //OPL PCM
                 int rb = (int)((MAIN_OPLPCM[i+1]+MAIN_OPLPCM[i+1]*SBEMU_OPL_VOLUME_AMPLICATION/2) * oplvol/256);
-                int l = (la*SBEMU_SFX_RATIO + lb*SBEMU_OPL_RATIO) * vol/256;
-                int r = (ra*SBEMU_SFX_RATIO + rb*SBEMU_OPL_RATIO) * vol/256;
+                int l = ((MAIN_SBHalf ? la : la*SBEMU_SFX_RATIO) + lb*SBEMU_OPL_RATIO) * vol/256;   /* MAIN_SBHalf: halved already */
+                int r = ((MAIN_SBHalf ? ra : ra*SBEMU_SFX_RATIO) + rb*SBEMU_OPL_RATIO) * vol/256;
 
                 //FIX (hard clipping / crackle):
                 //  The linear mix path is the only one without any kind of limiter. Whenever
@@ -3602,8 +3633,8 @@ static void MAIN_Interrupt()
             #if SBEMU_SWAP_STEREO
             {int x = l; l = r; r = x;}
             #endif
-            MAIN_PCM[i] = l*SBEMU_SFX_RATIO;
-            MAIN_PCM[i+1] = r*SBEMU_SFX_RATIO;
+            MAIN_PCM[i] = MAIN_SBHalf ? l : l*SBEMU_SFX_RATIO;   /* MAIN_SBHalf: the low-pass halved them already */
+            MAIN_PCM[i+1] = MAIN_SBHalf ? r : r*SBEMU_SFX_RATIO;
         }
 
 #if SBEMU_VMPU

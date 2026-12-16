@@ -1217,6 +1217,7 @@ struct MAIN_OPT
     "/AWEBASS", "With /AWE the bass level -12..12 dB (AWE Control Bass Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
     "/AWETREB", "With /AWE the treble level -12..12 dB (AWE Control Treble Level; 0 = flat)", 0, MAIN_SETCMD_BASE10,
     "/VSBLPF", "Sound effects played at a lower rate than the card's (8-22 kHz) get a real low-pass like a Sound Blaster's, instead of harsh mirror images (1=on, 0=off as before)", 1, MAIN_SETCMD_BASE10,
+    "/ICHPCM", "Intel AC'97 (ICH, e.g. Dell D810): the codec's PCM gain in dB, 0-12. 0 = no clipping, the master volume makes up the level; 12 = as before beta.135-awe.3 (loud sound could clip)", 0, MAIN_SETCMD_BASE10,
 #if SBEMU_PCSPEAKER
     "/PCS", "PC speaker emulation: the PC speaker's beeps and tunes (ports 42h, 43h, 61h) played through the sound card (1=on, 0=off)", 1, MAIN_SETCMD_BASE10,
 #endif
@@ -1314,6 +1315,7 @@ enum EOption
     OPT_AWEBASS,
     OPT_AWETREB,
     OPT_VSBLPF,
+    OPT_ICHPCM,
 #if SBEMU_PCSPEAKER
     OPT_PCS,
 #endif
@@ -2780,6 +2782,7 @@ int main(int argc, char* argv[])
     int samplerate = MAIN_Options[OPT_RATE].value;
     mpxplay_audio_decoder_info_s adi = {NULL, 0, 1, samplerate, SBEMU_CHANNELS, SBEMU_CHANNELS, NULL, SBEMU_BITS, SBEMU_BITS/8, 0};
     AU_setrate(&aui, &adi);
+    { extern int ICH_PcmGainDb; ICH_PcmGainDb = (int)MAIN_Options[OPT_ICHPCM].value; }   /* before the mixer writes */
     AU_setmixer_init(&aui);
     AU_setmixer_outs(&aui, MIXER_SETMODE_ABSOLUTE, 100);
     //set volume
@@ -3450,6 +3453,11 @@ static void MAIN_Interrupt()
 #endif
                 if(SBEMU_GetBits()<8) //ADPCM  8bit
                     count = SBEMU_DecodeADPCM((uint8_t*)(pcm), bytes);
+                else if(SBEMU_GetSigned() == (samplesize == 1))   /* SB16 signed 8-bit or unsigned 16-bit: flip the sign bit to the usual form */
+                {
+                    if(samplesize == 1) { uint8_t *b = (uint8_t*)pcm; for(int i = 0; i < count*channels; ++i) b[i] ^= 0x80; }
+                    else { uint16_t *w = (uint16_t*)pcm; for(int i = 0; i < count*channels; ++i) w[i] ^= 0x8000; }
+                }
                 if(samplesize != 2)
                     cv_bits_n_to_m(pcm, count*channels, samplesize, 2);
                 if(resample/*SB_Rate != aui.freq_card*/)
@@ -4127,6 +4135,7 @@ static void MAIN_TSR_Interrupt()
                     aui.card_controlbits |= AUINFOS_CARDCNTRLBIT_SILENT; //don't print anything in interrupt
                     AU_init(&aui, &fm_aui, &mpu401_aui);
                     AU_ini_interrupts(&aui);
+                    { extern int ICH_PcmGainDb; ICH_PcmGainDb = (int)MAIN_Options[OPT_ICHPCM].value; }   /* before the mixer writes */
                     AU_setmixer_init(&aui);
                     AU_setmixer_outs(&aui, MIXER_SETMODE_ABSOLUTE, 100);
                     MAIN_Options[OPT_VOL].setcmd |= MAIN_SETCMD_CHGD;   //mark volume dirty

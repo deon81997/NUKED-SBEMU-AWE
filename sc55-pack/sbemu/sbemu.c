@@ -56,6 +56,8 @@ static int SBEMU_Bits = 8;
 static int SBEMU_SampleRate = 22050;
 static int SBEMU_Samples = 0;
 static int SBEMU_Auto = 0;
+static int SBEMU_Cmd16 = 0;   /* SB16 Bx (16-bit) or Cx (8-bit) command: the mode byte's bit 4 is only "signed" */
+static int SBEMU_Signed = 0;  /* samples are signed (SB16 mode bit 4); every older command plays unsigned 8-bit */
 static int SBEMU_HighSpeed = 0;
 static int SBEMU_DSPCMD = SBEMU_DSPCMD_INVALID;
 static int SBEMU_DSPCMD_Subindex = 0;
@@ -266,7 +268,7 @@ void SBEMU_DSP_Reset(uint16_t port, uint8_t value)
         SBEMU_Started = 0;
         SBEMU_Samples = 0;
         SBEMU_Auto = 0;
-        SBEMU_Bits = 8;
+        SBEMU_Bits = 8; SBEMU_Signed = 0;
         SBEMU_Pos = 0;
         SBEMU_HighSpeed = 0;
         SBEMU_TriggerIRQ = 0;
@@ -362,7 +364,7 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
             case SBEMU_CMD_8BIT_OUT_1_HS:
             {
                 SBEMU_Auto = SBEMU_DSPCMD==SBEMU_CMD_8BIT_OUT_AUTO_HS || SBEMU_DSPCMD==SBEMU_CMD_8BIT_OUT_AUTO;
-                SBEMU_Bits = 8;
+                SBEMU_Bits = 8; SBEMU_Signed = 0;
                 SBEMU_HighSpeed = (SBEMU_DSPCMD==SBEMU_CMD_8BIT_OUT_AUTO_HS || SBEMU_DSPCMD==SBEMU_CMD_8BIT_OUT_1_HS);
                 //DBG_Log("Hispeed: %d\n", SBEMU_HighSpeed);
                 SBMEU_UpdateTCSampleRate(); //hispeed will affect the TC limit, update it
@@ -378,7 +380,7 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
                 SBEMU_Auto = TRUE;
                 SBEMU_ADPCM.useRef = TRUE;
                 SBEMU_ADPCM.step = 0;
-                SBEMU_Bits = (SBEMU_DSPCMD<=SBEMU_CMD_2BIT_OUT_1_NREF) ? 2 : (SBEMU_DSPCMD>=SBEMU_CMD_3BIT_OUT_1_NREF) ? 3 : 4;
+                SBEMU_Bits = (SBEMU_DSPCMD<=SBEMU_CMD_2BIT_OUT_1_NREF) ? 2 : (SBEMU_DSPCMD>=SBEMU_CMD_3BIT_OUT_1_NREF) ? 3 : 4; SBEMU_Signed = 0;
                 SBEMU_MixerRegs[SBEMU_MIXERREG_MODEFILTER] &= ~0x2;
                 SBEMU_Started = TRUE; //start transfer here
                 SBEMU_DSPCMD = SBEMU_DSPCMD_INVALID;
@@ -435,7 +437,7 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
                     SBEMU_Auto = FALSE;
                     if(SBEMU_Started)
                     {
-                        SBEMU_Bits = 8;
+                        SBEMU_Bits = 8; SBEMU_Signed = 0;
                         SBEMU_Pos = 0;
                     }
                 }
@@ -456,7 +458,7 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
                     SBEMU_Auto = FALSE;
                     SBEMU_ADPCM.useRef = (SBEMU_DSPCMD==SBEMU_CMD_2BIT_OUT_1 || SBEMU_DSPCMD==SBEMU_CMD_3BIT_OUT_1 || SBEMU_DSPCMD==SBEMU_CMD_4BIT_OUT_1);
                     SBEMU_ADPCM.step = 0;
-                    SBEMU_Bits = (SBEMU_DSPCMD<=SBEMU_CMD_2BIT_OUT_1_NREF) ? 2 : (SBEMU_DSPCMD>=SBEMU_CMD_3BIT_OUT_1_NREF) ? 3 : 4;
+                    SBEMU_Bits = (SBEMU_DSPCMD<=SBEMU_CMD_2BIT_OUT_1_NREF) ? 2 : (SBEMU_DSPCMD>=SBEMU_CMD_3BIT_OUT_1_NREF) ? 3 : 4; SBEMU_Signed = 0;
                     SBEMU_MixerRegs[SBEMU_MIXERREG_MODEFILTER] &= ~0x2;
                     SBEMU_Started = TRUE; //start transfer here
                     SBEMU_Pos = 0;
@@ -485,7 +487,8 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
             case SBEMU_CMD_8OR16_16_OUT_AUTO:
             case SBEMU_CMD_8OR16_16_OUT_AUTO_NOFIFO:
             {
-                SBEMU_Auto = (SBEMU_DSPCMD==SBEMU_CMD_8OR16_8_OUT_AUTO || SBEMU_DSPCMD==SBEMU_CMD_8OR16_16_OUT_AUTO || SBEMU_DSPCMD==SBEMU_CMD_8OR16_8_OUT_AUTO_NOFIFO);
+                SBEMU_Auto = (SBEMU_DSPCMD==SBEMU_CMD_8OR16_8_OUT_AUTO || SBEMU_DSPCMD==SBEMU_CMD_8OR16_16_OUT_AUTO || SBEMU_DSPCMD==SBEMU_CMD_8OR16_8_OUT_AUTO_NOFIFO || SBEMU_DSPCMD==SBEMU_CMD_8OR16_16_OUT_AUTO_NOFIFO);
+                SBEMU_Cmd16 = (SBEMU_DSPCMD & 0xF0) == 0xB0;
                 SBEMU_DSPCMD = value; //set next command: mode
                 SBEMU_DSPCMD_Subindex = 0;
             }
@@ -500,7 +503,8 @@ void SBEMU_DSP_Write(uint16_t port, uint8_t value)
                 else
                 {
                     SBEMU_Samples |= value<<8;
-                    SBEMU_Bits = (SBEMU_DSPCMD==SBEMU_CMD_MODE_PCM8_MONO || SBEMU_DSPCMD==SBEMU_CMD_MODE_PCM8_STEREO) ? 8 : 16;
+                    SBEMU_Bits = SBEMU_Cmd16 ? 16 : 8;                 /* the command says 8 or 16 bits, not the mode byte */
+                    SBEMU_Signed = (SBEMU_DSPCMD & 0x10) != 0;          /* mode bit 4: signed (10h/30h), else unsigned */
                     SBEMU_MixerRegs[SBEMU_MIXERREG_MODEFILTER] &= ~0x2;
                     SBEMU_MixerRegs[SBEMU_MIXERREG_MODEFILTER] |= (SBEMU_DSPCMD==SBEMU_CMD_MODE_PCM8_STEREO || SBEMU_DSPCMD==SBEMU_CMD_MODE_PCM16_STEREO) ? 0x2 : 0;
                     SBEMU_Started = TRUE; //start transfer here
@@ -702,6 +706,11 @@ void SBEMU_Stop()
 int SBEMU_GetDACSpeaker()
 {
     return SBEMU_DACSpeaker;
+}
+
+int SBEMU_GetSigned()
+{
+    return SBEMU_Signed;
 }
 
 int SBEMU_GetBits()

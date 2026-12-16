@@ -874,10 +874,36 @@ static long INTELICH_getbufpos(struct mpxplay_audioout_info_s *aui)
 //--------------------------------------------------------------------------
 //mixer
 
+#ifdef SBEMU
+/* The mixer sets every output to 100 %: PCM register 0 = +12 dB before the master, so anything above -12 dBFS
+ * clipped inside the codec (and on the headphone out, which has no master after it). /ICHPCM caps the PCM gain
+ * (0 = 0 dB, register 8) and takes the same dB off the master attenuation, so the speakers stay as loud. */
+int ICH_PcmGainDb = 0;
+static long ich_master_shadow = -1;   /* the master value the mixer asked for (it reads back before each half) */
+static unsigned long ich_vol_fields(unsigned long val, int lo, int add, int max)
+{
+ unsigned long out = val & 0x8000;   /* mute */
+ for(int sh = 0; sh <= 8; sh += 8){
+  int f = (int)((val >> sh) & max);
+  if(f < lo) f = lo;
+  f += add; if(f < 0) f = 0; if(f > max) f = max;
+  out |= (unsigned long)f << sh;
+ }
+ return out | (val & ~(0x8000UL | ((unsigned long)max << 8) | (unsigned long)max));
+}
+#endif
+
 static void INTELICH_writeMIXER(struct mpxplay_audioout_info_s *aui,unsigned long reg, unsigned long val)
 {
  struct intel_card_s *card=aui->card_private_data;
  mpxplay_debugf(ICH_DEBUG_OUTPUT,"writeMIXER %X %X", reg, val);
+ #ifdef SBEMU
+ { int g = ICH_PcmGainDb < 0 ? 0 : ICH_PcmGainDb > 12 ? 12 : ICH_PcmGainDb;
+   int lo = 8 - (g * 2 + 2) / 3;                 /* PCM steps are 1.5 dB, 8 = 0 dB */
+   if(reg == AC97_PCMOUT_VOL) val = ich_vol_fields(val, lo, 0, 0x1f);
+   else if(reg == AC97_MASTER_VOL_STEREO && lo > 0) { ich_master_shadow = (long)val; val = ich_vol_fields(val, 0, -lo, 0x3f); }   /* master 1.5 dB steps too */
+ }
+ #endif
  snd_intel_codec_write(card,reg,val);
 }
 
@@ -885,6 +911,9 @@ static unsigned long INTELICH_readMIXER(struct mpxplay_audioout_info_s *aui,unsi
 {
  struct intel_card_s *card=aui->card_private_data;
  mpxplay_debugf(ICH_DEBUG_OUTPUT,"readMIXER %X", reg);
+ #ifdef SBEMU
+ if(reg == AC97_MASTER_VOL_STEREO && ich_master_shadow >= 0) return (unsigned long)ich_master_shadow;
+ #endif
  return snd_intel_codec_read(card,reg);
 }
 

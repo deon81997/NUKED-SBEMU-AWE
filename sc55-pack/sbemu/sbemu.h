@@ -145,6 +145,7 @@ void SBEMU_Stop();
 
 int SBEMU_GetDACSpeaker();
 int SBEMU_GetBits();
+int SBEMU_GetSigned();   /* 1 = the DMA data is signed (SB16 mode bit 4) */
 int SBEMU_GetChannels();
 int SBEMU_GetSampleRate();
 int SBEMU_GetSampleBytes();

@@ -687,6 +687,17 @@ CONTENTS
      /VOL:n                master volume (default 80)
      /VSBVOL:pct           sound effects (digital Sound Blaster) volume,
                            0-100 (default 100), on top of the game's mixer
+     /VSBLPF:0|1           (beta.135-awe.3) sound effects played at a lower
+                           rate than the card's (8-22 kHz, e.g. Descent,
+                           Duke 3D) get a low-pass like a real Sound Blaster
+                           instead of harsh, distorted-sounding mirror
+                           images (default 1; ~2 % CPU on a PII-450 at 11
+                           kHz, none at the card's rate; 0 = as before)
+     /ICHPCM:dB            (beta.135-awe.3) Intel AC'97 (ICH, e.g. Dell
+                           D810): the codec's PCM gain, 0-12 dB (default
+                           0). Older builds used +12 dB, which could clip
+                           loud sound inside the codec; the master volume
+                           now makes up the level. 12 = as before
      /VOPLVOL:pct          FM (OPL / AdLib) volume, 0-100 (default 100)
      /VMIDIVOL:pct         General MIDI music volume, 0-400 (default 100).
                            SC-55: multiplies /VSCGAIN. SoundFont: scales

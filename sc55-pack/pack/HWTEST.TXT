@@ -1,6 +1,20 @@
-NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.135-awe.2)
+NUKED SB-EMU - REAL HARDWARE CHECKLIST (beta.135-awe.3)
 Things an emulator cannot confirm. Tick each one; for any failure keep
 C:\SC55\BUGREP.TXT (MENU > Tests > Bug report) and CRASH.TXT if there is one.
+
+[ ] beta.135-awe.3 cleaner sound effects + SB16 sample formats + D810 level
+    (keep the beta.135-awe.2 SBEMU.EXE next to it for A/B):
+    1. D810 and P5PE-VM: Descent sound test (lasers, explosions) and level 1,
+       new build, then SBEMU /VSBLPF:0 (= old): the new one sounds smoother,
+       less harsh/hissy; nothing sounds dull. Duke 3D the same.
+    2. D810: the same with the old build: does the new one distort less on
+       loud effects and MIDI? Speakers about as loud as before. Headphones
+       are quieter now (up to 12 dB): SBEMU /ICHPCM:12 = old level, say if
+       that one clips.
+    3. Any game that sounded like noise or static on effects before (signed
+       8-bit or unsigned 16-bit SB16 sound): plays right now.
+    4. SBDIAG with Duke 3D: SBEMU CPU % new vs /VSBLPF:0.
+    Send: pass/fail per step, which PC, SBDIAG CPU % both ways.
 
 [ ] beta.135-awe.2 AWE32 reverb like a real card + Descent squeal fix
     (keep the beta.135-awe.1 SBEMU.EXE next to it for A/B):

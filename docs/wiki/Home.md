@@ -28,18 +28,19 @@ in plain DOS, a menu (in 3D if you like) and a MIDI player.
 
 > <img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/new.gif" alt="*"> **This is the AWE32 Edition**, a separate line of the project ([NUKED-SBEMU-AWE](https://github.com/deon81997/NUKED-SBEMU-AWE)). Everything on these pages works the same as in the main NUKED SB-EMU, unless it mentions the AWE32.
 
-## Newest version: beta.135-awe.2
+## Newest version: beta.135-awe.3
 
-<a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.2-usb"><img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/btn-download.gif" alt="Download"></a> **[NUKED-SB-EMU-1.0.0-beta.135-awe.2-usb.zip](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.2-usb)** holds the DOS pack and the Windows 98 part. Every change is listed in the [[Changelog]].
+<a href="https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.3-usb"><img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/btn-download.gif" alt="Download"></a> **[NUKED-SB-EMU-1.0.0-beta.135-awe.3-usb.zip](https://github.com/deon81997/NUKED-SBEMU-AWE/releases/tag/v1.0.0-beta.135-awe.3-usb)** holds the DOS pack and the Windows 98 part. Every change is listed in the [[Changelog]].
 
-`beta.135-awe.2` is main-line **beta.135** (two sound cards of the same kind with `/SC:N`, right error messages, the
+`beta.135-awe.3` is main-line **beta.135** (two sound cards of the same kind with `/SC:N`, right error messages, the
 Nuked OPL3 latch fix in DOS and Windows 98, uCDD 0.9.5-a4 and SHSUCDX 3.10; before that Munt 2.8.6, the SB16
 mixer's real 2 dB steps, S/PDIF on the Audigy 2 ZS) plus all the AWE32 / AWE64 work. New in the beta.134 AWE builds: **AWE Control
 and AWEUTIL settings** (reverb and chorus type and level, bass and treble) in DOS and Windows 98, Creative's own
 instruments and levels for General MIDI on the AWE32, MIDPLAY checked on the AWE32, a quick AWE32 page in SETTINGS,
 no more static in Descent in a Windows 98 DOS box, and AWE32 music in a DOS box that no longer goes mute after a pause. New in beta.135-awe.2: **AWE32 reverb like a
 real card** (stereo rooms with early reflections, checked against real AWE32 / AWE64 Gold recordings) and no more
-random squeals in Descent.
+random squeals in Descent. New in beta.135-awe.3: **cleaner sound effects** (low-rate effects filtered like a
+real Sound Blaster), SB16 sound in every sample format, and less distortion on Intel AC'97 laptops like the D810.
 See [[AWE32 and AWE64]].
 
 **Which one do I want?** [NUKED-SBEMU](https://github.com/deon81997/NUKED-SBEMU) is the main line (SC-55, MT-32 and
@@ -82,7 +83,7 @@ The same, step by step and with the why: [[Quick Start]] for DOS, [[Windows 98]]
 
 ## Get it
 
-The newest AWE zip (`NUKED-SB-EMU-1.0.0-beta.135-awe.2-usb.zip`) is on this repo's [Releases page](https://github.com/deon81997/NUKED-SBEMU-AWE/releases). The pack's
+The newest AWE zip (`NUKED-SB-EMU-1.0.0-beta.135-awe.3-usb.zip`) is on this repo's [Releases page](https://github.com/deon81997/NUKED-SBEMU-AWE/releases). The pack's
 `README.TXT` is the full manual (section 6c covers the AWE32); this wiki is the friendly tour.
 
 <div align="center"><img src="https://raw.githubusercontent.com/deon81997/NUKED-SBEMU/main/docs/90s/construction.gif" width="220" alt="Under construction"><br><sub>this wiki is always under construction... please come back soon :-)</sub></div>

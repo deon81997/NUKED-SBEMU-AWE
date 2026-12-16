@@ -448,6 +448,20 @@ In batch files use <code>:</code> instead of <code>,</code> inside a value (<cod
 <td>bass / treble in dB, like AWE Control; 0 = flat, no CPU</td>
 </tr>
 <tr>
+<td>Digital</td>
+<td><code>/VSBLPF</code></td>
+<td>0, 1</td>
+<td>1</td>
+<td>sound effects at a lower rate than the card's (8-22 kHz, e.g. Descent, Duke) get a real low-pass like a Sound Blaster instead of harsh mirror images (beta.135-awe.3); about 2 % CPU on a 450 MHz PII at 11 kHz, none at the card's rate; 0 = as before</td>
+</tr>
+<tr>
+<td>Card</td>
+<td><code>/ICHPCM</code></td>
+<td>0-12</td>
+<td>0</td>
+<td>Intel AC'97 (ICH, e.g. Dell D810) codec PCM gain in dB; the master volume makes up the level; 12 = before beta.135-awe.3 (could clip)</td>
+</tr>
+<tr>
 <td>CD</td>
 <td><code>/VCDA</code></td>
 <td>0-400</td>

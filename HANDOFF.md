@@ -1,3 +1,44 @@
+## beta.135-awe.3 (2026-12-16): low-rate SFX low-pass, SB16 sample formats, ICH PCM gain (RELEASED)
+- User (after awe.2): Descent SFX distorted in the sound test and in game (music fine); Win98 MIDI player CPU spikes /
+  wrong instruments with the SC-55 ROMs, mkII distorted and 51 % CPU on the D810.
+- Descent SFX: HMI's driver plays 11025 Hz 8-bit stereo (C4h, mode 20h, 4 KB auto-init). SBEMU's linear resampler
+  (mixer_speed_lq, no anti-image filter) left the images at -21..-27 dB (8-16 kHz, vs the 0.1-5 kHz sound) where
+  86Box's real SB16 has -84 dB. Descent's own mix clips its lasers on a real SB too (00/FF bytes 0.19 % SBEMU vs
+  0.32 % 86Box native), so that part is the game. Fix: sbemu/sblpf.h + sblpf_tab.h (testrig/sblpf/mktab.py:
+  elliptic 6th order 0.5 dB / 60 dB, cutoff 0.43 x game rate, 186 rows, Q24 int64, 3 biquads/channel) after the
+  resample when game rate < 0.9 x card rate; it writes HALF level (headroom: full scale overshoot clamped to -36 dB)
+  and main.c skips its own SFX halving (MAIN_SBHalf; only built when SBEMU_SFX_RATIO is 8/16). /VSBLPF (default 1).
+  Descent in 86Box: 8-16 kHz -25 -> -66 dB (16-22 k left = 86Box ES1371 SRC artefact, -21 dB in every run). Host
+  testrig/sblpf/lpftest.c: images -65..-83 dB at 8/11.025/16/22.05 -> 48 k, passband -0.25 dB, silence decays to 0.
+  CPU 86Box PII-450 Duke MixRate 11000 + AWE music, SBDIAG 90 s: SBEMU 11 -> 13 %, ISR avg 0.34 -> 0.38 ms, ticks
+  lost 0.0 % both (timer rate differed 245/301 Hz between the runs: rough). Over 1 % in this worst case = switch.
+- SB16 Bx/Cx: sbemu.c took mode bit 4 (signed) as "16-bit": C6h+10h (signed 8-bit) played as 16-bit, B6h+00h
+  (unsigned 16-bit) as 8-bit, and signed 8-bit would be converted as unsigned. Now the command's B/C gives the width
+  (SBEMU_Cmd16) and bit 4 the sign (SBEMU_GetSigned; main.c flips the sign bit for s8 / u16 before
+  cv_bits_n_to_m). Also B4h (16-bit auto-init, FIFO off) now counts as auto-init. Win98 VxD sbcore.c was already
+  right. New testrig/sbmodes (SBMODES.EXE DJGPP, run.sh = cards.sh with a WAV, check.py): QEMU ES1370 old: the s8
+  and u16 tones missing (noise at other pitches), new: all four -42..-48 dB THD+N PASS.
+- ICH AC'97: main.c AU_setmixer_outs(100) set PCM register 0 = +12 dB (sc_ich init 0x0202 is overwritten), master
+  /VOL 80 = 0x0D -19.5 dB. Loud sound above -12 dBFS could clip in the codec; headphone out (0 dB, no master after
+  it) got the full +12. INTELICH_writeMIXER now caps PCM at /ICHPCM dB (default 0 = reg 8) and takes the same off
+  the master attenuation (shadow for the mixer's read-back): QEMU AC97 regs old master 0d0d pcm 0000 -> new 0505
+  0808 (same net level on speakers), /ICHPCM:12 = 0d0d 0000 exactly, /VOL:100 = 0000 0808. Headphones up to 12 dB
+  quieter. ES1371 / SB Live / other AC97 drivers unchanged (same +12 dB PCM; not touched without hardware data).
+- Win98 MIDI (sub-agent, host only, nothing changed): no awe.2 regression in the SC-55 path. The user's SC55W.INI
+  has MidiOut = "AWE32 MIDI Synth" with 4GMGSMT.SF2 = the wrong instruments (pick the SC-55 in Control Panel >
+  Multimedia > MIDI). mkII ~4.5x vs mk1 ~9x real time on the host, so 51 % on the D810 fits the README; mkII
+  distortion unproven (no clipping offline), likely render underruns: needs an SC55W log from the D810. Small open
+  item: Win98 "auto" ROM pick prefers mk1-v1.21, DOS mk1-v2.00 (romscan.cpp pref list vs sc55synth.cpp kPreferred).
+- Not fixed (found on the way): vdma.c updates address/count byte by byte (an IRQ between a game's two OUTs plays
+  one chunk from a half-written address, like the CCCA race); DAh (exit 8-bit auto-init) stops at once instead of
+  after the block; resampler phase restarts per chunk (MAIN_PCM_RESAMPLE_INTERPOLATION 0).
+- Tests: DOS make clean (63 warnings, as before); Win98 NODRV=1 buildall (chkimp 269 = awe.2; VXD/DRV/JOY = awe.2's,
+  no win98 source change but version strings); cards.sh 2x ES1370 + AC97: /SCL 3 cards, /SC:3 /AWE:620 AWE start
+  line, /SC:9 quits; sbmodes PASS (ES1370); AC97 register check as above. makefile SBDBG=1 = DMA-chunk debug ring
+  (main.c, off by default).
+- Zip = awe.2 zip + testrig/awe98/mkrel.py. Next: HWTEST top item (D810 + P5PE-VM Descent /VSBLPF A/B, D810 level
+  and distortion with /ICHPCM:0 vs 12).
+
 ## beta.135-awe.2 (2026-12-16, merge round features-2026-12-14): card-fitted AWE reverb + Descent squeal fix (RELEASED)
 - Round: one topic, `wip/awe-reverb-2026-12-14` (5afb0de, merge-ready: yes), merged --no-ff onto main d746897
   (beta.135-awe.1), no conflicts (beta.135 touched no synth file). `git pull --rebase` before the push flattened the

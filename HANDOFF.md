@@ -1,6 +1,7 @@
 ## beta.135-awe.2 (2026-12-16, merge round features-2026-12-14): card-fitted AWE reverb + Descent squeal fix (RELEASED)
 - Round: one topic, `wip/awe-reverb-2026-12-14` (5afb0de, merge-ready: yes), merged --no-ff onto main d746897
-  (beta.135-awe.1) as 07888a7, no conflicts (beta.135 touched no synth file).
+  (beta.135-awe.1), no conflicts (beta.135 touched no synth file). `git pull --rebase` before the push flattened the
+  merge: main is linear (a062566..58a070c = the branch commits, then 24f8ab0 release), same tree as the merge.
 ### awe-reverb (features-2026-12-14)
 - AWE reverb now follows a real AWE32 (86Box master's line-out fit "AWE32Emu", d986591 / 616801d3): per Creative
   preset, Room 1-3 / Hall 1-2 / Plate = 17 early-reflection taps + 8 damped combs + 4 allpasses per channel (right
